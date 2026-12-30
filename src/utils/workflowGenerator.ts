@@ -620,14 +620,51 @@ def _click_label_button(device: u2.Device, label_text: str, *, prefer_bottom: bo
     return False
 
 
-def _set_edittext_value(device: u2.Device, bounds: tuple[int, int, int, int], value: str, *, is_secret: bool = False) -> None:
+def _bounds_overlap(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> bool:
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def _read_edittext_text(device: u2.Device, bounds: tuple[int, int, int, int]) -> str:
+    for el in device(className="android.widget.EditText"):
+        try:
+            eb = el.info.get("bounds") or {}
+            el_bounds = (int(eb.get("left", 0)), int(eb.get("top", 0)), int(eb.get("right", 0)), int(eb.get("bottom", 0)))
+            if _bounds_overlap(el_bounds, bounds):
+                return str(el.info.get("text") or "")
+        except Exception:
+            continue
+    return ""
+
+
+def _set_edittext_value(device: u2.Device, bounds: tuple[int, int, int, int], value: str, *, field_index: int | None = None, is_secret: bool = False) -> None:
+    _hide_keyboard_if_open()
+    time.sleep(0.2)
+    candidates = ([device(className="android.widget.EditText", instance=field_index)] if field_index is not None else []) + list(device(className="android.widget.EditText"))
+    for el in candidates:
+        try:
+            if not el.exists(timeout=0.6):
+                continue
+            eb = el.info.get("bounds") or {}
+            el_bounds = (int(eb.get("left", 0)), int(eb.get("top", 0)), int(eb.get("right", 0)), int(eb.get("bottom", 0)))
+            if _bounds_overlap(el_bounds, bounds):
+                el.click()
+                time.sleep(0.3)
+                el.set_text(value)
+                time.sleep(0.3)
+                return
+        except Exception:
+            continue
     _tap_bounds_center(bounds)
-    time.sleep(0.35)
+    time.sleep(0.4)
     focused = device(focused=True)
     if focused.exists(timeout=1.5):
-        focused.set_text(value)
-        time.sleep(0.25)
-        return
+        fb = focused.info.get("bounds") or {}
+        f_bounds = (int(fb.get("left", 0)), int(fb.get("top", 0)), int(fb.get("right", 0)), int(fb.get("bottom", 0)))
+        if _bounds_overlap(f_bounds, bounds):
+            focused.set_text(value)
+            time.sleep(0.3)
+            return
+        raise RuntimeError("Le focus n'est pas sur le champ attendu — saisie annulée.")
     if is_secret:
         raise RuntimeError("Impossible de saisir le secret dans le champ ciblé via UIAutomator2.")
     safe_value = re.sub(r"[^0-9A-Za-z._@+\\-]", "", value)
@@ -642,10 +679,12 @@ def extract_login_fields_and_captcha(xml_str: str, captcha_hint: str = "solve th
     captcha_expr = None
     captcha_answer = None
     captcha_y = None
+    raw_idx = 0
     for node in root.iter("node"):
         bounds = _parse_bounds(node.attrib.get("bounds", ""))
         if node.attrib.get("class", "") == "android.widget.EditText" and bounds:
-            edit_texts.append((node, bounds))
+            edit_texts.append((raw_idx, node, bounds))
+            raw_idx += 1
         if captcha_answer is None:
             for cand in (node.attrib.get("text", "").strip(), node.attrib.get("content-desc", "").strip()):
                 ans = solve_math_captcha(cand)
@@ -654,31 +693,44 @@ def extract_login_fields_and_captcha(xml_str: str, captcha_hint: str = "solve th
                     captcha_answer = ans
                     captcha_y = (bounds[1] + bounds[3]) // 2 if bounds else None
                     break
-    edit_texts.sort(key=lambda item: item[1][1])
-    email_b = pw_b = cap_b = None
+    edit_texts.sort(key=lambda item: item[2][1])
+    email_item = pw_item = cap_item = None
     used = set()
     hint_tokens = [t for t in re.split(r"\\s+", captcha_hint.lower()) if len(t) >= 3]
-    for idx, (node, bounds) in enumerate(edit_texts):
+    for pos, (inst_idx, node, bounds) in enumerate(edit_texts):
         meta = _node_meta_text(node)
-        if email_b is None and any(k in meta for k in ("email", "e-mail", "mail", "user")):
-            email_b = bounds
-            used.add(idx)
-        elif pw_b is None and (node.attrib.get("password") == "true" or any(k in meta for k in ("password", "pass", "mot de passe"))):
-            pw_b = bounds
-            used.add(idx)
-        elif cap_b is None and (any(k in meta for k in ("solve", "sum", "captcha", "calcul", "answer", "result")) or (hint_tokens and all(tok in meta for tok in hint_tokens[:2]))):
-            cap_b = bounds
-            used.add(idx)
-    rem = [(i, b) for i, (_, b) in enumerate(edit_texts) if i not in used]
-    if email_b is None and rem:
-        _, email_b = rem.pop(0)
-    if pw_b is None and rem:
-        _, pw_b = rem.pop(0)
-    if cap_b is None and rem:
+        if email_item is None and any(k in meta for k in ("email", "e-mail", "mail", "user")):
+            email_item = (inst_idx, bounds)
+            used.add(pos)
+        elif pw_item is None and (node.attrib.get("password") == "true" or any(k in meta for k in ("password", "pass", "mot de passe"))):
+            pw_item = (inst_idx, bounds)
+            used.add(pos)
+        elif cap_item is None and (any(k in meta for k in ("solve", "sum", "captcha", "calcul", "answer", "result")) or (hint_tokens and all(tok in meta for tok in hint_tokens[:2]))):
+            cap_item = (inst_idx, bounds)
+            used.add(pos)
+    rem = [(p, i, b) for p, (i, _, b) in enumerate(edit_texts) if p not in used]
+    if email_item is None and rem:
+        _, i, b = rem.pop(0)
+        email_item = (i, b)
+    if pw_item is None and rem:
+        _, i, b = rem.pop(0)
+        pw_item = (i, b)
+    if cap_item is None and rem:
         if captcha_y is not None:
-            rem.sort(key=lambda item: abs(((item[1][1] + item[1][3]) // 2) - captcha_y))
-        _, cap_b = rem.pop(0)
-    return {"email_bounds": email_b, "password_bounds": pw_b, "captcha_bounds": cap_b, "captcha_expr": captcha_expr, "captcha_answer": captcha_answer, "edit_text_count": len(edit_texts)}
+            rem.sort(key=lambda item: abs(((item[2][1] + item[2][3]) // 2) - captcha_y))
+        _, i, b = rem.pop(0)
+        cap_item = (i, b)
+    return {
+        "email_bounds": email_item[1] if email_item else None,
+        "email_index": email_item[0] if email_item else None,
+        "password_bounds": pw_item[1] if pw_item else None,
+        "password_index": pw_item[0] if pw_item else None,
+        "captcha_bounds": cap_item[1] if cap_item else None,
+        "captcha_index": cap_item[0] if cap_item else None,
+        "captcha_expr": captcha_expr,
+        "captcha_answer": captcha_answer,
+        "edit_text_count": len(edit_texts),
+    }
 
 
 def perform_login(device: u2.Device, step: dict, config: dict) -> None:
@@ -706,22 +758,36 @@ def perform_login(device: u2.Device, step: dict, config: dict) -> None:
     time.sleep(2.5)
     dismiss_system_dialogs(device)
     device.screenshot(str(ARTIFACTS_DIR / "login_form_empty.png"))
-    fields = extract_login_fields_and_captcha(device.dump_hierarchy(), captcha_hint=captcha_hint)
+    xml_str = device.dump_hierarchy()
+    (ARTIFACTS_DIR / "login_form_empty.xml").write_text(xml_str, encoding="utf-8")
+    fields = extract_login_fields_and_captcha(xml_str, captcha_hint=captcha_hint)
     if not fields["email_bounds"] or not fields["password_bounds"]:
         raise RuntimeError("Champs Email/Password introuvables sur l'écran de connexion.")
-    _set_edittext_value(device, fields["email_bounds"], email, is_secret=True)
+    _set_edittext_value(device, fields["email_bounds"], email, field_index=fields["email_index"], is_secret=True)
     log("Champ Email rempli (valeur masquée).")
-    _set_edittext_value(device, fields["password_bounds"], password, is_secret=True)
+    _set_edittext_value(device, fields["password_bounds"], password, field_index=fields["password_index"], is_secret=True)
     log("Champ Password rempli (valeur masquée).")
     if not fields["captcha_answer"] or not fields["captcha_bounds"]:
         raise RuntimeError("Captcha mathématique ('Solve the sum') introuvable.")
     log(f"Captcha détecté : '{fields['captcha_expr']}' -> réponse calculée = {fields['captcha_answer']}")
-    _set_edittext_value(device, fields["captcha_bounds"], fields["captcha_answer"], is_secret=False)
+    _set_edittext_value(device, fields["captcha_bounds"], fields["captcha_answer"], field_index=fields["captcha_index"], is_secret=False)
     _hide_keyboard_if_open()
-    time.sleep(0.5)
+    time.sleep(0.4)
+    captcha_seen = _read_edittext_text(device, fields["captcha_bounds"]).strip()
+    log(f"Vérification captcha : valeur lue = '{captcha_seen}' (attendu '{fields['captcha_answer']}').")
+    if captcha_seen != fields["captcha_answer"]:
+        _tap_bounds_center(fields["captcha_bounds"])
+        time.sleep(0.35)
+        run_adb(["shell", "input", "keyevent", "123"])
+        for _ in range(6):
+            run_adb(["shell", "input", "keyevent", "67"])
+        run_adb(["shell", "input", "text", fields["captcha_answer"]])
+        time.sleep(0.3)
+        _hide_keyboard_if_open()
+    log(f"Vérification longueur champ Password : {len(_read_edittext_text(device, fields['password_bounds']))} caractère(s) masqué(s).")
     if not _click_label_button(device, signin_label, prefer_bottom=True, timeout=6.0):
         raise RuntimeError(f"Bouton de soumission '{signin_label}' introuvable.")
-    time.sleep(4.0)
+    time.sleep(5.0)
     dismiss_system_dialogs(device)
     device.screenshot(str(ARTIFACTS_DIR / "login_after_submit.png"))
 
