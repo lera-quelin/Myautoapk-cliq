@@ -341,7 +341,7 @@ on:
 jobs:
   run-apk-audit:
     name: Exécuter l'audit APK sur émulateur Android
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 45
 
     steps:
@@ -360,11 +360,24 @@ jobs:
 
 ${apkStep}
 
-      - name: Activer KVM pour l'émulateur Android
+      - name: Libérer de l'espace disque pour l'émulateur
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk || true
+          df -h
+
+      - name: Activer et vérifier KVM pour l'émulateur Android
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm || true
+            ls -la /dev/kvm
+          else
+            echo "ATTENTION : /dev/kvm introuvable sur ce runner"
+          fi
+          adb kill-server || true
+          adb start-server
 
       - name: Démarrer l'émulateur Android et exécuter le bot
         uses: reactivecircus/android-emulator-runner@v2
@@ -373,15 +386,32 @@ ${apkStep}
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          ram-size: '2048M'
+          disk-size: '4G'
+          cores: 2
+          emulator-port: 5554
+          emulator-boot-timeout: 600
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: |
             adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            adb shell input keyevent 82 || true
             adb install -r -g app-target.apk
             mkdir -p artifacts
             MODE="\${{ github.event.inputs.mode || 'audit' }}"
             LOOP_OVERRIDE="\${{ github.event.inputs.loop_count }}"
             python automation/audit_bot.py --config automation/config.json --mode "$MODE" \${LOOP_OVERRIDE:+--loops "$LOOP_OVERRIDE"}
+
+      - name: Diagnostics en cas d'échec
+        if: failure()
+        run: |
+          echo "=== État ADB ==="
+          adb devices -l || true
+          echo "=== État KVM ==="
+          ls -la /dev/kvm || true
+          echo "=== Espace disque ==="
+          df -h || true
 
       - name: Publier les captures et journaux d'audit
         if: always()

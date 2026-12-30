@@ -61,7 +61,10 @@ test('step mutations (add, reorder, remove) update steps cleanly', () => {
 test('generateGithubWorkflowYaml includes emulator runner, schedule, discover mode, and APK source', () => {
   const config = createDefaultConfig();
   const yaml = generateGithubWorkflowYaml(config);
+  assert.ok(yaml.includes('runs-on: ubuntu-22.04'));
   assert.ok(yaml.includes('reactivecircus/android-emulator-runner@v2'));
+  assert.ok(yaml.includes('emulator-boot-timeout: 600'));
+  assert.ok(yaml.includes('sudo chmod 666 /dev/kvm'));
   assert.ok(yaml.includes("cron: '0 8 * * *'"));
   assert.ok(yaml.includes('app.apk'));
   assert.ok(yaml.includes('discover'));
