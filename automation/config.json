@@ -1,0 +1,55 @@
+{
+  "project": "lera-quelin/Myautoapp-apk",
+  "package_name": "com.exemple.videoaudit",
+  "main_activity": ".MainActivity",
+  "audit_loop_count": 15,
+  "screen_resolution": {
+    "width": 1080,
+    "height": 2400
+  },
+  "setup_steps": [
+    {
+      "id": "step-launch",
+      "type": "launch_app",
+      "label": "Démarrer l'application d'audit"
+    },
+    {
+      "id": "step-boot-wait",
+      "type": "wait",
+      "label": "Attendre le chargement initial",
+      "duration_sec": 6
+    }
+  ],
+  "loop_steps": [
+    {
+      "id": "step-watch-wait",
+      "type": "wait",
+      "label": "Lecture de la vidéo à auditer",
+      "duration_sec": 4
+    },
+    {
+      "id": "step-click-audit",
+      "type": "tap_text",
+      "label": "Cliquer sur le bouton d'audit",
+      "target_text": "Auditer la vidéo"
+    },
+    {
+      "id": "step-confirm-coords",
+      "type": "tap_coords",
+      "label": "Confirmer la validation (bouton bas)",
+      "x": 540,
+      "y": 2170
+    },
+    {
+      "id": "step-screenshot",
+      "type": "screenshot",
+      "label": "Capturer la preuve d'audit"
+    },
+    {
+      "id": "step-next-video",
+      "type": "swipe",
+      "label": "Passer à la vidéo suivante",
+      "swipe_direction": "up"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  addStep,
+  computeEstimatedDurationSec,
+  createDefaultConfig,
+  generateAllRepoFiles,
+  generateAutomationJson,
+  generateGithubWorkflowYaml,
+  generatePythonAuditScript,
+  removeStep,
+  reorderSteps,
+  validateConfig,
+} from './workflowGenerator';
+import { buildZipArchive, crc32 } from './zipBuilder';
+
+test('default config is valid and targets lera-quelin/Myautoapp-apk', () => {
+  const config = createDefaultConfig();
+  assert.equal(config.repoOwner, 'lera-quelin');
+  assert.equal(config.repoName, 'Myautoapp-apk');
+  assert.deepEqual(validateConfig(config), []);
+});
+
+test('validateConfig catches invalid package name, empty steps, and out-of-bounds coordinates', () => {
+  const config = createDefaultConfig();
+  config.packageName = 'invalidpackage';
+  config.cronExpression = '0 8 *';
+  config.steps = [
+    {
+      id: 'bad-coords',
+      type: 'tap_coords',
+      label: 'Bad tap',
+      x: 5000,
+      y: 100,
+      inAuditLoop: true,
+    },
+  ];
+  const issues = validateConfig(config);
+  assert.equal(issues.length, 3);
+  assert.ok(issues.some((i) => i.field === 'packageName'));
+  assert.ok(issues.some((i) => i.field === 'cronExpression'));
+  assert.ok(issues.some((i) => i.field === 'step:bad-coords'));
+});
+
+test('step mutations (add, reorder, remove) update steps cleanly', () => {
+  const config = createDefaultConfig();
+  const initialCount = config.steps.length;
+
+  const withAdded = addStep(config.steps, 'tap_text', { targetText: 'Approuver' });
+  assert.equal(withAdded.length, initialCount + 1);
+  assert.equal(withAdded[withAdded.length - 1].targetText, 'Approuver');
+
+  const reordered = reorderSteps(withAdded, 0, 1);
+  assert.equal(reordered[0].id, config.steps[1].id);
+  assert.equal(reordered[1].id, config.steps[0].id);
+
+  const removed = removeStep(reordered, reordered[0].id);
+  assert.equal(removed.length, initialCount);
+});
+
+test('generateGithubWorkflowYaml includes emulator runner, schedule, and APK source', () => {
+  const config = createDefaultConfig();
+  const yaml = generateGithubWorkflowYaml(config);
+  assert.ok(yaml.includes('reactivecircus/android-emulator-runner@v2'));
+  assert.ok(yaml.includes("cron: '0 8 * * *'"));
+  assert.ok(yaml.includes('secrets.APK_DOWNLOAD_URL'));
+  assert.ok(yaml.includes('adb install -r -g app-target.apk'));
+
+  config.apkSourceMode = 'repo_path';
+  config.apkRepoPath = 'releases/my-app.apk';
+  const repoYaml = generateGithubWorkflowYaml(config);
+  assert.ok(repoYaml.includes('releases/my-app.apk'));
+});
+
+test('generateAutomationJson and generatePythonAuditScript reflect step config', () => {
+  const config = createDefaultConfig();
+  const jsonStr = generateAutomationJson(config);
+  const parsed = JSON.parse(jsonStr);
+  assert.equal(parsed.package_name, config.packageName);
+  assert.equal(parsed.audit_loop_count, config.auditLoopCount);
+  assert.equal(parsed.setup_steps.length, 2);
+  assert.equal(parsed.loop_steps.length, 5);
+
+  const py = generatePythonAuditScript(config);
+  assert.ok(py.includes('import uiautomator2 as u2'));
+  assert.ok(py.includes('lera-quelin/Myautoapp-apk'));
+});
+
+test('computeEstimatedDurationSec scales with loop count', () => {
+  const config = createDefaultConfig();
+  config.auditLoopCount = 10;
+  const d10 = computeEstimatedDurationSec(config);
+  config.auditLoopCount = 20;
+  const d20 = computeEstimatedDurationSec(config);
+  assert.ok(d20 > d10);
+});
+
+test('buildZipArchive produces valid PK header and central directory', () => {
+  const config = createDefaultConfig();
+  const files = generateAllRepoFiles(config);
+  const zip = buildZipArchive(files.map((f) => ({ path: f.path, content: f.content })));
+
+  // Starts with PK\x03\x04
+  assert.equal(zip[0], 0x50);
+  assert.equal(zip[1], 0x4b);
+  assert.equal(zip[2], 0x03);
+  assert.equal(zip[3], 0x04);
+  // Contains End of Central Directory signature near the end (22 bytes from end)
+  const eocdOffset = zip.length - 22;
+  assert.equal(zip[eocdOffset], 0x50);
+  assert.equal(zip[eocdOffset + 1], 0x4b);
+  assert.equal(zip[eocdOffset + 2], 0x05);
+  assert.equal(zip[eocdOffset + 3], 0x06);
+
+  // Known CRC32 check for "123456789" -> 0xCBF43926
+  const check = crc32(new TextEncoder().encode('123456789'));
+  assert.equal(check, 0xcbf43926);
+});

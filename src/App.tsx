@@ -1,0 +1,437 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FileArchive, Menu } from 'lucide-react';
+import { AndroidSimulator } from './components/AndroidSimulator';
+import { RepoFilesViewer } from './components/RepoFilesViewer';
+import { ScheduleDeployView } from './components/ScheduleDeployView';
+import { Sidebar, type WorkspaceTab } from './components/Sidebar';
+import { StepBuilder } from './components/StepBuilder';
+import type {
+  ApkAutomationConfig,
+  AutomationStep,
+  SimulationLogEntry,
+  StepType,
+} from './utils/types';
+import {
+  addStep,
+  createDefaultConfig,
+  generateAllRepoFiles,
+  removeStep,
+  reorderSteps,
+  validateConfig,
+} from './utils/workflowGenerator';
+import { buildZipArchive } from './utils/zipBuilder';
+
+const STORAGE_KEY = 'myautoapp_apk_config_v1';
+
+function loadInitialConfig(): ApkAutomationConfig {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultConfig();
+    const parsed = JSON.parse(raw) as ApkAutomationConfig;
+    if (!parsed || !Array.isArray(parsed.steps)) return createDefaultConfig();
+    return parsed;
+  } catch {
+    return createDefaultConfig();
+  }
+}
+
+function nowTimeStr(): string {
+  const d = new Date();
+  return d.toTimeString().slice(0, 8);
+}
+
+export default function App() {
+  const [config, setConfig] = useState<ApkAutomationConfig>(loadInitialConfig);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('editor');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeCoordPickStepId, setActiveCoordPickStepId] = useState<string | null>(null);
+
+  // Simulation state
+  const [simRunning, setSimRunning] = useState(false);
+  const [activeSimStepId, setActiveSimStepId] = useState<string | null>(null);
+  const [currentVideoIndex, setCurrentVideoIndex] = useState(1);
+  const [auditedCount, setAuditedCount] = useState(0);
+  const [tapEffect, setTapEffect] = useState<{ xPct: number; yPct: number; key: number } | null>(null);
+  const [logs, setLogs] = useState<SimulationLogEntry[]>([]);
+
+  const simTimerRef = useRef<number | null>(null);
+  const simCursorRef = useRef<{ phase: 'setup' | 'loop'; stepIdx: number; loopIter: number }>({
+    phase: 'setup',
+    stepIdx: 0,
+    loopIter: 1,
+  });
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [config]);
+
+  const issues = useMemo(() => validateConfig(config), [config]);
+  const repoFiles = useMemo(() => generateAllRepoFiles(config), [config]);
+
+  const appendLog = useCallback((level: SimulationLogEntry['level'], message: string) => {
+    setLogs((prev) => [
+      ...prev.slice(-80),
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: nowTimeStr(),
+        level,
+        message,
+      },
+    ]);
+  }, []);
+
+  const stopSimulationTimer = useCallback(() => {
+    if (simTimerRef.current !== null) {
+      window.clearTimeout(simTimerRef.current);
+      simTimerRef.current = null;
+    }
+  }, []);
+
+  const resetSimulation = useCallback(() => {
+    stopSimulationTimer();
+    setSimRunning(false);
+    setActiveSimStepId(null);
+    setCurrentVideoIndex(1);
+    setAuditedCount(0);
+    setTapEffect(null);
+    setLogs([]);
+    simCursorRef.current = { phase: 'setup', stepIdx: 0, loopIter: 1 };
+  }, [stopSimulationTimer]);
+
+  useEffect(() => {
+    if (!simRunning) {
+      stopSimulationTimer();
+      return;
+    }
+
+    const setupSteps = config.steps.filter((s) => !s.inAuditLoop);
+    const loopSteps = config.steps.filter((s) => s.inAuditLoop);
+    const totalLoops = Math.max(1, config.auditLoopCount);
+
+    if (setupSteps.length === 0 && loopSteps.length === 0) {
+      setSimRunning(false);
+      return;
+    }
+
+    const scheduleNext = () => {
+      const cursor = simCursorRef.current;
+      let currentStep: AutomationStep | undefined;
+
+      if (cursor.phase === 'setup') {
+        if (cursor.stepIdx < setupSteps.length) {
+          currentStep = setupSteps[cursor.stepIdx];
+          cursor.stepIdx += 1;
+        } else {
+          cursor.phase = 'loop';
+          cursor.stepIdx = 0;
+        }
+      }
+
+      if (!currentStep && cursor.phase === 'loop') {
+        if (loopSteps.length === 0 || cursor.loopIter > totalLoops) {
+          setSimRunning(false);
+          setActiveSimStepId(null);
+          appendLog(
+            'success',
+            `Session terminée : ${totalLoops}/${totalLoops} vidéos auditées avec succès.`
+          );
+          return;
+        }
+        currentStep = loopSteps[cursor.stepIdx];
+        cursor.stepIdx += 1;
+      }
+
+      if (!currentStep) {
+        simTimerRef.current = window.setTimeout(scheduleNext, 100);
+        return;
+      }
+
+      const activeIter = cursor.phase === 'loop' ? cursor.loopIter : 0;
+      setActiveSimStepId(currentStep.id);
+      if (activeIter > 0) {
+        setCurrentVideoIndex(activeIter);
+      }
+
+      // Log and trigger visual cue
+      const prefix = activeIter > 0 ? `[vidéo ${activeIter}/${totalLoops}]` : '[init]';
+      if (currentStep.type === 'launch_app') {
+        appendLog(
+          'info',
+          `${prefix} adb shell am start -W -n ${config.packageName}/${config.mainActivity}`
+        );
+      } else if (currentStep.type === 'wait') {
+        appendLog(
+          'info',
+          `${prefix} Pause ${currentStep.durationSec ?? 3}s (${currentStep.label})`
+        );
+      } else if (currentStep.type === 'tap_text') {
+        appendLog(
+          'action',
+          `${prefix} u2(text="${currentStep.targetText ?? ''}").click()`
+        );
+        setTapEffect({ xPct: 50, yPct: 76, key: Date.now() });
+      } else if (currentStep.type === 'tap_id') {
+        appendLog(
+          'action',
+          `${prefix} u2(resourceId="${currentStep.resourceId ?? ''}").click()`
+        );
+        setTapEffect({ xPct: 50, yPct: 76, key: Date.now() });
+      } else if (currentStep.type === 'tap_coords') {
+        const x = currentStep.x ?? 540;
+        const y = currentStep.y ?? 1800;
+        appendLog('action', `${prefix} adb shell input tap ${x} ${y}`);
+        setTapEffect({
+          xPct: (x / config.screenWidth) * 100,
+          yPct: (y / config.screenHeight) * 100,
+          key: Date.now(),
+        });
+      } else if (currentStep.type === 'swipe') {
+        appendLog(
+          'action',
+          `${prefix} Balayage écran (${currentStep.swipeDirection ?? 'up'}) → vidéo suivante`
+        );
+      } else if (currentStep.type === 'screenshot') {
+        appendLog(
+          'success',
+          `${prefix} Capture enregistrée → artifacts/audit_video_${String(Math.max(1, activeIter)).padStart(3, '0')}.png`
+        );
+      }
+
+      // Advance loop iteration after last loop step
+      if (cursor.phase === 'loop' && cursor.stepIdx >= loopSteps.length) {
+        const completed = cursor.loopIter;
+        setAuditedCount(completed);
+        cursor.stepIdx = 0;
+        cursor.loopIter += 1;
+      }
+
+      const stepDelayMs = currentStep.type === 'wait' ? 650 : 520;
+      simTimerRef.current = window.setTimeout(scheduleNext, stepDelayMs);
+    };
+
+    simTimerRef.current = window.setTimeout(scheduleNext, 180);
+    return () => stopSimulationTimer();
+  }, [
+    simRunning,
+    config.steps,
+    config.auditLoopCount,
+    config.packageName,
+    config.mainActivity,
+    config.screenWidth,
+    config.screenHeight,
+    appendLog,
+    stopSimulationTimer,
+  ]);
+
+  const handleToggleSimulation = () => {
+    if (simRunning) {
+      setSimRunning(false);
+      appendLog('warn', 'Simulation mise en pause par l’utilisateur.');
+      return;
+    }
+    if (auditedCount >= config.auditLoopCount) {
+      resetSimulation();
+    }
+    if (logs.length === 0) {
+      appendLog(
+        'info',
+        `Connexion UIAutomator2 à l'émulateur Android API ${config.androidApiLevel}...`
+      );
+    }
+    setSimRunning(true);
+  };
+
+  const handleUpdateConfig = (patch: Partial<ApkAutomationConfig>) => {
+    setConfig((prev) => ({ ...prev, ...patch }));
+  };
+
+  const handleUpdateStep = (stepId: string, patch: Partial<AutomationStep>) => {
+    setConfig((prev) => ({
+      ...prev,
+      steps: prev.steps.map((s) => (s.id === stepId ? { ...s, ...patch } : s)),
+    }));
+  };
+
+  const handleAddStep = (type: StepType) => {
+    setConfig((prev) => ({
+      ...prev,
+      steps: addStep(prev.steps, type),
+    }));
+  };
+
+  const handleRemoveStep = (stepId: string) => {
+    if (activeCoordPickStepId === stepId) {
+      setActiveCoordPickStepId(null);
+    }
+    setConfig((prev) => ({
+      ...prev,
+      steps: removeStep(prev.steps, stepId),
+    }));
+  };
+
+  const handleMoveStep = (index: number, direction: -1 | 1) => {
+    setConfig((prev) => ({
+      ...prev,
+      steps: reorderSteps(prev.steps, index, index + direction),
+    }));
+  };
+
+  const handlePickScreenCoords = (x: number, y: number) => {
+    if (!activeCoordPickStepId) return;
+    handleUpdateStep(activeCoordPickStepId, { x, y });
+    setTapEffect({
+      xPct: (x / config.screenWidth) * 100,
+      yPct: (y / config.screenHeight) * 100,
+      key: Date.now(),
+    });
+    setActiveCoordPickStepId(null);
+  };
+
+  const handleResetDefaults = () => {
+    resetSimulation();
+    setActiveCoordPickStepId(null);
+    setConfig(createDefaultConfig());
+  };
+
+  const handleDownloadZip = () => {
+    const archive = buildZipArchive(
+      repoFiles.map((file) => ({ path: file.path, content: file.content }))
+    );
+    const copy = new Uint8Array(archive.length);
+    copy.set(archive);
+    const blob = new Blob([copy.buffer], { type: 'application/zip' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${config.repoName || 'Myautoapp-apk'}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      <Sidebar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        config={config}
+        issueCount={issues.length}
+        onResetDefaults={handleResetDefaults}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Clean SaaS Dashboard Top Bar */}
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 sm:px-6">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Ouvrir le menu"
+              className="lg:hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              <span className="hidden sm:inline text-slate-500 truncate">
+                {config.repoOwner}
+              </span>
+              <span className="hidden sm:inline text-slate-300" aria-hidden="true">
+                /
+              </span>
+              <span className="font-display font-semibold text-slate-900 truncate">
+                {config.repoName}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleDownloadZip}
+            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+          >
+            <FileArchive className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Télécharger le ZIP</span>
+          </button>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-6xl">
+            {/* Page title & unboxed metadata */}
+            <div className="mb-6">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                {activeTab === 'editor' && "Studio d'automatisation APK"}
+                {activeTab === 'files' && 'Fichiers du dépôt GitHub Actions'}
+                {activeTab === 'schedule' && 'Planification & Déploiement GitHub'}
+              </h1>
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span>github.com/{config.repoOwner}/{config.repoName}</span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">{config.auditLoopCount} vidéos / exécution</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-mono">{config.cronExpression}</span>
+              </div>
+            </div>
+
+            {activeTab === 'editor' && (
+              <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">
+                <div className="xl:col-span-7">
+                  <StepBuilder
+                    config={config}
+                    issues={issues}
+                    activeCoordPickStepId={activeCoordPickStepId}
+                    activeSimStepId={activeSimStepId}
+                    onUpdateConfig={handleUpdateConfig}
+                    onUpdateStep={handleUpdateStep}
+                    onAddStep={handleAddStep}
+                    onRemoveStep={handleRemoveStep}
+                    onMoveStep={handleMoveStep}
+                    onTogglePickCoords={(id) =>
+                      setActiveCoordPickStepId((prev) => (prev === id ? null : id))
+                    }
+                    onRestorePreset={handleResetDefaults}
+                  />
+                </div>
+                <div className="xl:col-span-5 xl:sticky xl:top-24">
+                  <AndroidSimulator
+                    config={config}
+                    isRunning={simRunning}
+                    activeStep={
+                      config.steps.find((s) => s.id === activeSimStepId) ?? null
+                    }
+                    currentVideoIndex={currentVideoIndex}
+                    auditedCount={auditedCount}
+                    tapEffect={tapEffect}
+                    activeCoordPickStepId={activeCoordPickStepId}
+                    logs={logs}
+                    onStartStop={handleToggleSimulation}
+                    onReset={resetSimulation}
+                    onPickScreenCoords={handlePickScreenCoords}
+                  />
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'files' && (
+              <RepoFilesViewer files={repoFiles} />
+            )}
+
+            {activeTab === 'schedule' && (
+              <ScheduleDeployView
+                config={config}
+                issues={issues}
+                onUpdateConfig={handleUpdateConfig}
+              />
+            )}
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}

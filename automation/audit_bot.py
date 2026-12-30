@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""
+Bot d'automatisation APK généré pour lera-quelin/Myautoapp-apk.
+Démarre l'application Android cible et exécute les clics d'audit vidéo.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import uiautomator2 as u2
+
+
+ARTIFACTS_DIR = Path("artifacts")
+
+
+def log(message: str) -> None:
+    timestamp = datetime.utcnow().strftime("%H:%M:%S")
+    print(f"[{timestamp}] {message}", flush=True)
+
+
+def run_adb(args: list[str]) -> str:
+    cmd = ["adb", *args]
+    result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        log(f"Avertissement ADB ({' '.join(cmd)}): {result.stderr.strip()}")
+    return result.stdout.strip()
+
+
+def perform_swipe(direction: str, width: int, height: int) -> None:
+    cx = width // 2
+    cy = height // 2
+    if direction == "up":
+        run_adb(["shell", "input", "swipe", str(cx), str(int(height * 0.78)), str(cx), str(int(height * 0.25)), "320"])
+    elif direction == "down":
+        run_adb(["shell", "input", "swipe", str(cx), str(int(height * 0.25)), str(cx), str(int(height * 0.78)), "320"])
+    elif direction == "left":
+        run_adb(["shell", "input", "swipe", str(int(width * 0.85)), str(cy), str(int(width * 0.15)), str(cy), "320"])
+    else:
+        run_adb(["shell", "input", "swipe", str(int(width * 0.15)), str(cy), str(int(width * 0.85)), str(cy), "320"])
+
+
+def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: str) -> None:
+    step_type = step["type"]
+    label = step.get("label", step_type)
+    package_name = config["package_name"]
+    main_activity = config["main_activity"]
+    width = config.get("screen_resolution", {}).get("width", 1080)
+    height = config.get("screen_resolution", {}).get("height", 2400)
+
+    log(f"[{iteration_label}] {label} ({step_type})")
+
+    if step_type == "launch_app":
+        component = f"{package_name}/{main_activity}"
+        run_adb(["shell", "am", "start", "-W", "-n", component])
+        device.app_wait(package_name, timeout=20.0)
+
+    elif step_type == "wait":
+        duration = float(step.get("duration_sec", 3))
+        time.sleep(duration)
+
+    elif step_type == "tap_text":
+        text = step.get("target_text", "")
+        el = device(text=text)
+        if el.wait(timeout=8.0):
+            el.click()
+        else:
+            partial = device(textContains=text)
+            if partial.wait(timeout=4.0):
+                partial.click()
+            else:
+                raise RuntimeError(f"Bouton introuvable avec le texte : '{text}'")
+
+    elif step_type == "tap_id":
+        res_id = step.get("resource_id", "")
+        full_id = res_id if ":id/" in res_id else f"{package_name}:id/{res_id}"
+        el = device(resourceId=full_id)
+        if el.wait(timeout=8.0):
+            el.click()
+        else:
+            raise RuntimeError(f"Composant introuvable avec l'ID : '{full_id}'")
+
+    elif step_type == "tap_coords":
+        x = int(step.get("x", 540))
+        y = int(step.get("y", 1800))
+        run_adb(["shell", "input", "tap", str(x), str(y)])
+
+    elif step_type == "swipe":
+        direction = step.get("swipe_direction", "up")
+        perform_swipe(direction, width, height)
+
+    elif step_type == "screenshot":
+        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+        safe_tag = iteration_label.replace("/", "-").replace(" ", "_")
+        target_path = ARTIFACTS_DIR / f"audit_{safe_tag}_{int(time.time())}.png"
+        device.screenshot(str(target_path))
+        log(f"Capture enregistrée : {target_path}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Exécuteur d'audit APK automatisé")
+    parser.add_argument("--config", default="automation/config.json", help="Chemin du fichier config.json")
+    parser.add_argument("--loops", type=int, default=None, help="Surcharge du nombre d'itérations")
+    args = parser.parse_args()
+
+    with open(args.config, "r", encoding="utf-8") as fh:
+        config = json.load(fh)
+
+    loop_count = args.loops if args.loops is not None else int(config.get("audit_loop_count", 10))
+    log(f"Connexion à l'émulateur via UIAutomator2 pour {config['package_name']}...")
+    device = u2.connect()
+
+    for step in config.get("setup_steps", []):
+        execute_step(device, step, config, "init")
+
+    loop_steps = config.get("loop_steps", [])
+    success_count = 0
+
+    for idx in range(1, loop_count + 1):
+        iteration_label = f"video_{idx:03d}"
+        try:
+            for step in loop_steps:
+                execute_step(device, step, config, iteration_label)
+            success_count += 1
+        except Exception as exc:
+            log(f"Erreur à l'itération {iteration_label}: {exc}")
+            ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+            device.screenshot(str(ARTIFACTS_DIR / f"error_{iteration_label}.png"))
+
+    log(f"Session terminée : {success_count}/{loop_count} vidéos auditées avec succès.")
+    return 0 if success_count > 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
