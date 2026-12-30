@@ -18,6 +18,16 @@
       "type": "wait",
       "label": "Attendre le chargement initial",
       "duration_sec": 6
+    },
+    {
+      "id": "step-login-afree",
+      "type": "login_afree",
+      "label": "Connexion AFree (Profile → Sign in → Captcha)",
+      "email_secret_name": "AFREE_EMAIL",
+      "password_secret_name": "AFREE_PASSWORD",
+      "profile_tab_text": "Profile",
+      "sign_in_button_text": "Sign in",
+      "captcha_hint_text": "Solve the sum"
     }
   ],
   "loop_steps": [

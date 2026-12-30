@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """
 Bot d'automatisation APK généré pour lera-quelin/Myautoapk-cliq.
-Démarre l'application Android cible et exécute les clics d'audit vidéo.
+Démarre l'application Android cible, gère l'authentification initiale
+(via secrets GitHub + résolution du captcha mathématique) et exécute
+les clics d'audit vidéo.
 """
 
 import argparse
 import json
+import os
+import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 
@@ -16,6 +21,9 @@ import uiautomator2 as u2
 
 
 ARTIFACTS_DIR = Path("artifacts")
+
+_BOUNDS_RE = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
+_MATH_RE = re.compile(r"(\d+)\s*([+\-×xX*÷/])\s*(\d+)\s*(?:=\s*\??)?")
 
 
 def log(message: str) -> None:
@@ -29,6 +37,344 @@ def run_adb(args: list[str]) -> str:
     if result.returncode != 0:
         log(f"Avertissement ADB ({' '.join(cmd)}): {result.stderr.strip()}")
     return result.stdout.strip()
+
+
+def solve_math_captcha(text: str) -> str | None:
+    """Résout une opération arithmétique simple (ex: '9+4=?' -> '13') sans eval()."""
+    if not text:
+        return None
+    match = _MATH_RE.search(text)
+    if not match:
+        return None
+    left_raw, op, right_raw = match.groups()
+    left = int(left_raw)
+    right = int(right_raw)
+    if op == "+":
+        return str(left + right)
+    if op == "-":
+        return str(left - right)
+    if op in ("*", "x", "X", "×"):
+        return str(left * right)
+    if op in ("/", "÷"):
+        if right == 0:
+            return None
+        if left % right != 0:
+            return None
+        return str(left // right)
+    return None
+
+
+def _parse_bounds(bounds: str) -> tuple[int, int, int, int] | None:
+    match = _BOUNDS_RE.match(bounds or "")
+    if not match:
+        return None
+    x1, y1, x2, y2 = map(int, match.groups())
+    return x1, y1, x2, y2
+
+
+def _node_meta_text(node: ET.Element) -> str:
+    parts = [
+        node.attrib.get("text", ""),
+        node.attrib.get("hint", ""),
+        node.attrib.get("content-desc", ""),
+        node.attrib.get("resource-id", ""),
+    ]
+    return " ".join(p.strip() for p in parts if p.strip()).lower()
+
+
+def _tap_bounds_center(bounds: tuple[int, int, int, int]) -> None:
+    x1, y1, x2, y2 = bounds
+    cx = (x1 + x2) // 2
+    cy = (y1 + y2) // 2
+    run_adb(["shell", "input", "tap", str(cx), str(cy)])
+
+
+def _is_keyboard_visible() -> bool:
+    out = run_adb(["shell", "dumpsys", "input_method"])
+    return "mInputShown=true" in out
+
+
+def _hide_keyboard_if_open() -> None:
+    if _is_keyboard_visible():
+        run_adb(["shell", "input", "keyevent", "4"])
+        time.sleep(0.5)
+
+
+def _find_matching_nodes(
+    root: ET.Element,
+    label_query: str,
+    *,
+    exact: bool = False,
+) -> list[tuple[ET.Element, tuple[int, int, int, int]]]:
+    query = label_query.strip().lower()
+    if not query:
+        return []
+    matches: list[tuple[ET.Element, tuple[int, int, int, int]]] = []
+    for node in root.iter("node"):
+        text = node.attrib.get("text", "").strip().lower()
+        desc = node.attrib.get("content-desc", "").strip().lower()
+        bounds = _parse_bounds(node.attrib.get("bounds", ""))
+        if not bounds:
+            continue
+        if exact:
+            if text == query or desc == query:
+                matches.append((node, bounds))
+        else:
+            if query in text or query in desc:
+                matches.append((node, bounds))
+    return matches
+
+
+def _click_label_button(
+    device: u2.Device,
+    label_text: str,
+    *,
+    prefer_bottom: bool = False,
+    timeout: float = 6.0,
+) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        dismiss_system_dialogs(device)
+        xml_str = device.dump_hierarchy()
+        try:
+            root = ET.fromstring(xml_str)
+        except ET.ParseError:
+            time.sleep(0.5)
+            continue
+
+        matches = _find_matching_nodes(root, label_text, exact=True)
+        if not matches:
+            matches = _find_matching_nodes(root, label_text, exact=False)
+
+        if matches:
+            # Préfère un élément cliquable ; si plusieurs correspondent (ex: titre + bouton 'Sign in'),
+            # choisit celui du bas lorsque prefer_bottom=True.
+            def sort_key(item: tuple[ET.Element, tuple[int, int, int, int]]) -> tuple[int, int]:
+                node, bounds = item
+                clickable_score = 1 if node.attrib.get("clickable") == "true" else 0
+                cy = (bounds[1] + bounds[3]) // 2
+                y_score = cy if prefer_bottom else -cy
+                return (clickable_score, y_score)
+
+            matches.sort(key=sort_key, reverse=True)
+            _, target_bounds = matches[0]
+            _tap_bounds_center(target_bounds)
+            return True
+        time.sleep(0.6)
+    return False
+
+
+def _set_edittext_value(
+    device: u2.Device,
+    bounds: tuple[int, int, int, int],
+    value: str,
+    *,
+    is_secret: bool = False,
+) -> None:
+    _tap_bounds_center(bounds)
+    time.sleep(0.35)
+    focused = device(focused=True)
+    if focused.exists(timeout=1.5):
+        focused.set_text(value)
+        time.sleep(0.25)
+        return
+
+    # Repli : sélectionne le champ EditText le plus proche via XPath/classe
+    x1, y1, x2, y2 = bounds
+    cx = (x1 + x2) // 2
+    cy = (y1 + y2) // 2
+    for el in device(className="android.widget.EditText"):
+        info = el.info
+        eb = info.get("bounds") or {}
+        if eb.get("left", 0) <= cx <= eb.get("right", 0) and eb.get("top", 0) <= cy <= eb.get("bottom", 0):
+            el.set_text(value)
+            time.sleep(0.25)
+            return
+
+    if is_secret:
+        raise RuntimeError("Impossible de saisir le secret dans le champ ciblé via UIAutomator2.")
+
+    # Pour la valeur non sensible (ex: réponse du calcul), repli via adb input text
+    safe_value = re.sub(r"[^0-9A-Za-z._@+\-]", "", value)
+    if safe_value:
+        run_adb(["shell", "input", "text", safe_value])
+        time.sleep(0.25)
+
+
+def extract_login_fields_and_captcha(
+    xml_str: str,
+    captcha_hint: str = "solve the sum",
+) -> dict:
+    """Identifie les champs Email, Password, Captcha et résout l'opération mathématique."""
+    root = ET.fromstring(xml_str)
+    edit_texts: list[tuple[ET.Element, tuple[int, int, int, int]]] = []
+    captcha_expr: str | None = None
+    captcha_answer: str | None = None
+    captcha_y: int | None = None
+
+    for node in root.iter("node"):
+        bounds = _parse_bounds(node.attrib.get("bounds", ""))
+        cls = node.attrib.get("class", "")
+        text = node.attrib.get("text", "").strip()
+        desc = node.attrib.get("content-desc", "").strip()
+
+        if cls == "android.widget.EditText" and bounds:
+            edit_texts.append((node, bounds))
+
+        if captcha_answer is None:
+            for candidate_text in (text, desc):
+                ans = solve_math_captcha(candidate_text)
+                if ans is not None:
+                    captcha_expr = candidate_text
+                    captcha_answer = ans
+                    if bounds:
+                        captcha_y = (bounds[1] + bounds[3]) // 2
+                    break
+
+    # Trie verticalement de haut en bas
+    edit_texts.sort(key=lambda item: item[1][1])
+
+    email_bounds: tuple[int, int, int, int] | None = None
+    password_bounds: tuple[int, int, int, int] | None = None
+    captcha_bounds: tuple[int, int, int, int] | None = None
+    used_indices: set[int] = set()
+
+    hint_tokens = [t for t in re.split(r"\s+", captcha_hint.lower()) if len(t) >= 3]
+
+    for idx, (node, bounds) in enumerate(edit_texts):
+        meta = _node_meta_text(node)
+        is_pw = node.attrib.get("password") == "true"
+        if email_bounds is None and any(k in meta for k in ("email", "e-mail", "mail", "user")):
+            email_bounds = bounds
+            used_indices.add(idx)
+        elif password_bounds is None and (is_pw or any(k in meta for k in ("password", "pass", "mot de passe"))):
+            password_bounds = bounds
+            used_indices.add(idx)
+        elif captcha_bounds is None and (
+            any(k in meta for k in ("solve", "sum", "captcha", "calcul", "answer", "result"))
+            or (hint_tokens and all(tok in meta for tok in hint_tokens[:2]))
+        ):
+            captcha_bounds = bounds
+            used_indices.add(idx)
+
+    # Complète par position si certains hints React Native ne sont pas exposés
+    remaining = [(idx, bounds) for idx, (_, bounds) in enumerate(edit_texts) if idx not in used_indices]
+    if email_bounds is None and remaining:
+        _, email_bounds = remaining.pop(0)
+    if password_bounds is None and remaining:
+        _, password_bounds = remaining.pop(0)
+    if captcha_bounds is None and remaining:
+        if captcha_y is not None:
+            remaining.sort(key=lambda item: abs(((item[1][1] + item[1][3]) // 2) - captcha_y))
+        _, captcha_bounds = remaining.pop(0)
+
+    return {
+        "email_bounds": email_bounds,
+        "password_bounds": password_bounds,
+        "captcha_bounds": captcha_bounds,
+        "captcha_expr": captcha_expr,
+        "captcha_answer": captcha_answer,
+        "edit_text_count": len(edit_texts),
+    }
+
+
+def perform_login(device: u2.Device, step: dict, config: dict) -> None:
+    """
+    Exécute la connexion AFree :
+    Profile -> Sign in -> Email -> Password -> Solve the sum -> Sign in.
+    Les identifiants proviennent exclusivement des secrets GitHub (variables d'env).
+    """
+    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    email_env = step.get("email_secret_name", "AFREE_EMAIL")
+    password_env = step.get("password_secret_name", "AFREE_PASSWORD")
+    profile_label = step.get("profile_tab_text", "Profile")
+    signin_label = step.get("sign_in_button_text", "Sign in")
+    captcha_hint = step.get("captcha_hint_text", "Solve the sum")
+
+    email = os.environ.get(email_env, "").strip()
+    password = os.environ.get(password_env, "")
+    if not email or not password:
+        raise RuntimeError(
+            f"Secrets manquants : définissez '{email_env}' et '{password_env}' "
+            "dans GitHub -> Settings -> Secrets and variables -> Actions."
+        )
+
+    width = config.get("screen_resolution", {}).get("width", 1080)
+    height = config.get("screen_resolution", {}).get("height", 2400)
+
+    dismiss_system_dialogs(device)
+    log(f"Ouverture de l'onglet '{profile_label}'...")
+    if not _click_label_button(device, profile_label, timeout=5.0):
+        # Coordonnées réelles extraites du Run #15 pour Profile (972, 2267 sur 1080x2400)
+        fallback_x = int(width * 0.9)
+        fallback_y = int(height * 0.9446)
+        log(f"Bouton '{profile_label}' non trouvé par sélecteur, clic de secours ({fallback_x}, {fallback_y}).")
+        run_adb(["shell", "input", "tap", str(fallback_x), str(fallback_y)])
+
+    time.sleep(2.5)
+    dismiss_system_dialogs(device)
+    device.screenshot(str(ARTIFACTS_DIR / "login_profile_screen.png"))
+
+    log(f"Recherche du bouton '{signin_label}'...")
+    if not _click_label_button(device, signin_label, timeout=6.0):
+        log(f"Bouton '{signin_label}' absent — l'application semble déjà connectée ou sur un autre écran.")
+        return
+
+    time.sleep(2.5)
+    dismiss_system_dialogs(device)
+    # Capture du formulaire vide (aucun mot de passe saisi) pour diagnostic UI si besoin
+    device.screenshot(str(ARTIFACTS_DIR / "login_form_empty.png"))
+
+    xml_str = device.dump_hierarchy()
+    fields = extract_login_fields_and_captcha(xml_str, captcha_hint=captcha_hint)
+    log(
+        f"Formulaire analysé : {fields['edit_text_count']} champ(s), "
+        f"email={'ok' if fields['email_bounds'] else 'non'}, "
+        f"password={'ok' if fields['password_bounds'] else 'non'}, "
+        f"captcha={'ok' if fields['captcha_bounds'] else 'non'}."
+    )
+
+    if not fields["email_bounds"] or not fields["password_bounds"]:
+        raise RuntimeError("Champs Email/Password introuvables sur l'écran de connexion.")
+
+    _set_edittext_value(device, fields["email_bounds"], email, is_secret=True)
+    log("Champ Email rempli (valeur masquée).")
+
+    _set_edittext_value(device, fields["password_bounds"], password, is_secret=True)
+    log("Champ Password rempli (valeur masquée).")
+
+    # Re-lit le captcha s'il n'a pas encore été lu (ex: chargé après focus)
+    captcha_expr = fields["captcha_expr"]
+    captcha_answer = fields["captcha_answer"]
+    captcha_bounds = fields["captcha_bounds"]
+    if not captcha_answer or not captcha_bounds:
+        time.sleep(0.8)
+        xml_retry = device.dump_hierarchy()
+        fields_retry = extract_login_fields_and_captcha(xml_retry, captcha_hint=captcha_hint)
+        captcha_expr = captcha_expr or fields_retry["captcha_expr"]
+        captcha_answer = captcha_answer or fields_retry["captcha_answer"]
+        captcha_bounds = captcha_bounds or fields_retry["captcha_bounds"]
+
+    if not captcha_answer or not captcha_bounds:
+        raise RuntimeError(
+            "Captcha mathématique ('Solve the sum') introuvable ou illisible sur l'écran de connexion."
+        )
+
+    log(f"Captcha détecté : '{captcha_expr}' -> réponse calculée = {captcha_answer}")
+    _set_edittext_value(device, captcha_bounds, captcha_answer, is_secret=False)
+    log("Champ 'Solve the sum' rempli.")
+
+    _hide_keyboard_if_open()
+    time.sleep(0.5)
+
+    log(f"Validation via '{signin_label}'...")
+    if not _click_label_button(device, signin_label, prefer_bottom=True, timeout=6.0):
+        raise RuntimeError(f"Bouton de soumission '{signin_label}' introuvable après remplissage.")
+
+    time.sleep(4.0)
+    dismiss_system_dialogs(device)
+    device.screenshot(str(ARTIFACTS_DIR / "login_after_submit.png"))
+    log("Étape de connexion terminée (capture : artifacts/login_after_submit.png).")
 
 
 def perform_swipe(direction: str, width: int, height: int) -> None:
@@ -59,6 +405,9 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
         run_adb(["shell", "am", "start", "-W", "-n", component])
         device.app_wait(package_name, timeout=20.0)
 
+    elif step_type == "login_afree":
+        perform_login(device, step, config)
+
     elif step_type == "wait":
         duration = float(step.get("duration_sec", 3))
         time.sleep(duration)
@@ -66,24 +415,27 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
     elif step_type == "tap_text":
         dismiss_system_dialogs(device)
         text = step.get("target_text", "")
-        el = device(text=text)
-        if el.wait(timeout=8.0):
-            el.click()
-        else:
-            partial = device(textContains=text)
-            if partial.wait(timeout=4.0):
-                partial.click()
-            else:
-                raise RuntimeError(f"Bouton introuvable avec le texte : '{text}'")
+        for selector in (
+            device(text=text),
+            device(description=text),
+            device(textContains=text),
+            device(descriptionContains=text),
+        ):
+            if selector.wait(timeout=3.0):
+                selector.click()
+                return
+        raise RuntimeError(f"Bouton introuvable avec le texte ou description : '{text}'")
 
     elif step_type == "tap_id":
+        dismiss_system_dialogs(device)
         res_id = step.get("resource_id", "")
-        full_id = res_id if ":id/" in res_id else f"{package_name}:id/{res_id}"
-        el = device(resourceId=full_id)
-        if el.wait(timeout=8.0):
-            el.click()
-        else:
-            raise RuntimeError(f"Composant introuvable avec l'ID : '{full_id}'")
+        candidates = [res_id] if ":id/" in res_id else [res_id, f"{package_name}:id/{res_id}"]
+        for cand in candidates:
+            el = device(resourceId=cand)
+            if el.wait(timeout=4.0):
+                el.click()
+                return
+        raise RuntimeError(f"Composant introuvable avec l'ID : '{res_id}'")
 
     elif step_type == "tap_coords":
         x = int(step.get("x", 540))
@@ -152,9 +504,6 @@ def dismiss_system_dialogs(device: u2.Device) -> None:
 
 def discover_ui(device: u2.Device, config: dict) -> None:
     """Lance l'APK, capture l'écran et exporte tous les boutons cliquables (texte, ID, X/Y)."""
-    import re
-    import xml.etree.ElementTree as ET
-
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     package_name = config["package_name"]
     main_activity = config["main_activity"]
@@ -208,10 +557,10 @@ def discover_ui(device: u2.Device, config: dict) -> None:
         bounds = node.attrib.get("bounds", "")
         if not (clickable or text or res_id):
             continue
-        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+        parsed_bounds = _parse_bounds(bounds)
         center = None
-        if m:
-            x1, y1, x2, y2 = map(int, m.groups())
+        if parsed_bounds:
+            x1, y1, x2, y2 = parsed_bounds
             center = {"x": (x1 + x2) // 2, "y": (y1 + y2) // 2}
         buttons.append({
             "text": text,

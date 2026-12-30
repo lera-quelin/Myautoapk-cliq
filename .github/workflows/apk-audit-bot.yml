@@ -70,6 +70,8 @@ jobs:
         env:
           AUDIT_MODE: ${{ github.event.inputs.mode || 'audit' }}
           AUDIT_LOOP_OVERRIDE: ${{ github.event.inputs.loop_count }}
+          AFREE_EMAIL: ${{ secrets.AFREE_EMAIL }}
+          AFREE_PASSWORD: ${{ secrets.AFREE_PASSWORD }}
         with:
           api-level: 34
           target: google_apis_playstore
