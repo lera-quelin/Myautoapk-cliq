@@ -18,6 +18,7 @@ test('default config is valid and targets lera-quelin/Myautoapk-cliq', () => {
   const config = createDefaultConfig();
   assert.equal(config.repoOwner, 'lera-quelin');
   assert.equal(config.repoName, 'Myautoapk-cliq');
+  assert.equal(config.includeVideosTab, true);
   assert.deepEqual(validateConfig(config), []);
 });
 
@@ -81,16 +82,21 @@ test('generateGithubWorkflowYaml includes emulator runner, schedule, discover mo
   assert.ok(files.some((f) => f.path === 'automation/record_actions.py'));
 });
 
-test('generateAutomationJson and generatePythonAuditScript reflect step config', () => {
+test('generateAutomationJson and generatePythonAuditScript include EULA, Shorts & Videos like_unliked flow', () => {
   const config = createDefaultConfig();
   const jsonStr = generateAutomationJson(config);
   const parsed = JSON.parse(jsonStr);
   assert.equal(parsed.package_name, config.packageName);
   assert.equal(parsed.audit_loop_count, config.auditLoopCount);
-  assert.equal(parsed.setup_steps.length, 3);
-  assert.equal(parsed.loop_steps.length, 5);
+  assert.equal(parsed.setup_steps.length, 4);
+  assert.equal(parsed.loop_steps.length, 3);
+  assert.equal(parsed.videos_loop_steps.length, 3);
   assert.equal(parsed.setup_steps[2].type, 'login_afree');
   assert.equal(parsed.setup_steps[2].email_secret_name, 'AFREE_EMAIL');
+  assert.equal(parsed.setup_steps[3].target_text, 'Shorts');
+  assert.equal(parsed.loop_steps[0].type, 'like_unliked');
+  assert.equal(parsed.loop_steps[0].resource_id, 'short-like');
+  assert.equal(parsed.videos_loop_steps[0].allow_open_card, true);
 
   const py = generatePythonAuditScript(config);
   assert.ok(py.includes('import uiautomator2 as u2'));
@@ -98,7 +104,12 @@ test('generateAutomationJson and generatePythonAuditScript reflect step config',
   assert.ok(py.includes('def discover_ui'));
   assert.ok(py.includes('def resolve_apk_identity'));
   assert.ok(py.includes('def solve_math_captcha'));
+  assert.ok(py.includes('def accept_terms_if_present'));
+  assert.ok(py.includes('def is_orange_like_rgb'));
+  assert.ok(py.includes('def is_like_button_orange'));
+  assert.ok(py.includes('def perform_like_if_unliked'));
   assert.ok(py.includes('def perform_login'));
+  assert.ok(py.includes('videos_loop_steps'));
   const codeWithoutDocstrings = py.replace(/"""[\s\S]*?"""/g, '');
   assert.ok(!/\beval\s*\(/.test(codeWithoutDocstrings));
 });

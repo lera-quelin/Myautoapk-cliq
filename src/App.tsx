@@ -22,13 +22,15 @@ import {
 import { buildZipArchive } from './utils/zipBuilder';
 import type { AfreeUiElement } from './utils/afreeElements';
 
-const STORAGE_KEY = 'myautoapp_apk_config_v2';
+const STORAGE_KEY = 'myautoapp_apk_config_v3';
+const PREV_STORAGE_KEY = 'myautoapp_apk_config_v2';
 const LEGACY_STORAGE_KEY = 'myautoapp_apk_config_v1';
 
 function loadInitialConfig(): ApkAutomationConfig {
   try {
     const raw =
       window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(PREV_STORAGE_KEY) ??
       window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return createDefaultConfig();
     const parsed = JSON.parse(raw) as ApkAutomationConfig;
@@ -40,28 +42,42 @@ function loadInitialConfig(): ApkAutomationConfig {
       parsed.packageName = 'com.arround.afree';
       parsed.mainActivity = 'com.arround.afree.MainActivity';
     }
-    if (
-      parsed.packageName === 'com.arround.afree' &&
-      !parsed.steps.some((s) => s.type === 'login_afree')
-    ) {
-      const loginStep: AutomationStep = {
-        id: 'step-login-afree',
-        type: 'login_afree',
-        label: 'Connexion AFree (Profile → Sign in → Captcha)',
-        emailSecretName: 'AFREE_EMAIL',
-        passwordSecretName: 'AFREE_PASSWORD',
-        profileTabText: 'Profile',
-        signInButtonText: 'Sign in',
-        captchaHintText: 'Solve the sum',
-        inAuditLoop: false,
-      };
-      const bootIdx = parsed.steps.findIndex((s) => s.id === 'step-boot-wait');
-      const insertAt = bootIdx >= 0 ? bootIdx + 1 : Math.min(1, parsed.steps.length);
-      parsed.steps = [
-        ...parsed.steps.slice(0, insertAt),
-        loginStep,
-        ...parsed.steps.slice(insertAt),
-      ];
+    if (parsed.packageName === 'com.arround.afree') {
+      const hasPlaceholderAudit = parsed.steps.some(
+        (s) => s.id === 'step-click-audit' || s.targetText === 'Auditer la vidéo'
+      );
+      const hasSmartLike = parsed.steps.some((s) => s.type === 'like_unliked');
+      if (hasPlaceholderAudit && !hasSmartLike) {
+        const defaults = createDefaultConfig();
+        return {
+          ...parsed,
+          includeVideosTab: parsed.includeVideosTab ?? true,
+          steps: defaults.steps,
+        };
+      }
+      if (!parsed.steps.some((s) => s.type === 'login_afree')) {
+        const loginStep: AutomationStep = {
+          id: 'step-login-afree',
+          type: 'login_afree',
+          label: 'Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil)',
+          emailSecretName: 'AFREE_EMAIL',
+          passwordSecretName: 'AFREE_PASSWORD',
+          profileTabText: 'Profile',
+          signInButtonText: 'Sign in',
+          captchaHintText: 'Solve the sum',
+          inAuditLoop: false,
+        };
+        const bootIdx = parsed.steps.findIndex((s) => s.id === 'step-boot-wait');
+        const insertAt = bootIdx >= 0 ? bootIdx + 1 : Math.min(1, parsed.steps.length);
+        parsed.steps = [
+          ...parsed.steps.slice(0, insertAt),
+          loginStep,
+          ...parsed.steps.slice(insertAt),
+        ];
+      }
+      if (parsed.includeVideosTab === undefined) {
+        parsed.includeVideosTab = true;
+      }
     }
     return parsed;
   } catch {
@@ -202,9 +218,15 @@ export default function App() {
       } else if (currentStep.type === 'login_afree') {
         appendLog(
           'action',
-          `${prefix} ${currentStep.profileTabText ?? 'Profile'} → ${currentStep.signInButtonText ?? 'Sign in'} → ${currentStep.emailSecretName ?? 'AFREE_EMAIL'} / ${currentStep.passwordSecretName ?? 'AFREE_PASSWORD'} (masqués) → captcha résolu → validation`
+          `${prefix} ${currentStep.profileTabText ?? 'Profile'} → ${currentStep.signInButtonText ?? 'Sign in'} → ${currentStep.emailSecretName ?? 'AFREE_EMAIL'} / ${currentStep.passwordSecretName ?? 'AFREE_PASSWORD'} (masqués) → captcha → EULA Continue → Accueil`
         );
         setTapEffect({ xPct: 90, yPct: 94.5, key: Date.now() });
+      } else if (currentStep.type === 'like_unliked') {
+        appendLog(
+          'action',
+          `${prefix} Lecture ${currentStep.minWatchSec ?? 3}s → vérification '${currentStep.resourceId ?? 'short-like'}' actif & non orange → J'aime`
+        );
+        setTapEffect({ xPct: 92, yPct: 53, key: Date.now() });
       } else if (currentStep.type === 'wait') {
         appendLog(
           'info',

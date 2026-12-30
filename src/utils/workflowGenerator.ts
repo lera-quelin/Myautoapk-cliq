@@ -16,10 +16,16 @@ export const STEP_TYPE_META: Record<
     description: "Démarre l'application Android cible via ADB / UIAutomator2.",
   },
   login_afree: {
-    title: 'Connexion AFree (+ Captcha)',
+    title: 'Connexion AFree (+ Captcha + EULA)',
     shortLabel: 'Connexion',
     description:
-      "Clique sur Profile → Sign in, saisit vos secrets GitHub (Email/Password), résout le calcul « Solve the sum » puis valide.",
+      "Clique sur Profile → Sign in, saisit vos secrets GitHub, résout « Solve the sum », accepte les conditions (Continue) et revient sur Accueil.",
+  },
+  like_unliked: {
+    title: 'Liker si non liké (Cœur)',
+    shortLabel: 'Like cœur',
+    description:
+      "Lit la vidéo, attend que le cœur soit actif (non grisé), vérifie qu'il n'est pas déjà orange (liké) puis clique J'aime.",
   },
   wait: {
     title: 'Pause / Attente',
@@ -67,26 +73,27 @@ export function createDefaultConfig(): ApkAutomationConfig {
     timezoneLabel: 'UTC (08:00 chaque matin)',
     enableManualDispatch: true,
     auditLoopCount: 15,
+    includeVideosTab: true,
     screenWidth: 1080,
     screenHeight: 2400,
     steps: [
       {
         id: 'step-launch',
         type: 'launch_app',
-        label: "Démarrer l'application d'audit",
+        label: "Démarrer l'application AFree",
         inAuditLoop: false,
       },
       {
         id: 'step-boot-wait',
         type: 'wait',
         label: 'Attendre le chargement initial',
-        durationSec: 6,
+        durationSec: 5,
         inAuditLoop: false,
       },
       {
         id: 'step-login-afree',
         type: 'login_afree',
-        label: 'Connexion AFree (Profile → Sign in → Captcha)',
+        label: 'Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil)',
         emailSecretName: 'AFREE_EMAIL',
         passwordSecretName: 'AFREE_PASSWORD',
         profileTabText: 'Profile',
@@ -95,37 +102,31 @@ export function createDefaultConfig(): ApkAutomationConfig {
         inAuditLoop: false,
       },
       {
-        id: 'step-watch-wait',
-        type: 'wait',
-        label: 'Lecture de la vidéo à auditer',
-        durationSec: 4,
-        inAuditLoop: true,
-      },
-      {
-        id: 'step-click-audit',
+        id: 'step-open-shorts',
         type: 'tap_text',
-        label: "Cliquer sur le bouton d'audit",
-        targetText: 'Auditer la vidéo',
+        label: "Ouvrir l'onglet Shorts (Accueil)",
+        targetText: 'Shorts',
+        inAuditLoop: false,
+      },
+      {
+        id: 'step-like-short',
+        type: 'like_unliked',
+        label: 'Lire puis liker dès cœur actif (ignorer si déjà orange)',
+        resourceId: 'short-like',
+        minWatchSec: 3,
+        maxWaitSec: 20,
         inAuditLoop: true,
       },
       {
-        id: 'step-confirm-coords',
-        type: 'tap_coords',
-        label: 'Confirmer la validation (bouton bas)',
-        x: 540,
-        y: 2170,
-        inAuditLoop: true,
-      },
-      {
-        id: 'step-screenshot',
+        id: 'step-screenshot-short',
         type: 'screenshot',
-        label: "Capturer la preuve d'audit",
+        label: 'Capturer la preuve vidéo',
         inAuditLoop: true,
       },
       {
-        id: 'step-next-video',
+        id: 'step-next-short',
         type: 'swipe',
-        label: 'Passer à la vidéo suivante',
+        label: 'Passer à la vidéo suivante (scroll bas)',
         swipeDirection: 'up',
         inAuditLoop: true,
       },
@@ -201,6 +202,12 @@ export function validateConfig(config: ApkAutomationConfig): ValidationIssue[] {
         message: `L'étape « ${step.label} » nécessite un Resource-ID Android.`,
       });
     }
+    if (step.type === 'like_unliked' && !step.resourceId?.trim()) {
+      issues.push({
+        field: `step:${step.id}`,
+        message: `L'étape « ${step.label} » nécessite un Resource-ID du cœur (ex: short-like).`,
+      });
+    }
     if (step.type === 'tap_coords') {
       const x = step.x ?? -1;
       const y = step.y ?? -1;
@@ -241,8 +248,11 @@ export function addStep(
     label: overrides.label ?? meta.title,
     inAuditLoop: overrides.inAuditLoop ?? (type !== 'launch_app' && type !== 'login_afree'),
     ...(type === 'wait' ? { durationSec: 3 } : {}),
-    ...(type === 'tap_text' ? { targetText: 'Auditer' } : {}),
-    ...(type === 'tap_id' ? { resourceId: 'btn_audit_video' } : {}),
+    ...(type === 'like_unliked'
+      ? { resourceId: 'short-like', minWatchSec: 3, maxWaitSec: 20 }
+      : {}),
+    ...(type === 'tap_text' ? { targetText: 'Shorts' } : {}),
+    ...(type === 'tap_id' ? { resourceId: 'short-like' } : {}),
     ...(type === 'tap_coords' ? { x: 540, y: 1800 } : {}),
     ...(type === 'swipe' ? { swipeDirection: 'up' } : {}),
     ...(type === 'login_afree'
@@ -289,7 +299,9 @@ export function computeEstimatedDurationSec(config: ApkAutomationConfig): number
       case 'launch_app':
         return 4;
       case 'login_afree':
-        return 14;
+        return 18;
+      case 'like_unliked':
+        return Math.max(2, step.minWatchSec ?? 3) + 2;
       case 'wait':
         return Math.max(1, step.durationSec ?? 2);
       case 'tap_text':
@@ -311,10 +323,30 @@ export function computeEstimatedDurationSec(config: ApkAutomationConfig): number
     .filter((s) => s.inAuditLoop)
     .reduce((acc, s) => acc + stepCost(s), 0);
 
-  return Math.round(setupSec + loopSec * config.auditLoopCount);
+  const sectionMultiplier = config.includeVideosTab !== false ? 2 : 1;
+  return Math.round(setupSec + loopSec * config.auditLoopCount * sectionMultiplier);
 }
 
 export function generateAutomationJson(config: ApkAutomationConfig): string {
+  const loopSteps = config.steps.filter((s) => s.inAuditLoop).map(serializeStepForJson);
+  const videosLoopSteps =
+    config.includeVideosTab !== false
+      ? config.steps
+          .filter((s) => s.inAuditLoop)
+          .map((s) =>
+            serializeStepForJson(
+              s.type === 'like_unliked'
+                ? {
+                    ...s,
+                    id: `${s.id}-videos`,
+                    label: 'Videos : lire puis liker dès cœur non grisé (ignorer si déjà orange)',
+                    allowOpenCard: true,
+                  }
+                : { ...s, id: `${s.id}-videos` }
+            )
+          )
+      : undefined;
+
   const payload = {
     project: `${config.repoOwner}/${config.repoName}`,
     package_name: config.packageName.trim(),
@@ -327,9 +359,8 @@ export function generateAutomationJson(config: ApkAutomationConfig): string {
     setup_steps: config.steps
       .filter((s) => !s.inAuditLoop)
       .map(serializeStepForJson),
-    loop_steps: config.steps
-      .filter((s) => s.inAuditLoop)
-      .map(serializeStepForJson),
+    loop_steps: loopSteps,
+    ...(videosLoopSteps ? { videos_loop_steps: videosLoopSteps } : {}),
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -344,6 +375,9 @@ function serializeStepForJson(step: AutomationStep) {
     ...(step.x !== undefined ? { x: step.x } : {}),
     ...(step.y !== undefined ? { y: step.y } : {}),
     ...(step.durationSec !== undefined ? { duration_sec: step.durationSec } : {}),
+    ...(step.minWatchSec !== undefined ? { min_watch_sec: step.minWatchSec } : {}),
+    ...(step.maxWaitSec !== undefined ? { max_wait_sec: step.maxWaitSec } : {}),
+    ...(step.allowOpenCard !== undefined ? { allow_open_card: step.allowOpenCard } : {}),
     ...(step.swipeDirection !== undefined ? { swipe_direction: step.swipeDirection } : {}),
     ...(step.emailSecretName !== undefined ? { email_secret_name: step.emailSecretName } : {}),
     ...(step.passwordSecretName !== undefined ? { password_secret_name: step.passwordSecretName } : {}),
@@ -492,7 +526,10 @@ export function generatePythonAuditScript(config: ApkAutomationConfig): string {
   return `#!/usr/bin/env python3
 """
 Bot d'automatisation APK généré pour ${config.repoOwner}/${config.repoName}.
-Démarre l'application Android cible et exécute les clics d'audit vidéo.
+Démarre l'application Android cible, gère l'authentification initiale
+(Secrets GitHub + captcha mathématique + acceptation EULA) et exécute
+l'audit vidéo sur Shorts puis Videos (attente cœur non grisé + vérification
+qu'il n'est pas déjà orange/liké avant de cliquer).
 """
 
 import argparse
@@ -505,6 +542,7 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Iterable
 
 import uiautomator2 as u2
 
@@ -733,6 +771,193 @@ def extract_login_fields_and_captcha(xml_str: str, captcha_hint: str = "solve th
     }
 
 
+def _is_continue_enabled(xml_str: str) -> bool:
+    try:
+        root = ET.fromstring(xml_str)
+    except ET.ParseError:
+        return False
+    for node in root.iter("node"):
+        text = node.attrib.get("text", "").strip().lower()
+        desc = node.attrib.get("content-desc", "").strip().lower()
+        if text == "continue" or desc == "continue":
+            if node.attrib.get("enabled", "true") == "true":
+                return True
+    return False
+
+
+def accept_terms_if_present(device: u2.Device, timeout: float = 6.0) -> bool:
+    deadline = time.time() + timeout
+    found_terms = False
+    xml_str = ""
+    while time.time() < deadline:
+        dismiss_system_dialogs(device)
+        xml_str = device.dump_hierarchy()
+        lower = xml_str.lower()
+        if "end user license agreement" in lower or "terms of service" in lower or "i agree" in lower:
+            found_terms = True
+            break
+        time.sleep(0.6)
+    if not found_terms:
+        return False
+    log("Écran 'Terms of Service' détecté — acceptation automatique...")
+    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    device.screenshot(str(ARTIFACTS_DIR / "terms_screen.png"))
+    (ARTIFACTS_DIR / "terms_hierarchy.xml").write_text(xml_str, encoding="utf-8")
+    try:
+        root = ET.fromstring(xml_str)
+    except ET.ParseError:
+        return False
+    agree_matches = _find_matching_nodes(root, "i agree", exact=False) or _find_matching_nodes(root, "end user license agreement", exact=False)
+    if agree_matches:
+        agree_matches.sort(key=lambda item: item[1][0])
+        _, bounds = agree_matches[0]
+        _tap_bounds_center(bounds)
+        time.sleep(0.8)
+        if not _is_continue_enabled(device.dump_hierarchy()):
+            cy = (bounds[1] + bounds[3]) // 2
+            candidate_x = max(48, bounds[0] - 48) if bounds[0] > 110 else max(85, bounds[0] + 45)
+            run_adb(["shell", "input", "tap", str(candidate_x), str(cy)])
+            time.sleep(0.8)
+            if not _is_continue_enabled(device.dump_hierarchy()) and bounds[0] > 110:
+                run_adb(["shell", "input", "tap", str(bounds[0] + 45), str(cy)])
+                time.sleep(0.8)
+    else:
+        for node in root.iter("node"):
+            if "CheckBox" in node.attrib.get("class", "") or node.attrib.get("checkable") == "true":
+                b = _parse_bounds(node.attrib.get("bounds", ""))
+                if b:
+                    _tap_bounds_center(b)
+                    time.sleep(0.8)
+                    break
+    if not _click_label_button(device, "Continue", prefer_bottom=True, timeout=5.0):
+        raise RuntimeError("Bouton 'Continue' introuvable après acceptation des conditions.")
+    time.sleep(3.5)
+    dismiss_system_dialogs(device)
+    device.screenshot(str(ARTIFACTS_DIR / "terms_after_continue.png"))
+    log("Conditions acceptées ('Continue' validé).")
+    return True
+
+
+def is_orange_like_rgb(rgb_pixels: Iterable[tuple[int, int, int]]) -> tuple[bool, float, float]:
+    total = orange_count = white_count = 0
+    for pixel in rgb_pixels:
+        r, g, b = pixel[:3]
+        total += 1
+        if r >= 180 and 50 <= g <= 185 and b <= 105 and (r - b) >= 85 and (r - g) >= 25:
+            orange_count += 1
+        elif r >= 205 and g >= 205 and b >= 205:
+            white_count += 1
+    denom = max(1, total)
+    orange_ratio = orange_count / denom
+    return orange_ratio >= 0.16, orange_ratio, white_count / denom
+
+
+def is_like_button_orange(image: Any, bounds: tuple[int, int, int, int]) -> tuple[bool, float, float]:
+    x1, y1, x2, y2 = bounds
+    w = max(1, x2 - x1)
+    h = max(1, y2 - y1)
+    crop_x1 = max(0, min(image.width - 1, x1 + int(w * 0.08)))
+    crop_x2 = max(crop_x1 + 1, min(image.width, x2 - int(w * 0.08)))
+    crop_y1 = max(0, min(image.height - 1, y1 + int(h * 0.04)))
+    crop_y2 = max(crop_y1 + 1, min(image.height, y1 + int(h * 0.70)))
+    crop = image.crop((crop_x1, crop_y1, crop_x2, crop_y2)).convert("RGB")
+    return is_orange_like_rgb(crop.getdata())
+
+
+def find_like_nodes(xml_str: str, preferred_id: str = "short-like") -> list[tuple[ET.Element, tuple[int, int, int, int]]]:
+    root = ET.fromstring(xml_str)
+    exact_id_matches = []
+    fuzzy_matches = []
+    for node in root.iter("node"):
+        bounds = _parse_bounds(node.attrib.get("bounds", ""))
+        if not bounds:
+            continue
+        x1, y1, x2, y2 = bounds
+        if y2 <= 130 or y1 >= 2100 or (x2 - x1) <= 10 or (y2 - y1) <= 10:
+            continue
+        res_id = node.attrib.get("resource-id", "").strip().lower()
+        desc = node.attrib.get("content-desc", "").strip().lower()
+        text = node.attrib.get("text", "").strip().lower()
+        if preferred_id and (res_id == preferred_id.lower() or res_id.endswith(f":id/{preferred_id.lower()}")):
+            exact_id_matches.append((node, bounds))
+            continue
+        if any(bad in res_id or bad in desc for bad in ("comment", "share", "partag", "mute", "report", "dislike")):
+            continue
+        if "like" in res_id or "heart" in res_id or desc in ("like", "unlike", "j'aime", "jaime") or text in ("like", "unlike", "j'aime", "jaime"):
+            fuzzy_matches.append((node, bounds))
+    matches = exact_id_matches or fuzzy_matches
+    matches.sort(key=lambda item: item[1][1])
+    return matches
+
+
+def _inspect_like_state(device: u2.Device, preferred_id: str, screen_img: Any, xml_str: str) -> dict:
+    nodes = find_like_nodes(xml_str, preferred_id=preferred_id)
+    if not nodes:
+        return {"found": False, "ready": False, "already_liked": False, "bounds": None}
+    node, bounds = nodes[0]
+    enabled = node.attrib.get("enabled", "true") == "true"
+    clickable = node.attrib.get("clickable", "true") == "true"
+    selected = node.attrib.get("selected", "false") == "true"
+    checked = node.attrib.get("checked", "false") == "true"
+    desc = node.attrib.get("content-desc", "").strip().lower()
+    is_orange, orange_ratio, white_ratio = is_like_button_orange(screen_img, bounds)
+    already_liked = selected or checked or ("unlike" in desc) or is_orange
+    return {
+        "found": True,
+        "ready": enabled and clickable,
+        "already_liked": already_liked,
+        "bounds": bounds,
+        "orange_ratio": orange_ratio,
+        "white_ratio": white_ratio,
+    }
+
+
+def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iteration_label: str) -> str:
+    preferred_id = step.get("resource_id", "short-like") or "short-like"
+    min_watch_sec = float(step.get("min_watch_sec", 3))
+    max_wait_sec = float(step.get("max_wait_sec", 20))
+    allow_open_card = bool(step.get("allow_open_card", False))
+    if min_watch_sec > 0:
+        log(f"[{iteration_label}] Lecture de la vidéo ({min_watch_sec:.0f}s) avant vérification J'aime...")
+        time.sleep(min_watch_sec)
+    deadline = time.time() + max_wait_sec
+    last_state = {"found": False, "ready": False, "already_liked": False, "bounds": None}
+    opened_detail = False
+    while time.time() < deadline:
+        dismiss_system_dialogs(device)
+        xml_str = device.dump_hierarchy()
+        screen_img = device.screenshot()
+        state = _inspect_like_state(device, preferred_id, screen_img, xml_str)
+        last_state = state
+        if state["found"] and state["ready"]:
+            if state["already_liked"]:
+                log(f"[{iteration_label}] Déjà liké (cœur orange={state['orange_ratio']:.0%}) — aucun clic, passage au suivant.")
+                return "skipped_already_liked"
+            log(f"[{iteration_label}] Bouton J'aime actif (non grisé) — clic aux coordonnées {state['bounds']}.")
+            _tap_bounds_center(state["bounds"])
+            time.sleep(1.3)
+            confirm_img = device.screenshot()
+            is_now_orange, now_orange_ratio, _ = is_like_button_orange(confirm_img, state["bounds"])
+            log(f"[{iteration_label}] J'aime envoyé (cœur orange={'oui' if is_now_orange else 'non'}, {now_orange_ratio:.0%}).")
+            if opened_detail:
+                run_adb(["shell", "input", "keyevent", "4"])
+                time.sleep(1.0)
+            return "liked"
+        if allow_open_card and not state["found"] and not opened_detail and (deadline - time.time()) < (max_wait_sec - 3.0):
+            width = config.get("screen_resolution", {}).get("width", 1080)
+            height = config.get("screen_resolution", {}).get("height", 2400)
+            run_adb(["shell", "input", "tap", str(width // 2), str(int(height * 0.36))])
+            opened_detail = True
+            time.sleep(2.5)
+            continue
+        time.sleep(0.8)
+    if opened_detail:
+        run_adb(["shell", "input", "keyevent", "4"])
+        time.sleep(1.0)
+    log(f"[{iteration_label}] Bouton J'aime {'absent' if not last_state['found'] else 'resté grisé'} — passage au suivant.")
+    return "not_found" if not last_state["found"] else "disabled_timeout"
+
+
 def perform_login(device: u2.Device, step: dict, config: dict) -> None:
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     email_env = step.get("email_secret_name", "AFREE_EMAIL")
@@ -754,42 +979,50 @@ def perform_login(device: u2.Device, step: dict, config: dict) -> None:
     device.screenshot(str(ARTIFACTS_DIR / "login_profile_screen.png"))
     if not _click_label_button(device, signin_label, timeout=6.0):
         log(f"Bouton '{signin_label}' absent — l'application semble déjà connectée.")
-        return
+        accept_terms_if_present(device, timeout=3.0)
+    else:
+        time.sleep(2.5)
+        dismiss_system_dialogs(device)
+        device.screenshot(str(ARTIFACTS_DIR / "login_form_empty.png"))
+        xml_str = device.dump_hierarchy()
+        (ARTIFACTS_DIR / "login_form_empty.xml").write_text(xml_str, encoding="utf-8")
+        fields = extract_login_fields_and_captcha(xml_str, captcha_hint=captcha_hint)
+        if not fields["email_bounds"] or not fields["password_bounds"]:
+            raise RuntimeError("Champs Email/Password introuvables sur l'écran de connexion.")
+        _set_edittext_value(device, fields["email_bounds"], email, field_index=fields["email_index"], is_secret=True)
+        log("Champ Email rempli (valeur masquée).")
+        _set_edittext_value(device, fields["password_bounds"], password, field_index=fields["password_index"], is_secret=True)
+        log("Champ Password rempli (valeur masquée).")
+        if not fields["captcha_answer"] or not fields["captcha_bounds"]:
+            raise RuntimeError("Captcha mathématique ('Solve the sum') introuvable.")
+        log(f"Captcha détecté : '{fields['captcha_expr']}' -> réponse calculée = {fields['captcha_answer']}")
+        _set_edittext_value(device, fields["captcha_bounds"], fields["captcha_answer"], field_index=fields["captcha_index"], is_secret=False)
+        _hide_keyboard_if_open()
+        time.sleep(0.4)
+        captcha_seen = _read_edittext_text(device, fields["captcha_bounds"]).strip()
+        log(f"Vérification captcha : valeur lue = '{captcha_seen}' (attendu '{fields['captcha_answer']}').")
+        if captcha_seen != fields["captcha_answer"]:
+            _tap_bounds_center(fields["captcha_bounds"])
+            time.sleep(0.35)
+            run_adb(["shell", "input", "keyevent", "123"])
+            for _ in range(6):
+                run_adb(["shell", "input", "keyevent", "67"])
+            run_adb(["shell", "input", "text", fields["captcha_answer"]])
+            time.sleep(0.3)
+            _hide_keyboard_if_open()
+        log(f"Vérification longueur champ Password : {len(_read_edittext_text(device, fields['password_bounds']))} caractère(s) masqué(s).")
+        if not _click_label_button(device, signin_label, prefer_bottom=True, timeout=6.0):
+            raise RuntimeError(f"Bouton de soumission '{signin_label}' introuvable.")
+        time.sleep(4.5)
+        dismiss_system_dialogs(device)
+        device.screenshot(str(ARTIFACTS_DIR / "login_after_submit.png"))
+        accept_terms_if_present(device, timeout=6.0)
+    log("Retour vers l'onglet Accueil ('Feed')...")
+    if not _click_label_button(device, "Feed", timeout=5.0):
+        run_adb(["shell", "input", "tap", str(int(width * 0.1)), str(int(height * 0.9446))])
     time.sleep(2.5)
     dismiss_system_dialogs(device)
-    device.screenshot(str(ARTIFACTS_DIR / "login_form_empty.png"))
-    xml_str = device.dump_hierarchy()
-    (ARTIFACTS_DIR / "login_form_empty.xml").write_text(xml_str, encoding="utf-8")
-    fields = extract_login_fields_and_captcha(xml_str, captcha_hint=captcha_hint)
-    if not fields["email_bounds"] or not fields["password_bounds"]:
-        raise RuntimeError("Champs Email/Password introuvables sur l'écran de connexion.")
-    _set_edittext_value(device, fields["email_bounds"], email, field_index=fields["email_index"], is_secret=True)
-    log("Champ Email rempli (valeur masquée).")
-    _set_edittext_value(device, fields["password_bounds"], password, field_index=fields["password_index"], is_secret=True)
-    log("Champ Password rempli (valeur masquée).")
-    if not fields["captcha_answer"] or not fields["captcha_bounds"]:
-        raise RuntimeError("Captcha mathématique ('Solve the sum') introuvable.")
-    log(f"Captcha détecté : '{fields['captcha_expr']}' -> réponse calculée = {fields['captcha_answer']}")
-    _set_edittext_value(device, fields["captcha_bounds"], fields["captcha_answer"], field_index=fields["captcha_index"], is_secret=False)
-    _hide_keyboard_if_open()
-    time.sleep(0.4)
-    captcha_seen = _read_edittext_text(device, fields["captcha_bounds"]).strip()
-    log(f"Vérification captcha : valeur lue = '{captcha_seen}' (attendu '{fields['captcha_answer']}').")
-    if captcha_seen != fields["captcha_answer"]:
-        _tap_bounds_center(fields["captcha_bounds"])
-        time.sleep(0.35)
-        run_adb(["shell", "input", "keyevent", "123"])
-        for _ in range(6):
-            run_adb(["shell", "input", "keyevent", "67"])
-        run_adb(["shell", "input", "text", fields["captcha_answer"]])
-        time.sleep(0.3)
-        _hide_keyboard_if_open()
-    log(f"Vérification longueur champ Password : {len(_read_edittext_text(device, fields['password_bounds']))} caractère(s) masqué(s).")
-    if not _click_label_button(device, signin_label, prefer_bottom=True, timeout=6.0):
-        raise RuntimeError(f"Bouton de soumission '{signin_label}' introuvable.")
-    time.sleep(5.0)
-    dismiss_system_dialogs(device)
-    device.screenshot(str(ARTIFACTS_DIR / "login_after_submit.png"))
+    device.screenshot(str(ARTIFACTS_DIR / "post_login_feed.png"))
 
 
 def perform_swipe(direction: str, width: int, height: int) -> None:
@@ -822,6 +1055,9 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
 
     elif step_type == "login_afree":
         perform_login(device, step, config)
+
+    elif step_type == "like_unliked":
+        perform_like_if_unliked(device, step, config, iteration_label)
 
     elif step_type == "wait":
         duration = float(step.get("duration_sec", 3))
@@ -919,9 +1155,6 @@ def dismiss_system_dialogs(device: u2.Device) -> None:
 
 def discover_ui(device: u2.Device, config: dict) -> None:
     """Lance l'APK, capture l'écran et exporte tous les boutons cliquables (texte, ID, X/Y)."""
-    import xml.etree.ElementTree as ET
-    import re
-
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     package_name = config["package_name"]
     main_activity = config["main_activity"]
@@ -975,10 +1208,10 @@ def discover_ui(device: u2.Device, config: dict) -> None:
         bounds = node.attrib.get("bounds", "")
         if not (clickable or text or res_id):
             continue
-        m = re.match(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]", bounds)
+        parsed_bounds = _parse_bounds(bounds)
         center = None
-        if m:
-            x1, y1, x2, y2 = map(int, m.groups())
+        if parsed_bounds:
+            x1, y1, x2, y2 = parsed_bounds
             center = {"x": (x1 + x2) // 2, "y": (y1 + y2) // 2}
         buttons.append({
             "text": text,
@@ -992,6 +1225,21 @@ def discover_ui(device: u2.Device, config: dict) -> None:
         json.dumps(buttons, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     log(f"Découverte UI terminée : {len(buttons)} éléments exportés dans artifacts/")
+
+
+def run_loop_section(device: u2.Device, config: dict, steps: list[dict], loop_count: int, section_prefix: str) -> int:
+    success_count = 0
+    for idx in range(1, loop_count + 1):
+        iteration_label = f"{section_prefix}_{idx:03d}"
+        try:
+            for step in steps:
+                execute_step(device, step, config, iteration_label)
+            success_count += 1
+        except Exception as exc:
+            log(f"Erreur à l'itération {iteration_label}: {exc}")
+            ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+            device.screenshot(str(ARTIFACTS_DIR / f"error_{iteration_label}.png"))
+    return success_count
 
 
 def main() -> int:
@@ -1013,26 +1261,32 @@ def main() -> int:
         return 0
 
     loop_count = args.loops if args.loops is not None else int(config.get("audit_loop_count", 10))
+    width = config.get("screen_resolution", {}).get("width", 1080)
+    height = config.get("screen_resolution", {}).get("height", 2400)
 
     for step in config.get("setup_steps", []):
         execute_step(device, step, config, "init")
 
     loop_steps = config.get("loop_steps", [])
-    success_count = 0
+    total_ok = run_loop_section(device, config, loop_steps, loop_count, "short")
+    total_expected = loop_count
 
-    for idx in range(1, loop_count + 1):
-        iteration_label = f"video_{idx:03d}"
-        try:
-            for step in loop_steps:
-                execute_step(device, step, config, iteration_label)
-            success_count += 1
-        except Exception as exc:
-            log(f"Erreur à l'itération {iteration_label}: {exc}")
-            ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-            device.screenshot(str(ARTIFACTS_DIR / f"error_{iteration_label}.png"))
+    videos_steps = config.get("videos_loop_steps", [])
+    if videos_steps:
+        log("Basculement vers l'onglet Accueil -> Videos...")
+        _click_label_button(device, "Feed", timeout=3.0)
+        time.sleep(1.0)
+        if not _click_label_button(device, "Videos", timeout=5.0):
+            run_adb(["shell", "input", "tap", str(width // 2), str(int(height * 0.8938))])
+        time.sleep(3.0)
+        dismiss_system_dialogs(device)
+        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+        device.screenshot(str(ARTIFACTS_DIR / "videos_tab_initial.png"))
+        total_ok += run_loop_section(device, config, videos_steps, loop_count, "video")
+        total_expected += loop_count
 
-    log(f"Session terminée : {success_count}/{loop_count} vidéos auditées avec succès.")
-    return 0 if success_count > 0 else 1
+    log(f"Session terminée : {total_ok}/{total_expected} vidéos auditées avec succès (Shorts + Videos).")
+    return 0 if total_ok > 0 else 1
 
 
 if __name__ == "__main__":

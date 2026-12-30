@@ -1,6 +1,7 @@
 export type StepType =
   | 'launch_app'
   | 'login_afree'
+  | 'like_unliked'
   | 'wait'
   | 'tap_text'
   | 'tap_id'
@@ -19,6 +20,9 @@ export interface AutomationStep {
   x?: number;
   y?: number;
   durationSec?: number;
+  minWatchSec?: number;
+  maxWaitSec?: number;
+  allowOpenCard?: boolean;
   swipeDirection?: 'up' | 'down' | 'left' | 'right';
   emailSecretName?: string;
   passwordSecretName?: string;
@@ -41,6 +45,7 @@ export interface ApkAutomationConfig {
   timezoneLabel: string;
   enableManualDispatch: boolean;
   auditLoopCount: number;
+  includeVideosTab?: boolean;
   screenWidth: number;
   screenHeight: number;
   steps: AutomationStep[];

@@ -11,54 +11,71 @@
     {
       "id": "step-launch",
       "type": "launch_app",
-      "label": "Démarrer l'application d'audit"
+      "label": "Démarrer l'application AFree"
     },
     {
       "id": "step-boot-wait",
       "type": "wait",
       "label": "Attendre le chargement initial",
-      "duration_sec": 6
+      "duration_sec": 5
     },
     {
       "id": "step-login-afree",
       "type": "login_afree",
-      "label": "Connexion AFree (Profile → Sign in → Captcha)",
+      "label": "Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil)",
       "email_secret_name": "AFREE_EMAIL",
       "password_secret_name": "AFREE_PASSWORD",
       "profile_tab_text": "Profile",
       "sign_in_button_text": "Sign in",
       "captcha_hint_text": "Solve the sum"
+    },
+    {
+      "id": "step-open-shorts",
+      "type": "tap_text",
+      "label": "Ouvrir l'onglet Shorts (Accueil)",
+      "target_text": "Shorts"
     }
   ],
   "loop_steps": [
     {
-      "id": "step-watch-wait",
-      "type": "wait",
-      "label": "Lecture de la vidéo à auditer",
-      "duration_sec": 4
+      "id": "step-like-short",
+      "type": "like_unliked",
+      "label": "Shorts : lire puis liker dès cœur actif (ignorer si déjà orange)",
+      "resource_id": "short-like",
+      "min_watch_sec": 3,
+      "max_wait_sec": 20
     },
     {
-      "id": "step-click-audit",
-      "type": "tap_text",
-      "label": "Cliquer sur le bouton d'audit",
-      "target_text": "Auditer la vidéo"
-    },
-    {
-      "id": "step-confirm-coords",
-      "type": "tap_coords",
-      "label": "Confirmer la validation (bouton bas)",
-      "x": 540,
-      "y": 2170
-    },
-    {
-      "id": "step-screenshot",
+      "id": "step-screenshot-short",
       "type": "screenshot",
-      "label": "Capturer la preuve d'audit"
+      "label": "Capturer la preuve Shorts"
+    },
+    {
+      "id": "step-next-short",
+      "type": "swipe",
+      "label": "Passer au Short suivant (scroll bas)",
+      "swipe_direction": "up"
+    }
+  ],
+  "videos_loop_steps": [
+    {
+      "id": "step-like-video",
+      "type": "like_unliked",
+      "label": "Videos : lire puis liker dès cœur non grisé (ignorer si déjà orange)",
+      "resource_id": "short-like",
+      "min_watch_sec": 3,
+      "max_wait_sec": 20,
+      "allow_open_card": true
+    },
+    {
+      "id": "step-screenshot-video",
+      "type": "screenshot",
+      "label": "Capturer la preuve Videos"
     },
     {
       "id": "step-next-video",
       "type": "swipe",
-      "label": "Passer à la vidéo suivante",
+      "label": "Passer à la vidéo suivante (scroll bas)",
       "swipe_direction": "up"
     }
   ]

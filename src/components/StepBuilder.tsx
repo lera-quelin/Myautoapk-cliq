@@ -35,6 +35,7 @@ interface StepBuilderProps {
 const STEP_TYPES_ORDER: StepType[] = [
   'launch_app',
   'login_afree',
+  'like_unliked',
   'wait',
   'tap_text',
   'tap_id',
@@ -213,6 +214,19 @@ export function StepBuilder({
             {config.steps.filter((s) => s.inAuditLoop).length} boucle
           </span>
         </div>
+
+        <label className="mt-3 flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-700 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={config.includeVideosTab !== false}
+            onChange={(e) => onUpdateConfig({ includeVideosTab: e.target.checked })}
+            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+          />
+          <span>
+            Enchaîner automatiquement sur <span className="font-medium text-slate-900">Accueil → Videos</span> après{' '}
+            <span className="font-medium text-slate-900">Shorts</span> (lecture + J’aime dès que le cœur n’est plus grisé)
+          </span>
+        </label>
 
         {config.steps.length === 0 ? (
           <div className="py-10 text-center">
@@ -427,6 +441,76 @@ export function StepBuilder({
                           Vos identifiants ne sont jamais stockés ici ni dans le dépôt : ajoutez{' '}
                           <span className="font-mono">{step.emailSecretName ?? 'AFREE_EMAIL'}</span> et{' '}
                           <span className="font-mono">{step.passwordSecretName ?? 'AFREE_PASSWORD'}</span> dans GitHub → Settings → Secrets.
+                        </p>
+                      </div>
+                    )}
+
+                    {step.type === 'like_unliked' && (
+                      <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                          <div>
+                            <label
+                              htmlFor={`like-resid-${step.id}`}
+                              className="block text-[11px] font-medium text-slate-600"
+                            >
+                              Resource-ID cœur
+                            </label>
+                            <input
+                              id={`like-resid-${step.id}`}
+                              type="text"
+                              value={step.resourceId ?? 'short-like'}
+                              onChange={(e) =>
+                                onUpdateStep(step.id, { resourceId: e.target.value })
+                              }
+                              placeholder="short-like"
+                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`like-watch-${step.id}`}
+                              className="block text-[11px] font-medium text-slate-600"
+                            >
+                              Lecture min (s)
+                            </label>
+                            <input
+                              id={`like-watch-${step.id}`}
+                              type="number"
+                              min={1}
+                              max={60}
+                              value={step.minWatchSec ?? 3}
+                              onChange={(e) =>
+                                onUpdateStep(step.id, {
+                                  minWatchSec: Math.max(1, Number.parseInt(e.target.value || '1', 10) || 1),
+                                })
+                              }
+                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono tabular-nums text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`like-wait-${step.id}`}
+                              className="block text-[11px] font-medium text-slate-600"
+                            >
+                              Attente cœur actif (s)
+                            </label>
+                            <input
+                              id={`like-wait-${step.id}`}
+                              type="number"
+                              min={5}
+                              max={90}
+                              value={step.maxWaitSec ?? 20}
+                              onChange={(e) =>
+                                onUpdateStep(step.id, {
+                                  maxWaitSec: Math.max(5, Number.parseInt(e.target.value || '5', 10) || 5),
+                                })
+                              }
+                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono tabular-nums text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-slate-500">
+                          Attend que le bouton J’aime soit non grisé, ignore si déjà en cœur blanc sur cercle orange, sinon clique.
                         </p>
                       </div>
                     )}

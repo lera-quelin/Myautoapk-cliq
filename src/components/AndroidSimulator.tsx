@@ -69,7 +69,9 @@ export function AndroidSimulator({
   const displayScreenUrl = uploadedScreenshotUrl ?? (isUsingAfreeCapture ? AFREE_DEFAULT_SCREEN_URL : null);
 
   const primaryTapTextStep = config.steps.find((s) => s.type === 'tap_text');
-  const primaryButtonLabel = primaryTapTextStep?.targetText?.trim() || 'Auditer la vidéo';
+  const likeStep = config.steps.find((s) => s.type === 'like_unliked');
+  const primaryButtonLabel =
+    likeStep?.label?.trim() || primaryTapTextStep?.targetText?.trim() || "J'aime (vidéo active)";
 
   const coordSteps = config.steps.filter((s) => s.type === 'tap_coords');
   const isScreenInteractive = Boolean(activeCoordPickStepId || recordingMode || isUsingAfreeCapture);
@@ -115,7 +117,9 @@ export function AndroidSimulator({
   };
 
   const isAuditingTapNow =
-    activeStep?.type === 'tap_text' || activeStep?.type === 'tap_id';
+    activeStep?.type === 'tap_text' ||
+    activeStep?.type === 'tap_id' ||
+    activeStep?.type === 'like_unliked';
   const isConfirmTapNow = activeStep?.type === 'tap_coords';
   const isAppLaunched = activeStep !== null || auditedCount > 0 || logs.length > 0;
 
