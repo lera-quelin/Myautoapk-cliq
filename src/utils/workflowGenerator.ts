@@ -15,6 +15,12 @@ export const STEP_TYPE_META: Record<
     shortLabel: 'Lancement',
     description: "Démarre l'application Android cible via ADB / UIAutomator2.",
   },
+  login_afree: {
+    title: 'Connexion AFree (+ Captcha)',
+    shortLabel: 'Connexion',
+    description:
+      "Clique sur Profile → Sign in, saisit vos secrets GitHub (Email/Password), résout le calcul « Solve the sum » puis valide.",
+  },
   wait: {
     title: 'Pause / Attente',
     shortLabel: 'Attente',
@@ -75,6 +81,17 @@ export function createDefaultConfig(): ApkAutomationConfig {
         type: 'wait',
         label: 'Attendre le chargement initial',
         durationSec: 6,
+        inAuditLoop: false,
+      },
+      {
+        id: 'step-login-afree',
+        type: 'login_afree',
+        label: 'Connexion AFree (Profile → Sign in → Captcha)',
+        emailSecretName: 'AFREE_EMAIL',
+        passwordSecretName: 'AFREE_PASSWORD',
+        profileTabText: 'Profile',
+        signInButtonText: 'Sign in',
+        captchaHintText: 'Solve the sum',
         inAuditLoop: false,
       },
       {
@@ -194,6 +211,18 @@ export function validateConfig(config: ApkAutomationConfig): ValidationIssue[] {
         });
       }
     }
+    if (step.type === 'login_afree') {
+      const secretPattern = /^[A-Z][A-Z0-9_]*$/;
+      const emailSecret = step.emailSecretName?.trim() || 'AFREE_EMAIL';
+      const passwordSecret = step.passwordSecretName?.trim() || 'AFREE_PASSWORD';
+      if (!secretPattern.test(emailSecret) || !secretPattern.test(passwordSecret)) {
+        issues.push({
+          field: `step:${step.id}`,
+          message:
+            'Les noms de secrets GitHub doivent être en MAJUSCULES avec underscore (ex: AFREE_EMAIL, AFREE_PASSWORD).',
+        });
+      }
+    }
   }
 
   return issues;
@@ -210,12 +239,21 @@ export function addStep(
     id,
     type,
     label: overrides.label ?? meta.title,
-    inAuditLoop: overrides.inAuditLoop ?? type !== 'launch_app',
+    inAuditLoop: overrides.inAuditLoop ?? (type !== 'launch_app' && type !== 'login_afree'),
     ...(type === 'wait' ? { durationSec: 3 } : {}),
     ...(type === 'tap_text' ? { targetText: 'Auditer' } : {}),
     ...(type === 'tap_id' ? { resourceId: 'btn_audit_video' } : {}),
     ...(type === 'tap_coords' ? { x: 540, y: 1800 } : {}),
     ...(type === 'swipe' ? { swipeDirection: 'up' } : {}),
+    ...(type === 'login_afree'
+      ? {
+          emailSecretName: 'AFREE_EMAIL',
+          passwordSecretName: 'AFREE_PASSWORD',
+          profileTabText: 'Profile',
+          signInButtonText: 'Sign in',
+          captchaHintText: 'Solve the sum',
+        }
+      : {}),
     ...overrides,
   };
   return [...steps, defaults];
@@ -250,6 +288,8 @@ export function computeEstimatedDurationSec(config: ApkAutomationConfig): number
     switch (step.type) {
       case 'launch_app':
         return 4;
+      case 'login_afree':
+        return 14;
       case 'wait':
         return Math.max(1, step.durationSec ?? 2);
       case 'tap_text':
@@ -305,6 +345,11 @@ function serializeStepForJson(step: AutomationStep) {
     ...(step.y !== undefined ? { y: step.y } : {}),
     ...(step.durationSec !== undefined ? { duration_sec: step.durationSec } : {}),
     ...(step.swipeDirection !== undefined ? { swipe_direction: step.swipeDirection } : {}),
+    ...(step.emailSecretName !== undefined ? { email_secret_name: step.emailSecretName } : {}),
+    ...(step.passwordSecretName !== undefined ? { password_secret_name: step.passwordSecretName } : {}),
+    ...(step.profileTabText !== undefined ? { profile_tab_text: step.profileTabText } : {}),
+    ...(step.signInButtonText !== undefined ? { sign_in_button_text: step.signInButtonText } : {}),
+    ...(step.captchaHintText !== undefined ? { captcha_hint_text: step.captchaHintText } : {}),
   };
 }
 
@@ -331,6 +376,21 @@ export function generateGithubWorkflowYaml(config: ApkAutomationConfig): string 
   const dispatchTrigger = config.enableManualDispatch
     ? `\n  workflow_dispatch:\n    inputs:\n      mode:\n        description: "Mode (audit = boucle auto, discover = capture écran + liste des boutons)"\n        required: false\n        default: "audit"\n        type: choice\n        options:\n          - audit\n          - discover\n      loop_count:\n        description: "Nombre de vidéos à auditer"\n        required: false\n        default: "${config.auditLoopCount}"`
     : '';
+
+  const loginSecretNames = Array.from(
+    new Set(
+      config.steps
+        .filter((s) => s.type === 'login_afree')
+        .flatMap((s) => [
+          s.emailSecretName?.trim() || 'AFREE_EMAIL',
+          s.passwordSecretName?.trim() || 'AFREE_PASSWORD',
+        ])
+        .filter((name) => /^[A-Z][A-Z0-9_]*$/.test(name))
+    )
+  );
+  const loginEnvLines = loginSecretNames
+    .map((name) => `\n          ${name}: \${{ secrets.${name} }}`)
+    .join('');
 
   return `name: ${config.workflowName}
 
@@ -383,7 +443,7 @@ ${apkStep}
         uses: reactivecircus/android-emulator-runner@v2
         env:
           AUDIT_MODE: \${{ github.event.inputs.mode || 'audit' }}
-          AUDIT_LOOP_OVERRIDE: \${{ github.event.inputs.loop_count }}
+          AUDIT_LOOP_OVERRIDE: \${{ github.event.inputs.loop_count }}${loginEnvLines}
         with:
           api-level: ${config.androidApiLevel}
           target: google_apis_playstore
@@ -438,9 +498,11 @@ Démarre l'application Android cible et exécute les clics d'audit vidéo.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 
@@ -448,6 +510,9 @@ import uiautomator2 as u2
 
 
 ARTIFACTS_DIR = Path("artifacts")
+
+_BOUNDS_RE = re.compile(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]")
+_MATH_RE = re.compile(r"(\\d+)\\s*([+\\-×xX*÷/])\\s*(\\d+)\\s*(?:=\\s*\\??)?")
 
 
 def log(message: str) -> None:
@@ -461,6 +526,204 @@ def run_adb(args: list[str]) -> str:
     if result.returncode != 0:
         log(f"Avertissement ADB ({' '.join(cmd)}): {result.stderr.strip()}")
     return result.stdout.strip()
+
+
+def solve_math_captcha(text: str) -> str | None:
+    """Résout une opération arithmétique simple (ex: '9+4=?' -> '13') sans eval()."""
+    if not text:
+        return None
+    match = _MATH_RE.search(text)
+    if not match:
+        return None
+    left_raw, op, right_raw = match.groups()
+    left = int(left_raw)
+    right = int(right_raw)
+    if op == "+":
+        return str(left + right)
+    if op == "-":
+        return str(left - right)
+    if op in ("*", "x", "X", "×"):
+        return str(left * right)
+    if op in ("/", "÷"):
+        if right == 0 or left % right != 0:
+            return None
+        return str(left // right)
+    return None
+
+
+def _parse_bounds(bounds: str) -> tuple[int, int, int, int] | None:
+    match = _BOUNDS_RE.match(bounds or "")
+    if not match:
+        return None
+    x1, y1, x2, y2 = map(int, match.groups())
+    return x1, y1, x2, y2
+
+
+def _node_meta_text(node: ET.Element) -> str:
+    parts = [
+        node.attrib.get("text", ""),
+        node.attrib.get("hint", ""),
+        node.attrib.get("content-desc", ""),
+        node.attrib.get("resource-id", ""),
+    ]
+    return " ".join(p.strip() for p in parts if p.strip()).lower()
+
+
+def _tap_bounds_center(bounds: tuple[int, int, int, int]) -> None:
+    x1, y1, x2, y2 = bounds
+    run_adb(["shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2)])
+
+
+def _hide_keyboard_if_open() -> None:
+    if "mInputShown=true" in run_adb(["shell", "dumpsys", "input_method"]):
+        run_adb(["shell", "input", "keyevent", "4"])
+        time.sleep(0.5)
+
+
+def _find_matching_nodes(root: ET.Element, label_query: str, *, exact: bool = False):
+    query = label_query.strip().lower()
+    if not query:
+        return []
+    matches = []
+    for node in root.iter("node"):
+        text = node.attrib.get("text", "").strip().lower()
+        desc = node.attrib.get("content-desc", "").strip().lower()
+        bounds = _parse_bounds(node.attrib.get("bounds", ""))
+        if not bounds:
+            continue
+        if (text == query or desc == query) if exact else (query in text or query in desc):
+            matches.append((node, bounds))
+    return matches
+
+
+def _click_label_button(device: u2.Device, label_text: str, *, prefer_bottom: bool = False, timeout: float = 6.0) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        dismiss_system_dialogs(device)
+        try:
+            root = ET.fromstring(device.dump_hierarchy())
+        except ET.ParseError:
+            time.sleep(0.5)
+            continue
+        matches = _find_matching_nodes(root, label_text, exact=True) or _find_matching_nodes(root, label_text, exact=False)
+        if matches:
+            matches.sort(
+                key=lambda item: (
+                    1 if item[0].attrib.get("clickable") == "true" else 0,
+                    ((item[1][1] + item[1][3]) // 2) if prefer_bottom else -((item[1][1] + item[1][3]) // 2),
+                ),
+                reverse=True,
+            )
+            _tap_bounds_center(matches[0][1])
+            return True
+        time.sleep(0.6)
+    return False
+
+
+def _set_edittext_value(device: u2.Device, bounds: tuple[int, int, int, int], value: str, *, is_secret: bool = False) -> None:
+    _tap_bounds_center(bounds)
+    time.sleep(0.35)
+    focused = device(focused=True)
+    if focused.exists(timeout=1.5):
+        focused.set_text(value)
+        time.sleep(0.25)
+        return
+    if is_secret:
+        raise RuntimeError("Impossible de saisir le secret dans le champ ciblé via UIAutomator2.")
+    safe_value = re.sub(r"[^0-9A-Za-z._@+\\-]", "", value)
+    if safe_value:
+        run_adb(["shell", "input", "text", safe_value])
+        time.sleep(0.25)
+
+
+def extract_login_fields_and_captcha(xml_str: str, captcha_hint: str = "solve the sum") -> dict:
+    root = ET.fromstring(xml_str)
+    edit_texts = []
+    captcha_expr = None
+    captcha_answer = None
+    captcha_y = None
+    for node in root.iter("node"):
+        bounds = _parse_bounds(node.attrib.get("bounds", ""))
+        if node.attrib.get("class", "") == "android.widget.EditText" and bounds:
+            edit_texts.append((node, bounds))
+        if captcha_answer is None:
+            for cand in (node.attrib.get("text", "").strip(), node.attrib.get("content-desc", "").strip()):
+                ans = solve_math_captcha(cand)
+                if ans is not None:
+                    captcha_expr = cand
+                    captcha_answer = ans
+                    captcha_y = (bounds[1] + bounds[3]) // 2 if bounds else None
+                    break
+    edit_texts.sort(key=lambda item: item[1][1])
+    email_b = pw_b = cap_b = None
+    used = set()
+    hint_tokens = [t for t in re.split(r"\\s+", captcha_hint.lower()) if len(t) >= 3]
+    for idx, (node, bounds) in enumerate(edit_texts):
+        meta = _node_meta_text(node)
+        if email_b is None and any(k in meta for k in ("email", "e-mail", "mail", "user")):
+            email_b = bounds
+            used.add(idx)
+        elif pw_b is None and (node.attrib.get("password") == "true" or any(k in meta for k in ("password", "pass", "mot de passe"))):
+            pw_b = bounds
+            used.add(idx)
+        elif cap_b is None and (any(k in meta for k in ("solve", "sum", "captcha", "calcul", "answer", "result")) or (hint_tokens and all(tok in meta for tok in hint_tokens[:2]))):
+            cap_b = bounds
+            used.add(idx)
+    rem = [(i, b) for i, (_, b) in enumerate(edit_texts) if i not in used]
+    if email_b is None and rem:
+        _, email_b = rem.pop(0)
+    if pw_b is None and rem:
+        _, pw_b = rem.pop(0)
+    if cap_b is None and rem:
+        if captcha_y is not None:
+            rem.sort(key=lambda item: abs(((item[1][1] + item[1][3]) // 2) - captcha_y))
+        _, cap_b = rem.pop(0)
+    return {"email_bounds": email_b, "password_bounds": pw_b, "captcha_bounds": cap_b, "captcha_expr": captcha_expr, "captcha_answer": captcha_answer, "edit_text_count": len(edit_texts)}
+
+
+def perform_login(device: u2.Device, step: dict, config: dict) -> None:
+    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    email_env = step.get("email_secret_name", "AFREE_EMAIL")
+    password_env = step.get("password_secret_name", "AFREE_PASSWORD")
+    profile_label = step.get("profile_tab_text", "Profile")
+    signin_label = step.get("sign_in_button_text", "Sign in")
+    captcha_hint = step.get("captcha_hint_text", "Solve the sum")
+    email = os.environ.get(email_env, "").strip()
+    password = os.environ.get(password_env, "")
+    if not email or not password:
+        raise RuntimeError(f"Secrets manquants : définissez '{email_env}' et '{password_env}' dans GitHub Secrets.")
+    width = config.get("screen_resolution", {}).get("width", 1080)
+    height = config.get("screen_resolution", {}).get("height", 2400)
+    dismiss_system_dialogs(device)
+    if not _click_label_button(device, profile_label, timeout=5.0):
+        run_adb(["shell", "input", "tap", str(int(width * 0.9)), str(int(height * 0.9446))])
+    time.sleep(2.5)
+    dismiss_system_dialogs(device)
+    device.screenshot(str(ARTIFACTS_DIR / "login_profile_screen.png"))
+    if not _click_label_button(device, signin_label, timeout=6.0):
+        log(f"Bouton '{signin_label}' absent — l'application semble déjà connectée.")
+        return
+    time.sleep(2.5)
+    dismiss_system_dialogs(device)
+    device.screenshot(str(ARTIFACTS_DIR / "login_form_empty.png"))
+    fields = extract_login_fields_and_captcha(device.dump_hierarchy(), captcha_hint=captcha_hint)
+    if not fields["email_bounds"] or not fields["password_bounds"]:
+        raise RuntimeError("Champs Email/Password introuvables sur l'écran de connexion.")
+    _set_edittext_value(device, fields["email_bounds"], email, is_secret=True)
+    log("Champ Email rempli (valeur masquée).")
+    _set_edittext_value(device, fields["password_bounds"], password, is_secret=True)
+    log("Champ Password rempli (valeur masquée).")
+    if not fields["captcha_answer"] or not fields["captcha_bounds"]:
+        raise RuntimeError("Captcha mathématique ('Solve the sum') introuvable.")
+    log(f"Captcha détecté : '{fields['captcha_expr']}' -> réponse calculée = {fields['captcha_answer']}")
+    _set_edittext_value(device, fields["captcha_bounds"], fields["captcha_answer"], is_secret=False)
+    _hide_keyboard_if_open()
+    time.sleep(0.5)
+    if not _click_label_button(device, signin_label, prefer_bottom=True, timeout=6.0):
+        raise RuntimeError(f"Bouton de soumission '{signin_label}' introuvable.")
+    time.sleep(4.0)
+    dismiss_system_dialogs(device)
+    device.screenshot(str(ARTIFACTS_DIR / "login_after_submit.png"))
 
 
 def perform_swipe(direction: str, width: int, height: int) -> None:
@@ -491,6 +754,9 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
         run_adb(["shell", "am", "start", "-W", "-n", component])
         device.app_wait(package_name, timeout=20.0)
 
+    elif step_type == "login_afree":
+        perform_login(device, step, config)
+
     elif step_type == "wait":
         duration = float(step.get("duration_sec", 3))
         time.sleep(duration)
@@ -498,24 +764,27 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
     elif step_type == "tap_text":
         dismiss_system_dialogs(device)
         text = step.get("target_text", "")
-        el = device(text=text)
-        if el.wait(timeout=8.0):
-            el.click()
-        else:
-            partial = device(textContains=text)
-            if partial.wait(timeout=4.0):
-                partial.click()
-            else:
-                raise RuntimeError(f"Bouton introuvable avec le texte : '{text}'")
+        for selector in (
+            device(text=text),
+            device(description=text),
+            device(textContains=text),
+            device(descriptionContains=text),
+        ):
+            if selector.wait(timeout=3.0):
+                selector.click()
+                return
+        raise RuntimeError(f"Bouton introuvable avec le texte ou description : '{text}'")
 
     elif step_type == "tap_id":
+        dismiss_system_dialogs(device)
         res_id = step.get("resource_id", "")
-        full_id = res_id if ":id/" in res_id else f"{package_name}:id/{res_id}"
-        el = device(resourceId=full_id)
-        if el.wait(timeout=8.0):
-            el.click()
-        else:
-            raise RuntimeError(f"Composant introuvable avec l'ID : '{full_id}'")
+        candidates = [res_id] if ":id/" in res_id else [res_id, f"{package_name}:id/{res_id}"]
+        for cand in candidates:
+            el = device(resourceId=cand)
+            if el.wait(timeout=4.0):
+                el.click()
+                return
+        raise RuntimeError(f"Composant introuvable avec l'ID : '{res_id}'")
 
     elif step_type == "tap_coords":
         x = int(step.get("x", 540))
@@ -728,7 +997,8 @@ Automatisation quotidienne d'application Android (\`.apk\`) via **GitHub Actions
 ## Mise en route sur GitHub
 
 ${sourceSection}
-3. Dans l'onglet **Actions** de \`${repoUrl}\`, activez les workflows puis testez un premier lancement avec **Run workflow**.
+3. Si l'étape de connexion AFree est activée, ajoutez également les secrets \`AFREE_EMAIL\` et \`AFREE_PASSWORD\` dans **Settings → Secrets and variables → Actions** (ne jamais écrire vos identifiants dans le dépôt).
+4. Dans l'onglet **Actions** de \`${repoUrl}\`, activez les workflows puis testez un premier lancement avec **Run workflow**.
 
 ## Planification automatique
 

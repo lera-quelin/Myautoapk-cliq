@@ -1,7 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Camera,
   CheckCircle2,
   Circle,
+  Crosshair,
   ImagePlus,
   Pause,
   Play,
@@ -9,6 +11,13 @@ import {
   Trash2,
   Video,
 } from 'lucide-react';
+import {
+  AFREE_DEFAULT_SCREEN_URL,
+  AFREE_ELEMENTS,
+  AFREE_SCREEN_HEIGHT,
+  AFREE_SCREEN_WIDTH,
+  type AfreeUiElement,
+} from '../utils/afreeElements';
 import type { ApkAutomationConfig, AutomationStep, SimulationLogEntry } from '../utils/types';
 
 interface AndroidSimulatorProps {
@@ -27,7 +36,8 @@ interface AndroidSimulatorProps {
   onToggleRecording: () => void;
   onUploadScreenshot: (url: string | null) => void;
   onPickScreenCoords: (x: number, y: number) => void;
-  onRecordQuickAction: (action: 'wait' | 'swipe') => void;
+  onClickAfreeElement: (element: AfreeUiElement) => void;
+  onRecordQuickAction: (action: 'wait' | 'swipe' | 'screenshot') => void;
 }
 
 export function AndroidSimulator({
@@ -46,25 +56,49 @@ export function AndroidSimulator({
   onToggleRecording,
   onUploadScreenshot,
   onPickScreenCoords,
+  onClickAfreeElement,
   onRecordQuickAction,
 }: AndroidSimulatorProps) {
   const screenRef = useRef<HTMLDivElement | null>(null);
   const screenshotInputRef = useRef<HTMLInputElement | null>(null);
+  const [showHotspots, setShowHotspots] = useState(true);
+  const [hoveredEl, setHoveredEl] = useState<AfreeUiElement | null>(null);
+  const [lastClickedLabel, setLastClickedLabel] = useState<string | null>(null);
+
+  const isUsingAfreeCapture = !uploadedScreenshotUrl && config.packageName === 'com.arround.afree';
+  const displayScreenUrl = uploadedScreenshotUrl ?? (isUsingAfreeCapture ? AFREE_DEFAULT_SCREEN_URL : null);
 
   const primaryTapTextStep = config.steps.find((s) => s.type === 'tap_text');
   const primaryButtonLabel = primaryTapTextStep?.targetText?.trim() || 'Auditer la vidéo';
 
   const coordSteps = config.steps.filter((s) => s.type === 'tap_coords');
-  const isScreenInteractive = Boolean(activeCoordPickStepId || recordingMode);
+  const isScreenInteractive = Boolean(activeCoordPickStepId || recordingMode || isUsingAfreeCapture);
 
   const handleScreenClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isScreenInteractive || !screenRef.current) return;
+    if (!screenRef.current) return;
+    if (!recordingMode && !activeCoordPickStepId) return;
     const rect = screenRef.current.getBoundingClientRect();
     const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     const androidX = Math.round(relX * config.screenWidth);
     const androidY = Math.round(relY * config.screenHeight);
+    setLastClickedLabel(`Position libre (${androidX}, ${androidY})`);
     onPickScreenCoords(androidX, androidY);
+  };
+
+  const handleElementClick = (e: React.MouseEvent<HTMLButtonElement>, el: AfreeUiElement) => {
+    e.stopPropagation();
+    const selectorHint = el.resourceId
+      ? `ID: ${el.resourceId}`
+      : el.contentDesc
+      ? `desc: ${el.contentDesc}`
+      : `(${el.center.x}, ${el.center.y})`;
+    setLastClickedLabel(`${el.label} · ${selectorHint}`);
+    if (activeCoordPickStepId) {
+      onPickScreenCoords(el.center.x, el.center.y);
+      return;
+    }
+    onClickAfreeElement(el);
   };
 
   const handleScreenshotChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,37 +121,39 @@ export function AndroidSimulator({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              Aperçu & Enregistreur Écran
+      <section className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-slate-900">
+              {isUsingAfreeCapture ? 'Écran réel AFree (Run #15)' : 'Aperçu & Enregistreur Écran'}
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
               {activeCoordPickStepId
-                ? 'Mode ciblage actif : cliquez sur l’écran ci-dessous pour enregistrer (X, Y).'
+                ? 'Mode ciblage : cliquez sur le bouton voulu pour enregistrer (X, Y).'
                 : recordingMode
-                ? 'Enregistrement actif : cliquez sur votre écran Android pour enregistrer chaque geste.'
-                : 'Simule le lancement de l’APK ou enregistre vos clics sur une capture réelle.'}
+                ? 'Enregistrement actif : cliquez sur les boutons AFree.'
+                : isUsingAfreeCapture
+                ? 'Cliquez directement sur un bouton ou activez l’enregistrement.'
+                : 'Simule l’APK ou enregistre vos clics sur une capture réelle.'}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={onToggleRecording}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 recordingMode
                   ? 'border-red-600 bg-red-600 text-white hover:bg-red-700'
                   : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
               }`}
             >
-              <Circle className="h-3 w-3 fill-current" aria-hidden="true" />
-              <span>{recordingMode ? 'Arrêter enregistrement' : 'Enregistrer mes clics'}</span>
+              <Circle className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
+              <span>{recordingMode ? 'Arrêter' : 'Enregistrer'}</span>
             </button>
             <button
               type="button"
               onClick={onStartStop}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 ${
                 isRunning
                   ? 'bg-amber-600 hover:bg-amber-700'
                   : 'bg-blue-600 hover:bg-blue-700'
@@ -131,7 +167,7 @@ export function AndroidSimulator({
               ) : (
                 <>
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Lancer la simulation</span>
+                  <span>Simuler</span>
                 </>
               )}
             </button>
@@ -139,7 +175,7 @@ export function AndroidSimulator({
               type="button"
               onClick={onReset}
               aria-label="Réinitialiser la simulation"
-              className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -147,8 +183,8 @@ export function AndroidSimulator({
         </div>
 
         {/* Screenshot & recording helper toolbar */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <input
               ref={screenshotInputRef}
               type="file"
@@ -160,91 +196,94 @@ export function AndroidSimulator({
             <button
               type="button"
               onClick={() => screenshotInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
             >
               <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{uploadedScreenshotUrl ? 'Changer la capture' : 'Importer capture APK'}</span>
+              <span>{uploadedScreenshotUrl ? 'Changer la capture' : 'Autre capture'}</span>
             </button>
             {uploadedScreenshotUrl && (
               <button
                 type="button"
                 onClick={() => onUploadScreenshot(null)}
-                aria-label="Supprimer la capture d'écran importée"
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-100 hover:text-red-600"
+                aria-label="Revenir à la capture AFree par défaut"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-red-600"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Retirer</span>
+                <span>Revenir à AFree</span>
+              </button>
+            )}
+            {isUsingAfreeCapture && (
+              <button
+                type="button"
+                onClick={() => setShowHotspots((v) => !v)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                  showHotspots
+                    ? 'border-blue-200 bg-blue-50 text-blue-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Zones cliquables ({AFREE_ELEMENTS.length})</span>
               </button>
             )}
           </div>
           {recordingMode && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onRecordQuickAction('wait')}
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
               >
                 + Pause 3s
               </button>
               <button
                 type="button"
                 onClick={() => onRecordQuickAction('swipe')}
-                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
               >
                 + Swipe haut
+              </button>
+              <button
+                type="button"
+                onClick={() => onRecordQuickAction('screenshot')}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <Camera className="h-3 w-3" aria-hidden="true" />
+                <span>+ Capture</span>
               </button>
             </div>
           )}
         </div>
 
-        {/* Simulation metrics row */}
-        <div className="mt-4 grid grid-cols-3 divide-x divide-slate-200 rounded-lg border border-slate-200 bg-slate-50 py-2.5 text-center">
-          <div className="px-2">
-            <div className="text-xs text-slate-500">Vidéos auditées</div>
-            <div
-              data-testid="audited-counter"
-              className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-slate-900"
-            >
-              {auditedCount} / {config.auditLoopCount}
-            </div>
-          </div>
-          <div className="px-2">
-            <div className="text-xs text-slate-500">Vidéo active</div>
-            <div className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-slate-900">
-              #{String(currentVideoIndex).padStart(2, '0')}
-            </div>
-          </div>
-          <div className="px-2">
-            <div className="text-xs text-slate-500">État</div>
-            <div className="mt-0.5 text-sm font-semibold text-slate-900">
-              {isRunning ? 'Exécution' : auditedCount > 0 ? 'Terminé / Pause' : 'Inactif'}
-            </div>
-          </div>
-        </div>
-
-        {/* Android phone frame */}
-        <div className="mt-4 flex justify-center">
-          <div className="w-[238px] rounded-[26px] border-[6px] border-slate-900 bg-slate-950 p-1.5 shadow-sm">
+        {/* Android phone frame (exact 9:20 ratio for 1080x2400) */}
+        <div className="mt-3 flex flex-col items-center">
+          <div className="w-[228px] rounded-[18px] border-[6px] border-slate-900 bg-slate-950 p-1 shadow-sm">
             {/* Speaker notch */}
-            <div className="mx-auto mb-1.5 h-1.5 w-14 rounded-full bg-slate-800" />
+            <div className="mx-auto mb-1 h-1 w-12 rounded-full bg-slate-800" />
 
-            {/* Screen viewport (scaled Android frame) */}
+            {/* Screen viewport (216 x 480 = exact 1080 x 2400 ratio) */}
             <div
               ref={screenRef}
               data-testid="android-screen"
               onClick={handleScreenClick}
-              className={`relative h-[395px] w-full overflow-hidden rounded-[18px] bg-slate-900 text-white select-none ${
+              className={`relative h-[480px] w-[216px] overflow-hidden rounded-[8px] bg-slate-900 text-white select-none ${
                 recordingMode
                   ? 'cursor-crosshair ring-2 ring-red-500'
                   : activeCoordPickStepId
                   ? 'cursor-crosshair ring-2 ring-blue-500'
+                  : isScreenInteractive
+                  ? 'cursor-pointer'
                   : ''
               }`}
             >
-              {uploadedScreenshotUrl ? (
+              {displayScreenUrl ? (
                 <img
-                  src={uploadedScreenshotUrl}
-                  alt="Capture d'écran de l'application APK"
+                  src={displayScreenUrl}
+                  alt={
+                    isUsingAfreeCapture
+                      ? "Capture réelle de l'application AFree (com.arround.afree)"
+                      : "Capture d'écran de l'application APK"
+                  }
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-fill pointer-events-none"
                 />
@@ -259,7 +298,6 @@ export function AndroidSimulator({
 
                   {/* Simulated APK UI */}
                   <div className="flex h-[calc(100%-28px)] flex-col justify-between p-3.5">
-                    {/* App header */}
                     <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
                       <div className="text-xs font-semibold text-slate-100">
                         Audit Vidéo APK
@@ -269,7 +307,6 @@ export function AndroidSimulator({
                       </div>
                     </div>
 
-                    {/* Video preview area */}
                     <div className="my-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-center">
                       <Video
                         className={`h-8 w-8 ${
@@ -285,7 +322,6 @@ export function AndroidSimulator({
                       <div className="mt-1 font-mono text-[11px] text-slate-400">
                         {activeStep ? activeStep.label : "En attente du lancement de l'APK"}
                       </div>
-                      {/* Progress bar */}
                       <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
                         <div
                           className="h-full bg-blue-500 transition-all duration-300"
@@ -298,7 +334,6 @@ export function AndroidSimulator({
                       </div>
                     </div>
 
-                    {/* Target interactive APK buttons */}
                     <div className="space-y-2 pb-2">
                       <div
                         className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold transition-transform ${
@@ -324,6 +359,42 @@ export function AndroidSimulator({
                 </>
               )}
 
+              {/* Interactive AFree UI hotspots from Run #15 */}
+              {isUsingAfreeCapture &&
+                showHotspots &&
+                AFREE_ELEMENTS.map((el) => {
+                  const left = (el.bounds.x1 / AFREE_SCREEN_WIDTH) * 100;
+                  const top = (el.bounds.y1 / AFREE_SCREEN_HEIGHT) * 100;
+                  const width = ((el.bounds.x2 - el.bounds.x1) / AFREE_SCREEN_WIDTH) * 100;
+                  const height = ((el.bounds.y2 - el.bounds.y1) / AFREE_SCREEN_HEIGHT) * 100;
+                  const isHovered = hoveredEl?.id === el.id;
+                  return (
+                    <button
+                      key={el.id}
+                      type="button"
+                      data-testid={`afree-btn-${el.id}`}
+                      aria-label={`Bouton AFree : ${el.label} (${el.center.x}, ${el.center.y})`}
+                      title={`${el.label}${el.resourceId ? ` · ID: ${el.resourceId}` : el.contentDesc ? ` · ${el.contentDesc}` : ''} · (${el.center.x}, ${el.center.y})`}
+                      onClick={(e) => handleElementClick(e, el)}
+                      onMouseEnter={() => setHoveredEl(el)}
+                      onMouseLeave={() => setHoveredEl(null)}
+                      style={{
+                        left: `${left}%`,
+                        top: `${top}%`,
+                        width: `${width}%`,
+                        height: `${height}%`,
+                      }}
+                      className={`absolute rounded-md border transition-colors cursor-pointer ${
+                        isHovered
+                          ? 'border-emerald-400 bg-emerald-400/25'
+                          : recordingMode
+                          ? 'border-red-400/75 bg-red-500/10 hover:border-emerald-400 hover:bg-emerald-400/25'
+                          : 'border-sky-300/60 bg-sky-400/10 hover:border-sky-300 hover:bg-sky-400/25'
+                      }`}
+                    />
+                  );
+                })}
+
               {/* Saved tap coordinate markers */}
               {coordSteps.map((step, i) => {
                 const xPct = ((step.x ?? 540) / config.screenWidth) * 100;
@@ -337,7 +408,7 @@ export function AndroidSimulator({
                     className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${
                       selected
                         ? 'border-white bg-blue-600 text-white ring-4 ring-blue-500/40'
-                        : 'border-amber-300 bg-amber-500/80 text-slate-950'
+                        : 'border-amber-300 bg-amber-500/90 text-slate-950'
                     }`}
                   >
                     {i + 1}
@@ -353,6 +424,55 @@ export function AndroidSimulator({
                   className="pointer-events-none absolute h-10 w-10 rounded-full border-2 border-emerald-400 bg-emerald-400/25 animate-tap-ripple"
                 />
               )}
+            </div>
+          </div>
+
+          {/* Live element readout below phone frame */}
+          <div className="mt-2 min-h-[18px] text-center font-mono text-[11px] text-slate-600">
+            {hoveredEl ? (
+              <span>
+                {hoveredEl.label}
+                {hoveredEl.resourceId ? ` · ID: ${hoveredEl.resourceId}` : ''}
+                {hoveredEl.contentDesc ? ` · desc: ${hoveredEl.contentDesc}` : ''}
+                {` · (${hoveredEl.center.x}, ${hoveredEl.center.y})`}
+              </span>
+            ) : lastClickedLabel ? (
+              <span className="text-emerald-700">Dernier clic : {lastClickedLabel}</span>
+            ) : isUsingAfreeCapture ? (
+              <span className="text-slate-400">
+                Capture Run #15 (1080×2400) — survolez ou cliquez un bouton
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Simulation metrics row */}
+        <div className="mt-3 grid grid-cols-3 divide-x divide-slate-200 rounded-lg border border-slate-200 bg-slate-50 py-2 text-center">
+          <div className="px-2">
+            <div className="text-[11px] text-slate-500">Vidéos auditées</div>
+            <div
+              data-testid="audited-counter"
+              className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-900"
+            >
+              {auditedCount} / {config.auditLoopCount}
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-[11px] text-slate-500">Vidéo active</div>
+            <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-900">
+              #{String(currentVideoIndex).padStart(2, '0')}
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-[11px] text-slate-500">État</div>
+            <div className="mt-0.5 text-xs font-semibold text-slate-900">
+              {recordingMode
+                ? 'Enregistrement'
+                : isRunning
+                ? 'Exécution'
+                : auditedCount > 0
+                ? 'Terminé / Pause'
+                : 'Prêt'}
             </div>
           </div>
         </div>
@@ -374,7 +494,7 @@ export function AndroidSimulator({
         >
           {logs.length === 0 ? (
             <p className="py-3 text-slate-400">
-              Cliquez sur « Lancer la simulation » pour tester le déroulement complet du bot.
+              Cliquez sur un bouton AFree ou sur « Simuler » pour tester votre séquence.
             </p>
           ) : (
             logs.map((entry) => (

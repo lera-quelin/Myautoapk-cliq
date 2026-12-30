@@ -1,5 +1,6 @@
 export type StepType =
   | 'launch_app'
+  | 'login_afree'
   | 'wait'
   | 'tap_text'
   | 'tap_id'
@@ -19,6 +20,11 @@ export interface AutomationStep {
   y?: number;
   durationSec?: number;
   swipeDirection?: 'up' | 'down' | 'left' | 'right';
+  emailSecretName?: string;
+  passwordSecretName?: string;
+  profileTabText?: string;
+  signInButtonText?: string;
+  captchaHintText?: string;
   inAuditLoop: boolean;
 }
 

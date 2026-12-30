@@ -227,15 +227,30 @@ export function ScheduleDeployView({
                 : `placez votre fichier APK à l'emplacement ${config.apkRepoPath} dans le dépôt.`}
             </div>
           </li>
+          {config.steps.some((s) => s.type === 'login_afree') && (
+            <li className="py-3 flex gap-3">
+              <span className="font-mono text-xs font-semibold text-slate-500 pt-0.5">03.</span>
+              <div>
+                <span className="font-medium text-slate-900">Ajouter vos identifiants en secrets GitHub :</span>{' '}
+                dans <strong>Settings → Secrets and variables → Actions</strong>, créez{' '}
+                <span className="font-mono text-xs">AFREE_EMAIL</span> et{' '}
+                <span className="font-mono text-xs">AFREE_PASSWORD</span> (jamais écrits en clair dans le code).
+              </div>
+            </li>
+          )}
           <li className="py-3 flex gap-3">
-            <span className="font-mono text-xs font-semibold text-slate-500 pt-0.5">03.</span>
+            <span className="font-mono text-xs font-semibold text-slate-500 pt-0.5">
+              {config.steps.some((s) => s.type === 'login_afree') ? '04.' : '03.'}
+            </span>
             <div>
               <span className="font-medium text-slate-900">Tester immédiatement :</span>{' '}
               ouvrez l’onglet <strong>Actions</strong> sur GitHub, choisissez <strong>{config.workflowName}</strong> puis cliquez sur <strong>Run workflow</strong>.
             </div>
           </li>
           <li className="py-3 flex gap-3">
-            <span className="font-mono text-xs font-semibold text-slate-500 pt-0.5">04.</span>
+            <span className="font-mono text-xs font-semibold text-slate-500 pt-0.5">
+              {config.steps.some((s) => s.type === 'login_afree') ? '05.' : '04.'}
+            </span>
             <div>
               <span className="font-medium text-slate-900">Vérifier les captures :</span>{' '}
               à la fin de chaque exécution quotidienne, récupérez les preuves d’audit vidéo dans la section <strong>Artifacts</strong> du job.

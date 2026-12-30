@@ -34,6 +34,7 @@ interface StepBuilderProps {
 
 const STEP_TYPES_ORDER: StepType[] = [
   'launch_app',
+  'login_afree',
   'wait',
   'tap_text',
   'tap_id',
@@ -137,7 +138,7 @@ export function StepBuilder({
           </div>
         )}
 
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1.45fr_0.65fr]">
           <div>
             <label htmlFor="apk-package-name" className="block text-xs font-medium text-slate-700">
               Package ID Android
@@ -254,7 +255,7 @@ export function StepBuilder({
                     isSimActive ? 'bg-blue-50/60 -mx-5 px-5' : ''
                   }`}
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-3">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-xs font-semibold tabular-nums text-slate-700">
                         {index + 1}
@@ -281,7 +282,7 @@ export function StepBuilder({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1 shrink-0 pl-10 sm:pl-0">
                       <button
                         type="button"
                         onClick={() => onUpdateStep(step.id, { inAuditLoop: !step.inAuditLoop })}
@@ -325,6 +326,111 @@ export function StepBuilder({
 
                   {/* Step specific parameters */}
                   <div className="mt-3 pl-10">
+                    {step.type === 'login_afree' && (
+                      <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                        <p className="text-xs text-slate-600">
+                          Séquence : <span className="font-medium text-slate-900">{step.profileTabText ?? 'Profile'}</span> →{' '}
+                          <span className="font-medium text-slate-900">{step.signInButtonText ?? 'Sign in'}</span> → Email &amp; Mot de passe → calcul{' '}
+                          <span className="font-medium text-slate-900">« {step.captchaHintText ?? 'Solve the sum'} »</span> →{' '}
+                          <span className="font-medium text-slate-900">{step.signInButtonText ?? 'Sign in'}</span>.
+                        </p>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor={`email-secret-${step.id}`}
+                              className="block text-[11px] font-medium text-slate-600"
+                            >
+                              Secret GitHub (Email)
+                            </label>
+                            <input
+                              id={`email-secret-${step.id}`}
+                              type="text"
+                              value={step.emailSecretName ?? 'AFREE_EMAIL'}
+                              onChange={(e) =>
+                                onUpdateStep(step.id, { emailSecretName: e.target.value.toUpperCase() })
+                              }
+                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`pw-secret-${step.id}`}
+                              className="block text-[11px] font-medium text-slate-600"
+                            >
+                              Secret GitHub (Mot de passe)
+                            </label>
+                            <input
+                              id={`pw-secret-${step.id}`}
+                              type="text"
+                              value={step.passwordSecretName ?? 'AFREE_PASSWORD'}
+                              onChange={(e) =>
+                                onUpdateStep(step.id, { passwordSecretName: e.target.value.toUpperCase() })
+                              }
+                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                          <div>
+                            <label
+                              htmlFor={`profile-tab-${step.id}`}
+                              className="block text-[11px] font-medium text-slate-600"
+                            >
+                              Onglet initial
+                            </label>
+                            <input
+                              id={`profile-tab-${step.id}`}
+                              type="text"
+                              value={step.profileTabText ?? 'Profile'}
+                              onChange={(e) =>
+                                onUpdateStep(step.id, { profileTabText: e.target.value })
+                              }
+                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`signin-btn-${step.id}`}
+                              className="block text-[11px] font-medium text-slate-600"
+                            >
+                              Bouton connexion
+                            </label>
+                            <input
+                              id={`signin-btn-${step.id}`}
+                              type="text"
+                              value={step.signInButtonText ?? 'Sign in'}
+                              onChange={(e) =>
+                                onUpdateStep(step.id, { signInButtonText: e.target.value })
+                              }
+                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <label
+                              htmlFor={`captcha-hint-${step.id}`}
+                              className="block text-[11px] font-medium text-slate-600"
+                            >
+                              Libellé captcha
+                            </label>
+                            <input
+                              id={`captcha-hint-${step.id}`}
+                              type="text"
+                              value={step.captchaHintText ?? 'Solve the sum'}
+                              onChange={(e) =>
+                                onUpdateStep(step.id, { captchaHintText: e.target.value })
+                              }
+                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            />
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-slate-500">
+                          Vos identifiants ne sont jamais stockés ici ni dans le dépôt : ajoutez{' '}
+                          <span className="font-mono">{step.emailSecretName ?? 'AFREE_EMAIL'}</span> et{' '}
+                          <span className="font-mono">{step.passwordSecretName ?? 'AFREE_PASSWORD'}</span> dans GitHub → Settings → Secrets.
+                        </p>
+                      </div>
+                    )}
+
                     {step.type === 'tap_text' && (
                       <div className="flex flex-wrap items-center gap-3">
                         <label

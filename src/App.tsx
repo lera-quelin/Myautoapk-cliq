@@ -20,12 +20,16 @@ import {
   validateConfig,
 } from './utils/workflowGenerator';
 import { buildZipArchive } from './utils/zipBuilder';
+import type { AfreeUiElement } from './utils/afreeElements';
 
-const STORAGE_KEY = 'myautoapp_apk_config_v1';
+const STORAGE_KEY = 'myautoapp_apk_config_v2';
+const LEGACY_STORAGE_KEY = 'myautoapp_apk_config_v1';
 
 function loadInitialConfig(): ApkAutomationConfig {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return createDefaultConfig();
     const parsed = JSON.parse(raw) as ApkAutomationConfig;
     if (!parsed || !Array.isArray(parsed.steps)) return createDefaultConfig();
@@ -35,6 +39,29 @@ function loadInitialConfig(): ApkAutomationConfig {
     if (parsed.packageName === 'com.exemple.videoaudit') {
       parsed.packageName = 'com.arround.afree';
       parsed.mainActivity = 'com.arround.afree.MainActivity';
+    }
+    if (
+      parsed.packageName === 'com.arround.afree' &&
+      !parsed.steps.some((s) => s.type === 'login_afree')
+    ) {
+      const loginStep: AutomationStep = {
+        id: 'step-login-afree',
+        type: 'login_afree',
+        label: 'Connexion AFree (Profile → Sign in → Captcha)',
+        emailSecretName: 'AFREE_EMAIL',
+        passwordSecretName: 'AFREE_PASSWORD',
+        profileTabText: 'Profile',
+        signInButtonText: 'Sign in',
+        captchaHintText: 'Solve the sum',
+        inAuditLoop: false,
+      };
+      const bootIdx = parsed.steps.findIndex((s) => s.id === 'step-boot-wait');
+      const insertAt = bootIdx >= 0 ? bootIdx + 1 : Math.min(1, parsed.steps.length);
+      parsed.steps = [
+        ...parsed.steps.slice(0, insertAt),
+        loginStep,
+        ...parsed.steps.slice(insertAt),
+      ];
     }
     return parsed;
   } catch {
@@ -172,6 +199,12 @@ export default function App() {
           'info',
           `${prefix} adb shell am start -W -n ${config.packageName}/${config.mainActivity}`
         );
+      } else if (currentStep.type === 'login_afree') {
+        appendLog(
+          'action',
+          `${prefix} ${currentStep.profileTabText ?? 'Profile'} → ${currentStep.signInButtonText ?? 'Sign in'} → ${currentStep.emailSecretName ?? 'AFREE_EMAIL'} / ${currentStep.passwordSecretName ?? 'AFREE_PASSWORD'} (masqués) → captcha résolu → validation`
+        );
+        setTapEffect({ xPct: 90, yPct: 94.5, key: Date.now() });
       } else if (currentStep.type === 'wait') {
         appendLog(
           'info',
@@ -331,7 +364,49 @@ export default function App() {
     }
   };
 
-  const handleRecordQuickAction = (action: 'wait' | 'swipe') => {
+  const handleClickAfreeElement = (el: AfreeUiElement) => {
+    setTapEffect({
+      xPct: (el.center.x / config.screenWidth) * 100,
+      yPct: (el.center.y / config.screenHeight) * 100,
+      key: Date.now(),
+    });
+
+    // Clicking any AFree button automatically enables recording feedback and appends the smartest step
+    if (el.resourceId) {
+      setConfig((prev) => ({
+        ...prev,
+        steps: addStep(prev.steps, 'tap_id', {
+          label: `Cliquer sur ${el.label}`,
+          resourceId: el.resourceId,
+          inAuditLoop: true,
+        }),
+      }));
+      appendLog('action', `[AFree] + tap_id("${el.resourceId}") — ${el.label}`);
+    } else if (el.contentDesc) {
+      setConfig((prev) => ({
+        ...prev,
+        steps: addStep(prev.steps, 'tap_text', {
+          label: `Cliquer sur ${el.label}`,
+          targetText: el.contentDesc,
+          inAuditLoop: true,
+        }),
+      }));
+      appendLog('action', `[AFree] + tap_text("${el.contentDesc}") — ${el.label}`);
+    } else {
+      setConfig((prev) => ({
+        ...prev,
+        steps: addStep(prev.steps, 'tap_coords', {
+          label: `Cliquer sur ${el.label}`,
+          x: el.center.x,
+          y: el.center.y,
+          inAuditLoop: true,
+        }),
+      }));
+      appendLog('action', `[AFree] + tap_coords(${el.center.x}, ${el.center.y}) — ${el.label}`);
+    }
+  };
+
+  const handleRecordQuickAction = (action: 'wait' | 'swipe' | 'screenshot') => {
     if (action === 'wait') {
       setConfig((prev) => ({
         ...prev,
@@ -342,7 +417,7 @@ export default function App() {
         }),
       }));
       appendLog('info', '[enregistreur] + Pause 3s ajoutée');
-    } else {
+    } else if (action === 'swipe') {
       setConfig((prev) => ({
         ...prev,
         steps: addStep(prev.steps, 'swipe', {
@@ -352,6 +427,15 @@ export default function App() {
         }),
       }));
       appendLog('action', '[enregistreur] + Swipe haut ajouté');
+    } else {
+      setConfig((prev) => ({
+        ...prev,
+        steps: addStep(prev.steps, 'screenshot', {
+          label: "Capturer la preuve d'audit",
+          inAuditLoop: true,
+        }),
+      }));
+      appendLog('success', "[enregistreur] + Capture d'écran ajoutée");
     }
   };
 
@@ -489,6 +573,7 @@ export default function App() {
                     onToggleRecording={handleToggleRecording}
                     onUploadScreenshot={setUploadedScreenshotUrl}
                     onPickScreenCoords={handlePickScreenCoords}
+                    onClickAfreeElement={handleClickAfreeElement}
                     onRecordQuickAction={handleRecordQuickAction}
                   />
                 </div>

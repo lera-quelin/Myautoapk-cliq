@@ -70,6 +70,8 @@ test('generateGithubWorkflowYaml includes emulator runner, schedule, discover mo
   assert.ok(yaml.includes('discover'));
   assert.ok(yaml.includes('patch_extract_native_libs.py'));
   assert.ok(yaml.includes('adb install -r -g --abi arm64-v8a app-patched.apk'));
+  assert.ok(yaml.includes('AFREE_EMAIL: ${{ secrets.AFREE_EMAIL }}'));
+  assert.ok(yaml.includes('AFREE_PASSWORD: ${{ secrets.AFREE_PASSWORD }}'));
 
   config.apkSourceMode = 'secret_url';
   const secretYaml = generateGithubWorkflowYaml(config);
@@ -85,14 +87,29 @@ test('generateAutomationJson and generatePythonAuditScript reflect step config',
   const parsed = JSON.parse(jsonStr);
   assert.equal(parsed.package_name, config.packageName);
   assert.equal(parsed.audit_loop_count, config.auditLoopCount);
-  assert.equal(parsed.setup_steps.length, 2);
+  assert.equal(parsed.setup_steps.length, 3);
   assert.equal(parsed.loop_steps.length, 5);
+  assert.equal(parsed.setup_steps[2].type, 'login_afree');
+  assert.equal(parsed.setup_steps[2].email_secret_name, 'AFREE_EMAIL');
 
   const py = generatePythonAuditScript(config);
   assert.ok(py.includes('import uiautomator2 as u2'));
   assert.ok(py.includes('lera-quelin/Myautoapk-cliq'));
   assert.ok(py.includes('def discover_ui'));
   assert.ok(py.includes('def resolve_apk_identity'));
+  assert.ok(py.includes('def solve_math_captcha'));
+  assert.ok(py.includes('def perform_login'));
+  const codeWithoutDocstrings = py.replace(/"""[\s\S]*?"""/g, '');
+  assert.ok(!/\beval\s*\(/.test(codeWithoutDocstrings));
+});
+
+test('validateConfig rejects malformed GitHub secret names on login_afree', () => {
+  const config = createDefaultConfig();
+  const loginStep = config.steps.find((s) => s.type === 'login_afree');
+  assert.ok(loginStep);
+  loginStep.emailSecretName = 'bad-secret name!';
+  const issues = validateConfig(config);
+  assert.ok(issues.some((i) => i.field === `step:${loginStep.id}`));
 });
 
 test('computeEstimatedDurationSec scales with loop count', () => {
