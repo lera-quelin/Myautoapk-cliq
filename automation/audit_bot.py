@@ -451,7 +451,7 @@ def is_orange_like_rgb(rgb_pixels: Iterable[tuple[int, int, int]]) -> tuple[bool
     denom = max(1, total)
     orange_ratio = orange_count / denom
     white_ratio = white_count / denom
-    return orange_ratio >= 0.16, orange_ratio, white_ratio
+    return orange_ratio >= 0.30, orange_ratio, white_ratio
 
 
 def is_like_button_orange(image: Any, bounds: tuple[int, int, int, int]) -> tuple[bool, float, float]:
@@ -511,9 +511,13 @@ def get_video_detail_like_bounds(xml_str: str, width: int = 1080, height: int = 
             if int(width * 0.12) <= cx <= int(width * 0.48) and int(height * 0.50) <= cy <= int(height * 0.66):
                 text = node.attrib.get("text", "").strip()
                 desc = node.attrib.get("content-desc", "").strip()
-                clickable = node.attrib.get("clickable") == "true"
-                if re.match(r"^\d+$", text) or "like" in text.lower() or "like" in desc.lower() or clickable:
-                    candidates.append((bounds, (x2 - x1) * (y2 - y1)))
+                res_id = node.attrib.get("resource-id", "").strip()
+                w_pill = x2 - x1
+                h_pill = y2 - y1
+                like_signal = bool(re.match(r"^\d+$", text)) or "like" in text.lower() or "like" in desc.lower() or "like" in res_id or "heart" in res_id
+                plausible_size = (int(width * 0.15) <= w_pill <= int(width * 0.45)) and h_pill <= int(height * 0.12)
+                if like_signal and plausible_size:
+                    candidates.append((bounds, w_pill * h_pill))
         if candidates:
             candidates.sort(key=lambda c: c[1], reverse=True)
             return candidates[0][0]
@@ -600,7 +604,11 @@ def _inspect_like_state(
     desc = node.attrib.get("content-desc", "").strip().lower()
 
     is_orange, orange_ratio, white_ratio = is_like_button_orange(screen_img, bounds)
-    already_liked = selected or checked or ("unlike" in desc) or is_orange
+    # Cœur gris (non liké) = pixels blancs dominants sans orange significatif
+    is_gray = white_ratio >= 0.45 and orange_ratio < 0.30
+    # 'selected'/'checked' sont peu fiables sur des nœuds génériques : un cœur
+    # visiblement gris ne doit jamais être considéré comme déjà liké.
+    already_liked = (selected or checked or ("unlike" in desc) or is_orange) and not is_gray
 
     ready = enabled and clickable
     return {
@@ -661,9 +669,10 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
             is_now_orange, now_ratio, _ = is_like_button_orange(confirm_img, like_bounds)
             if is_now_orange:
                 log(f"[{iteration_label}] J'aime confirmé (pilule orange={now_ratio:.0%}).")
+                result = "liked"
             else:
-                log(f"[{iteration_label}] Clic J'aime envoyé (orange mesuré={now_ratio:.0%}).")
-            result = "liked"
+                log(f"[{iteration_label}] Clic envoyé mais pilule toujours grise (orange={now_ratio:.0%}) — NON confirmé, vérifier les bounds/le ciblage.")
+                result = "click_unconfirmed"
 
         # Capture de preuve pendant que la vidéo est encore ouverte
         ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -703,8 +712,11 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
             time.sleep(1.3)
             confirm_img = device.screenshot()
             is_now_orange, now_ratio, _ = is_like_button_orange(confirm_img, state["bounds"])
-            log(f"[{iteration_label}] Clic envoyé (orange={now_ratio:.0%}).")
-            return "liked"
+            if is_now_orange:
+                log(f"[{iteration_label}] J'aime confirmé (orange={now_ratio:.0%}).")
+                return "liked"
+            log(f"[{iteration_label}] Clic envoyé mais cœur toujours gris (orange={now_ratio:.0%}) — NON confirmé.")
+            return "click_unconfirmed"
 
         time.sleep(0.8)
 
