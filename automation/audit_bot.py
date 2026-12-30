@@ -451,7 +451,11 @@ def is_orange_like_rgb(rgb_pixels: Iterable[tuple[int, int, int]]) -> tuple[bool
     denom = max(1, total)
     orange_ratio = orange_count / denom
     white_ratio = white_count / denom
-    return orange_ratio >= 0.30, orange_ratio, white_ratio
+    # Liké : fond du coeur orange. Non liké : fond blanc/gris, coeur contour gris.
+    # Un crop qui manque la pilule (fond vidéo sombre/coloré) donne peu de blanc
+    # ET peu d'orange : on le traite comme "indéterminé" = non liké (is_orange=False).
+    is_orange = orange_ratio >= 0.30 and white_ratio < 0.55
+    return is_orange, orange_ratio, white_ratio
 
 
 def is_like_button_orange(image: Any, bounds: tuple[int, int, int, int]) -> tuple[bool, float, float]:
@@ -459,10 +463,12 @@ def is_like_button_orange(image: Any, bounds: tuple[int, int, int, int]) -> tupl
     x1, y1, x2, y2 = bounds
     w = max(1, x2 - x1)
     h = max(1, y2 - y1)
-    crop_x1 = max(0, min(image.width - 1, x1 + int(w * 0.08)))
-    crop_x2 = max(crop_x1 + 1, min(image.width, x2 - int(w * 0.08)))
-    crop_y1 = max(0, min(image.height - 1, y1 + int(h * 0.04)))
-    crop_y2 = max(crop_y1 + 1, min(image.height, y1 + int(h * 0.70)))
+    # Le coeur occupe la moitié gauche de la pilule ; le compteur de likes
+    # est à droite et diluerait le signal de couleur si on l'incluait.
+    crop_x1 = max(0, min(image.width - 1, x1 + int(w * 0.10)))
+    crop_x2 = max(crop_x1 + 1, min(image.width, x1 + int(w * 0.48)))
+    crop_y1 = max(0, min(image.height - 1, y1 + int(h * 0.12)))
+    crop_y2 = max(crop_y1 + 1, min(image.height, y1 + int(h * 0.85)))
 
     crop = image.crop((crop_x1, crop_y1, crop_x2, crop_y2)).convert("RGB")
     return is_orange_like_rgb(crop.getdata())
