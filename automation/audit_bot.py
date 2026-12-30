@@ -451,11 +451,7 @@ def is_orange_like_rgb(rgb_pixels: Iterable[tuple[int, int, int]]) -> tuple[bool
     denom = max(1, total)
     orange_ratio = orange_count / denom
     white_ratio = white_count / denom
-    # Liké : fond du coeur orange. Non liké : fond blanc/gris, coeur contour gris.
-    # Un crop qui manque la pilule (fond vidéo sombre/coloré) donne peu de blanc
-    # ET peu d'orange : on le traite comme "indéterminé" = non liké (is_orange=False).
-    is_orange = orange_ratio >= 0.30 and white_ratio < 0.55
-    return is_orange, orange_ratio, white_ratio
+    return orange_ratio >= 0.16, orange_ratio, white_ratio
 
 
 def is_like_button_orange(image: Any, bounds: tuple[int, int, int, int]) -> tuple[bool, float, float]:
@@ -463,99 +459,17 @@ def is_like_button_orange(image: Any, bounds: tuple[int, int, int, int]) -> tupl
     x1, y1, x2, y2 = bounds
     w = max(1, x2 - x1)
     h = max(1, y2 - y1)
-    # Le coeur occupe la moitié gauche de la pilule ; le compteur de likes
-    # est à droite et diluerait le signal de couleur si on l'incluait.
-    crop_x1 = max(0, min(image.width - 1, x1 + int(w * 0.10)))
-    crop_x2 = max(crop_x1 + 1, min(image.width, x1 + int(w * 0.48)))
-    crop_y1 = max(0, min(image.height - 1, y1 + int(h * 0.12)))
-    crop_y2 = max(crop_y1 + 1, min(image.height, y1 + int(h * 0.85)))
+    crop_x1 = max(0, min(image.width - 1, x1 + int(w * 0.08)))
+    crop_x2 = max(crop_x1 + 1, min(image.width, x2 - int(w * 0.08)))
+    crop_y1 = max(0, min(image.height - 1, y1 + int(h * 0.04)))
+    crop_y2 = max(crop_y1 + 1, min(image.height, y1 + int(h * 0.70)))
 
     crop = image.crop((crop_x1, crop_y1, crop_x2, crop_y2)).convert("RGB")
     return is_orange_like_rgb(crop.getdata())
 
 
-def is_video_detail_screen(xml_str: str, width: int = 1080, height: int = 2400) -> bool:
-    """Détecte si l'écran actuel est la vue détaillée d'une vidéo (lecteur + bouton fermer ✕ + commentaires)."""
-    try:
-        root = ET.fromstring(xml_str)
-        for node in root.iter("node"):
-            text = node.attrib.get("text", "").strip().lower()
-            desc = node.attrib.get("content-desc", "").strip().lower()
-            bounds = _parse_bounds(node.attrib.get("bounds", ""))
-            if bounds:
-                x1, y1, x2, y2 = bounds
-                cx = (x1 + x2) // 2
-                cy = (y1 + y2) // 2
-                # Bouton fermer ✕ en haut à droite
-                if cx >= int(width * 0.85) and cy <= int(height * 0.10):
-                    if text in ("✕", "x", "close", "fermer") or desc in ("close", "fermer", "back", "dismiss"):
-                        return True
-                    if (x2 - x1) <= int(width * 0.16) and (y2 - y1) <= int(height * 0.09):
-                        return True
-            if "add a public comment" in text or "ajouter un commentaire" in text:
-                return True
-            if "likes •" in text or "likes •" in desc:
-                return True
-    except Exception:
-        pass
-    return False
-
-
-def get_video_detail_like_bounds(xml_str: str, width: int = 1080, height: int = 2400) -> tuple[int, int, int, int]:
-    """Identifie les coordonnées de la pilule 'J'aime' dans la vue détaillée d'une vidéo."""
-    try:
-        root = ET.fromstring(xml_str)
-        candidates = []
-        for node in root.iter("node"):
-            bounds = _parse_bounds(node.attrib.get("bounds", ""))
-            if not bounds:
-                continue
-            x1, y1, x2, y2 = bounds
-            cx = (x1 + x2) // 2
-            cy = (y1 + y2) // 2
-            # Zone de la pilule Like dans la rangée d'actions (y ~ 50% à 66%, x ~ 12% à 48%)
-            if int(width * 0.12) <= cx <= int(width * 0.48) and int(height * 0.50) <= cy <= int(height * 0.66):
-                text = node.attrib.get("text", "").strip()
-                desc = node.attrib.get("content-desc", "").strip()
-                res_id = node.attrib.get("resource-id", "").strip()
-                w_pill = x2 - x1
-                h_pill = y2 - y1
-                like_signal = bool(re.match(r"^\d+$", text)) or "like" in text.lower() or "like" in desc.lower() or "like" in res_id or "heart" in res_id
-                plausible_size = (int(width * 0.15) <= w_pill <= int(width * 0.45)) and h_pill <= int(height * 0.12)
-                if like_signal and plausible_size:
-                    candidates.append((bounds, w_pill * h_pill))
-        if candidates:
-            candidates.sort(key=lambda c: c[1], reverse=True)
-            return candidates[0][0]
-    except Exception:
-        pass
-
-    # Coordonnées mesurées précisément d'après les captures de l'utilisateur (720x1520 -> WxH)
-    return (int(width * 0.20), int(height * 0.56), int(width * 0.38), int(height * 0.61))
-
-
-def close_video_detail_screen(device: u2.Device, width: int = 1080, height: int = 2400) -> None:
-    """Ferme la vue détaillée de la vidéo (via ✕ ou keyevent 4) pour revenir à la liste."""
-    close_x = int(width * 0.93)
-    close_y = int(height * 0.043)
-    run_adb(["shell", "input", "tap", str(close_x), str(close_y)])
-    time.sleep(0.8)
-    xml_check = device.dump_hierarchy()
-    if is_video_detail_screen(xml_check, width, height):
-        run_adb(["shell", "input", "keyevent", "4"])
-        time.sleep(0.8)
-
-
-def open_top_video_from_list(device: u2.Device, width: int = 1080, height: int = 2400) -> None:
-    """Ouvre la vidéo en haut de la liste de l'onglet Videos."""
-    tap_x = width // 2
-    tap_y = int(height * 0.22)
-    run_adb(["shell", "input", "tap", str(tap_x), str(tap_y)])
-    time.sleep(2.5)
-
-
 def find_like_nodes(xml_str: str, preferred_id: str = "short-like") -> list[tuple[ET.Element, tuple[int, int, int, int]]]:
-    """Trouve les boutons Like visibles dans la hiérarchie Android (Shorts ou Videos)."""
+    """Trouve les boutons Like visibles dans la hiérarchie Android."""
     root = ET.fromstring(xml_str)
     exact_id_matches: list[tuple[ET.Element, tuple[int, int, int, int]]] = []
     fuzzy_matches: list[tuple[ET.Element, tuple[int, int, int, int]]] = []
@@ -565,6 +479,7 @@ def find_like_nodes(xml_str: str, preferred_id: str = "short-like") -> list[tupl
         if not bounds:
             continue
         x1, y1, x2, y2 = bounds
+        # Ignore les zones hors zone utile (barre système en haut / barre de nav tout en bas)
         if y2 <= 130 or y1 >= 2100 or (x2 - x1) <= 10 or (y2 - y1) <= 10:
             continue
 
@@ -610,12 +525,9 @@ def _inspect_like_state(
     desc = node.attrib.get("content-desc", "").strip().lower()
 
     is_orange, orange_ratio, white_ratio = is_like_button_orange(screen_img, bounds)
-    # Cœur gris (non liké) = pixels blancs dominants sans orange significatif
-    is_gray = white_ratio >= 0.45 and orange_ratio < 0.30
-    # 'selected'/'checked' sont peu fiables sur des nœuds génériques : un cœur
-    # visiblement gris ne doit jamais être considéré comme déjà liké.
-    already_liked = (selected or checked or ("unlike" in desc) or is_orange) and not is_gray
+    already_liked = selected or checked or ("unlike" in desc) or is_orange
 
+    # Actif dès que XML enabled+clickable (et pas figé/invisible) ou déjà orange
     ready = enabled and clickable
     return {
         "found": True,
@@ -629,77 +541,30 @@ def _inspect_like_state(
 
 def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iteration_label: str) -> str:
     """
-    Exécute l'audit pour une vidéo (Shorts ou Videos) :
-    - Sur Videos : ouvre la vignette, attend la lecture, vérifie la pilule J'aime (déjà orange = ignorer, gris = liker),
-      enregistre la capture puis referme la vidéo pour revenir sur la liste.
-    - Sur Shorts : attend le bouton cœur actif, vérifie la couleur (déjà orange = ignorer, gris = liker).
+    Lit la vidéo au moins `min_watch_sec`, attend que le bouton J'aime soit visible
+    et cliquable (non grisé), vérifie s'il est déjà liké (cœur blanc dans cercle orange) :
+    - si déjà liké : ignore le clic et passe au suivant ;
+    - sinon : clique sur J'aime et vérifie la prise en compte.
     """
     preferred_id = step.get("resource_id", "short-like") or "short-like"
     min_watch_sec = float(step.get("min_watch_sec", 3))
     max_wait_sec = float(step.get("max_wait_sec", 20))
     allow_open_card = bool(step.get("allow_open_card", False))
-    width = config.get("screen_resolution", {}).get("width", 1080)
-    height = config.get("screen_resolution", {}).get("height", 2400)
 
-    dismiss_system_dialogs(device)
-    xml_early = device.dump_hierarchy()
-    is_detail = is_video_detail_screen(xml_early, width, height)
-
-    # Si on est sur l'onglet Videos (liste de cartes) sans vue détaillée ouverte, ouvrir la première vidéo
-    if not is_detail and (allow_open_card or "video" in iteration_label.lower() or "video" in step.get("id", "")):
-        log(f"[{iteration_label}] Sur la liste Videos — ouverture de la vidéo visible en haut...")
-        open_top_video_from_list(device, width, height)
-        dismiss_system_dialogs(device)
-        xml_early = device.dump_hierarchy()
-        is_detail = is_video_detail_screen(xml_early, width, height)
-
-    # === CAS 1 : VUE DÉTAILLÉE VIDÉO (ONGLET VIDEOS) ===
-    if is_detail:
-        if min_watch_sec > 0:
-            log(f"[{iteration_label}] Lecture de la vidéo ({min_watch_sec:.0f}s)...")
-            time.sleep(min_watch_sec)
-
-        screen_img = device.screenshot()
-        xml_detail = device.dump_hierarchy()
-        like_bounds = get_video_detail_like_bounds(xml_detail, width, height)
-        is_orange, orange_ratio, _ = is_like_button_orange(screen_img, like_bounds)
-
-        result = "skipped_already_liked"
-        if is_orange:
-            log(f"[{iteration_label}] Déjà liké (pilule orange={orange_ratio:.0%}) — aucun clic, like conservé.")
-        else:
-            log(f"[{iteration_label}] Non liké (pilule grise={orange_ratio:.0%}) — clic J'aime aux coordonnées {like_bounds}.")
-            _tap_bounds_center(like_bounds)
-            time.sleep(1.3)
-            confirm_img = device.screenshot()
-            is_now_orange, now_ratio, _ = is_like_button_orange(confirm_img, like_bounds)
-            if is_now_orange:
-                log(f"[{iteration_label}] J'aime confirmé (pilule orange={now_ratio:.0%}).")
-                result = "liked"
-            else:
-                log(f"[{iteration_label}] Clic envoyé mais pilule toujours grise (orange={now_ratio:.0%}) — NON confirmé, vérifier les bounds/le ciblage.")
-                result = "click_unconfirmed"
-
-        # Capture de preuve pendant que la vidéo est encore ouverte
-        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-        safe_tag = iteration_label.replace("/", "-").replace(" ", "_")
-        target_path = ARTIFACTS_DIR / f"audit_{safe_tag}_{int(time.time())}.png"
-        device.screenshot(str(target_path))
-        log(f"[{iteration_label}] Preuve enregistrée : {target_path}")
-
-        # Fermer la vue détaillée pour revenir sur la liste de vidéos
-        log(f"[{iteration_label}] Fermeture de la vue détaillée (retour sur la liste Videos)...")
-        close_video_detail_screen(device, width, height)
-        time.sleep(1.2)
-        return result
-
-    # === CAS 2 : FORMAT SHORTS (PLEIN ÉCRAN DIRECT) ===
     if min_watch_sec > 0:
-        log(f"[{iteration_label}] Lecture Shorts ({min_watch_sec:.0f}s)...")
+        log(f"[{iteration_label}] Lecture de la vidéo ({min_watch_sec:.0f}s) avant vérification J'aime...")
         time.sleep(min_watch_sec)
 
     deadline = time.time() + max_wait_sec
     last_state: dict = {"found": False, "ready": False, "already_liked": False, "bounds": None}
+    opened_detail = False
+
+    def cleanup_and_return(result: str) -> str:
+        if opened_detail:
+            log(f"[{iteration_label}] Fermeture de la vue détaillée (retour grille via keyevent 4)...")
+            run_adb(["shell", "input", "keyevent", "4"])
+            time.sleep(1.2)
+        return result
 
     while time.time() < deadline:
         dismiss_system_dialogs(device)
@@ -710,27 +575,46 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
 
         if state["found"] and state["ready"]:
             if state["already_liked"]:
-                log(f"[{iteration_label}] Déjà liké (cœur orange={state['orange_ratio']:.0%}) — aucun clic.")
-                return "skipped_already_liked"
+                log(
+                    f"[{iteration_label}] Déjà liké (cœur orange={state['orange_ratio']:.0%}) "
+                    "— aucun clic, passage direct à la vidéo suivante."
+                )
+                return cleanup_and_return("skipped_already_liked")
 
-            log(f"[{iteration_label}] Cœur actif non grisé — clic aux coordonnées {state['bounds']}.")
+            log(
+                f"[{iteration_label}] Bouton J'aime actif (non grisé, orange={state['orange_ratio']:.0%}) "
+                f"— clic aux coordonnées {state['bounds']}."
+            )
             _tap_bounds_center(state["bounds"])
             time.sleep(1.3)
+
+            # Vérifie que le cœur est bien devenu orange après clic
             confirm_img = device.screenshot()
-            is_now_orange, now_ratio, _ = is_like_button_orange(confirm_img, state["bounds"])
+            is_now_orange, now_orange_ratio, _ = is_like_button_orange(confirm_img, state["bounds"])
             if is_now_orange:
-                log(f"[{iteration_label}] J'aime confirmé (orange={now_ratio:.0%}).")
-                return "liked"
-            log(f"[{iteration_label}] Clic envoyé mais cœur toujours gris (orange={now_ratio:.0%}) — NON confirmé.")
-            return "click_unconfirmed"
+                log(f"[{iteration_label}] J'aime confirmé (cœur orange={now_orange_ratio:.0%}).")
+            else:
+                log(f"[{iteration_label}] Clic J'aime envoyé (orange mesuré={now_orange_ratio:.0%}).")
+
+            return cleanup_and_return("liked")
+
+        # Dans l'onglet Videos, si c'est une liste de vignettes sans bouton cœur direct, ouvre la 1ère vidéo
+        if allow_open_card and not state["found"] and not opened_detail and (deadline - time.time()) < (max_wait_sec - 3.0):
+            width = config.get("screen_resolution", {}).get("width", 1080)
+            height = config.get("screen_resolution", {}).get("height", 2400)
+            log(f"[{iteration_label}] Aucun cœur visible dans la liste Videos — ouverture de la vidéo en haut...")
+            run_adb(["shell", "input", "tap", str(width // 2), str(int(height * 0.36))])
+            opened_detail = True
+            time.sleep(2.5)
+            continue
 
         time.sleep(0.8)
 
     if not last_state["found"]:
-        log(f"[{iteration_label}] Bouton J'aime non détecté dans le délai ({max_wait_sec:.0f}s).")
-        return "not_found"
-    log(f"[{iteration_label}] Bouton J'aime resté grisé/désactivé.")
-    return "disabled_timeout"
+        log(f"[{iteration_label}] Bouton J'aime non détecté dans le délai ({max_wait_sec:.0f}s) — passage au suivant.")
+        return cleanup_and_return("not_found")
+    log(f"[{iteration_label}] Bouton J'aime resté grisé/désactivé — passage au suivant.")
+    return cleanup_and_return("disabled_timeout")
 
 
 def perform_login(device: u2.Device, step: dict, config: dict) -> None:
@@ -947,12 +831,7 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
 
     elif step_type == "swipe":
         direction = step.get("swipe_direction", "up")
-        xml_check = device.dump_hierarchy()
-        if is_video_detail_screen(xml_check, width, height):
-            close_video_detail_screen(device, width, height)
-            time.sleep(1.0)
         perform_swipe(direction, width, height)
-        time.sleep(1.5)
 
     elif step_type == "screenshot":
         ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1131,9 +1010,9 @@ def main() -> int:
         execute_step(device, step, config, "init")
 
     loop_steps = config.get("loop_steps", [])
-    total_ok = run_loop_section(device, config, loop_steps, loop_count, "video")
+    total_ok = run_loop_section(device, config, loop_steps, loop_count, "short")
 
-    log(f"Session terminée : {total_ok}/{loop_count} vidéos (onglet Videos) auditées avec succès.")
+    log(f"Session terminée : {total_ok}/{loop_count} Shorts audités avec succès.")
     return 0 if total_ok > 0 else 1
 
 

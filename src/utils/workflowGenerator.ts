@@ -73,7 +73,7 @@ export function createDefaultConfig(): ApkAutomationConfig {
     timezoneLabel: 'UTC (08:00 chaque matin)',
     enableManualDispatch: true,
     auditLoopCount: 15,
-    includeVideosTab: true,
+    includeVideosTab: false,
     screenWidth: 1080,
     screenHeight: 2400,
     steps: [
@@ -342,33 +342,6 @@ export function generateAutomationJson(config: ApkAutomationConfig): string {
       .filter((s) => !s.inAuditLoop)
       .map(serializeStepForJson),
     loop_steps: loopSteps,
-    ...(config.includeVideosTab !== false
-      ? {
-          videos_loop_steps: [
-            {
-              id: 'step-video-like',
-              type: 'like_unliked',
-              label:
-                'Vidéos : ouvrir vignette grille, lire puis liker dès cœur actif (ignorer si déjà orange)',
-              resource_id: 'like',
-              min_watch_sec: 3,
-              max_wait_sec: 20,
-              allow_open_card: true,
-            },
-            {
-              id: 'step-video-screenshot',
-              type: 'screenshot',
-              label: 'Capturer la preuve Vidéos',
-            },
-            {
-              id: 'step-video-next',
-              type: 'swipe',
-              label: 'Passer à la vidéo suivante (scroll bas)',
-              swipe_direction: 'up',
-            },
-          ],
-        }
-      : {}),
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -872,74 +845,6 @@ def is_like_button_orange(image: Any, bounds: tuple[int, int, int, int]) -> tupl
     return is_orange_like_rgb(crop.getdata())
 
 
-def is_video_detail_screen(xml_str: str, width: int = 1080, height: int = 2400) -> bool:
-    try:
-        root = ET.fromstring(xml_str)
-        for node in root.iter("node"):
-            text = node.attrib.get("text", "").strip().lower()
-            desc = node.attrib.get("content-desc", "").strip().lower()
-            bounds = _parse_bounds(node.attrib.get("bounds", ""))
-            if bounds:
-                x1, y1, x2, y2 = bounds
-                cx = (x1 + x2) // 2
-                cy = (y1 + y2) // 2
-                if cx >= int(width * 0.85) and cy <= int(height * 0.10):
-                    if text in ("✕", "x", "close", "fermer") or desc in ("close", "fermer", "back", "dismiss"):
-                        return True
-                    if (x2 - x1) <= int(width * 0.16) and (y2 - y1) <= int(height * 0.09):
-                        return True
-            if "add a public comment" in text or "ajouter un commentaire" in text:
-                return True
-            if "likes •" in text or "likes •" in desc:
-                return True
-    except Exception:
-        pass
-    return False
-
-
-def get_video_detail_like_bounds(xml_str: str, width: int = 1080, height: int = 2400) -> tuple[int, int, int, int]:
-    try:
-        root = ET.fromstring(xml_str)
-        candidates = []
-        for node in root.iter("node"):
-            bounds = _parse_bounds(node.attrib.get("bounds", ""))
-            if not bounds:
-                continue
-            x1, y1, x2, y2 = bounds
-            cx = (x1 + x2) // 2
-            cy = (y1 + y2) // 2
-            if int(width * 0.12) <= cx <= int(width * 0.48) and int(height * 0.50) <= cy <= int(height * 0.66):
-                text = node.attrib.get("text", "").strip()
-                desc = node.attrib.get("content-desc", "").strip()
-                clickable = node.attrib.get("clickable") == "true"
-                if re.match(r"^\\d+$", text) or "like" in text.lower() or "like" in desc.lower() or clickable:
-                    candidates.append((bounds, (x2 - x1) * (y2 - y1)))
-        if candidates:
-            candidates.sort(key=lambda c: c[1], reverse=True)
-            return candidates[0][0]
-    except Exception:
-        pass
-    return (int(width * 0.20), int(height * 0.56), int(width * 0.38), int(height * 0.61))
-
-
-def close_video_detail_screen(device: u2.Device, width: int = 1080, height: int = 2400) -> None:
-    close_x = int(width * 0.93)
-    close_y = int(height * 0.043)
-    run_adb(["shell", "input", "tap", str(close_x), str(close_y)])
-    time.sleep(0.8)
-    xml_check = device.dump_hierarchy()
-    if is_video_detail_screen(xml_check, width, height):
-        run_adb(["shell", "input", "keyevent", "4"])
-        time.sleep(0.8)
-
-
-def open_top_video_from_list(device: u2.Device, width: int = 1080, height: int = 2400) -> None:
-    tap_x = width // 2
-    tap_y = int(height * 0.22)
-    run_adb(["shell", "input", "tap", str(tap_x), str(tap_y)])
-    time.sleep(2.5)
-
-
 def find_like_nodes(xml_str: str, preferred_id: str = "short-like") -> list[tuple[ET.Element, tuple[int, int, int, int]]]:
     root = ET.fromstring(xml_str)
     exact_id_matches = []
@@ -993,61 +898,19 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
     min_watch_sec = float(step.get("min_watch_sec", 3))
     max_wait_sec = float(step.get("max_wait_sec", 20))
     allow_open_card = bool(step.get("allow_open_card", False))
-    width = config.get("screen_resolution", {}).get("width", 1080)
-    height = config.get("screen_resolution", {}).get("height", 2400)
-
-    dismiss_system_dialogs(device)
-    xml_early = device.dump_hierarchy()
-    is_detail = is_video_detail_screen(xml_early, width, height)
-
-    if not is_detail and (allow_open_card or "video" in iteration_label.lower() or "video" in step.get("id", "")):
-        log(f"[{iteration_label}] Sur la liste Videos — ouverture de la vidéo visible en haut...")
-        open_top_video_from_list(device, width, height)
-        dismiss_system_dialogs(device)
-        xml_early = device.dump_hierarchy()
-        is_detail = is_video_detail_screen(xml_early, width, height)
-
-    if is_detail:
-        if min_watch_sec > 0:
-            log(f"[{iteration_label}] Lecture de la vidéo ({min_watch_sec:.0f}s)...")
-            time.sleep(min_watch_sec)
-
-        screen_img = device.screenshot()
-        xml_detail = device.dump_hierarchy()
-        like_bounds = get_video_detail_like_bounds(xml_detail, width, height)
-        is_orange, orange_ratio, _ = is_like_button_orange(screen_img, like_bounds)
-
-        result = "skipped_already_liked"
-        if is_orange:
-            log(f"[{iteration_label}] Déjà liké (pilule orange={orange_ratio:.0%}) — aucun clic, like conservé.")
-        else:
-            log(f"[{iteration_label}] Non liké (pilule grise={orange_ratio:.0%}) — clic J'aime aux coordonnées {like_bounds}.")
-            _tap_bounds_center(like_bounds)
-            time.sleep(1.3)
-            confirm_img = device.screenshot()
-            is_now_orange, now_ratio, _ = is_like_button_orange(confirm_img, like_bounds)
-            if is_now_orange:
-                log(f"[{iteration_label}] J'aime confirmé (pilule orange={now_ratio:.0%}).")
-            else:
-                log(f"[{iteration_label}] Clic J'aime envoyé (orange mesuré={now_ratio:.0%}).")
-            result = "liked"
-
-        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-        safe_tag = iteration_label.replace("/", "-").replace(" ", "_")
-        target_path = ARTIFACTS_DIR / f"audit_{safe_tag}_{int(time.time())}.png"
-        device.screenshot(str(target_path))
-        log(f"[{iteration_label}] Preuve enregistrée : {target_path}")
-
-        log(f"[{iteration_label}] Fermeture de la vue détaillée (retour sur la liste Videos)...")
-        close_video_detail_screen(device, width, height)
-        time.sleep(1.2)
-        return result
-
     if min_watch_sec > 0:
-        log(f"[{iteration_label}] Lecture Shorts ({min_watch_sec:.0f}s)...")
+        log(f"[{iteration_label}] Lecture de la vidéo ({min_watch_sec:.0f}s) avant vérification J'aime...")
         time.sleep(min_watch_sec)
     deadline = time.time() + max_wait_sec
     last_state = {"found": False, "ready": False, "already_liked": False, "bounds": None}
+    opened_detail = False
+
+    def cleanup_and_return(result: str) -> str:
+        if opened_detail:
+            log(f"[{iteration_label}] Fermeture de la vue détaillée (retour grille via keyevent 4)...")
+            run_adb(["shell", "input", "keyevent", "4"])
+            time.sleep(1.2)
+        return result
 
     while time.time() < deadline:
         dismiss_system_dialogs(device)
@@ -1057,21 +920,28 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
         last_state = state
         if state["found"] and state["ready"]:
             if state["already_liked"]:
-                log(f"[{iteration_label}] Déjà liké (cœur orange={state['orange_ratio']:.0%}) — aucun clic.")
-                return "skipped_already_liked"
+                log(f"[{iteration_label}] Déjà liké (cœur orange={state['orange_ratio']:.0%}) — aucun clic, passage au suivant.")
+                return cleanup_and_return("skipped_already_liked")
             log(f"[{iteration_label}] Bouton J'aime actif (non grisé) — clic aux coordonnées {state['bounds']}.")
             _tap_bounds_center(state["bounds"])
             time.sleep(1.3)
             confirm_img = device.screenshot()
             is_now_orange, now_orange_ratio, _ = is_like_button_orange(confirm_img, state["bounds"])
             log(f"[{iteration_label}] J'aime envoyé (cœur orange={'oui' if is_now_orange else 'non'}, {now_orange_ratio:.0%}).")
-            return "liked"
+            return cleanup_and_return("liked")
+        if allow_open_card and not state["found"] and not opened_detail and (deadline - time.time()) < (max_wait_sec - 3.0):
+            width = config.get("screen_resolution", {}).get("width", 1080)
+            height = config.get("screen_resolution", {}).get("height", 2400)
+            run_adb(["shell", "input", "tap", str(width // 2), str(int(height * 0.36))])
+            opened_detail = True
+            time.sleep(2.5)
+            continue
         time.sleep(0.8)
     if not last_state["found"]:
-        log(f"[{iteration_label}] Bouton J'aime non détecté dans le délai ({max_wait_sec:.0f}s).")
-        return "not_found"
+        log(f"[{iteration_label}] Bouton J'aime {'absent' if not last_state['found'] else 'resté grisé'} — passage au suivant.")
+        return cleanup_and_return("not_found")
     log(f"[{iteration_label}] Bouton J'aime resté grisé/désactivé — passage au suivant.")
-    return "disabled_timeout"
+    return cleanup_and_return("disabled_timeout")
 
 
 def perform_login(device: u2.Device, step: dict, config: dict) -> None:
@@ -1211,12 +1081,7 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
 
     elif step_type == "swipe":
         direction = step.get("swipe_direction", "up")
-        xml_check = device.dump_hierarchy()
-        if is_video_detail_screen(xml_check, width, height):
-            close_video_detail_screen(device, width, height)
-            time.sleep(1.0)
         perform_swipe(direction, width, height)
-        time.sleep(1.5)
 
     elif step_type == "screenshot":
         ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
