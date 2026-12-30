@@ -152,5 +152,13 @@ class TestLikeAndTermsDetection(unittest.TestCase):
         self.assertTrue(audit_bot._is_continue_enabled(xml_on))
 
 
+class TestVideoDeduplication(unittest.TestCase):
+    def test_video_signature_extraction(self) -> None:
+        xml = '<hierarchy><node text="Amazing Wildlife Documentary 2026" /><node text="Home" /></hierarchy>'
+        sig = audit_bot._get_video_signature(xml)
+        self.assertIn("amazing wildlife documentary 2026", sig)
+        self.assertNotIn("home", sig)
+
+
 if __name__ == "__main__":
     unittest.main()

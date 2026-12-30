@@ -539,6 +539,40 @@ def _inspect_like_state(
     }
 
 
+SESSION_SEEN_VIDEOS: set[str] = set()
+
+
+def _get_video_signature(xml_str: str) -> str:
+    try:
+        root = ET.fromstring(xml_str)
+        texts = []
+        for node in root.iter("node"):
+            txt = node.attrib.get("text", "").strip()
+            desc = node.attrib.get("content-desc", "").strip()
+            for candidate in (txt, desc):
+                if len(candidate) > 5 and not any(
+                    k in candidate.lower()
+                    for k in (
+                        "home",
+                        "shorts",
+                        "videos",
+                        "profile",
+                        "feed",
+                        "like",
+                        "share",
+                        "comment",
+                        "app",
+                        "search",
+                    )
+                ):
+                    texts.append(candidate)
+        if texts:
+            return " | ".join(sorted(set(texts))[:3]).lower()
+    except Exception:
+        pass
+    return ""
+
+
 def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iteration_label: str) -> str:
     """
     Lit la vidéo au moins `min_watch_sec`, attend que le bouton J'aime soit visible
@@ -550,6 +584,17 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
     min_watch_sec = float(step.get("min_watch_sec", 3))
     max_wait_sec = float(step.get("max_wait_sec", 20))
     allow_open_card = bool(step.get("allow_open_card", False))
+
+    xml_str_early = device.dump_hierarchy()
+    sig = _get_video_signature(xml_str_early)
+    if sig:
+        if sig in SESSION_SEEN_VIDEOS:
+            log(
+                f"[{iteration_label}] Vidéo déjà vue/auditée dans cette session "
+                f"(signature '{sig[:40]}...') — passage immédiat au suivant."
+            )
+            return "skipped_duplicate"
+        SESSION_SEEN_VIDEOS.add(sig)
 
     if min_watch_sec > 0:
         log(f"[{iteration_label}] Lecture de la vidéo ({min_watch_sec:.0f}s) avant vérification J'aime...")
