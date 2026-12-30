@@ -923,6 +923,14 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
     deadline = time.time() + max_wait_sec
     last_state = {"found": False, "ready": False, "already_liked": False, "bounds": None}
     opened_detail = False
+
+    def cleanup_and_return(result: str) -> str:
+        if opened_detail:
+            log(f"[{iteration_label}] Fermeture de la vue détaillée (retour grille via keyevent 4)...")
+            run_adb(["shell", "input", "keyevent", "4"])
+            time.sleep(1.2)
+        return result
+
     while time.time() < deadline:
         dismiss_system_dialogs(device)
         xml_str = device.dump_hierarchy()
@@ -932,17 +940,14 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
         if state["found"] and state["ready"]:
             if state["already_liked"]:
                 log(f"[{iteration_label}] Déjà liké (cœur orange={state['orange_ratio']:.0%}) — aucun clic, passage au suivant.")
-                return "skipped_already_liked"
+                return cleanup_and_return("skipped_already_liked")
             log(f"[{iteration_label}] Bouton J'aime actif (non grisé) — clic aux coordonnées {state['bounds']}.")
             _tap_bounds_center(state["bounds"])
             time.sleep(1.3)
             confirm_img = device.screenshot()
             is_now_orange, now_orange_ratio, _ = is_like_button_orange(confirm_img, state["bounds"])
             log(f"[{iteration_label}] J'aime envoyé (cœur orange={'oui' if is_now_orange else 'non'}, {now_orange_ratio:.0%}).")
-            if opened_detail:
-                run_adb(["shell", "input", "keyevent", "4"])
-                time.sleep(1.0)
-            return "liked"
+            return cleanup_and_return("liked")
         if allow_open_card and not state["found"] and not opened_detail and (deadline - time.time()) < (max_wait_sec - 3.0):
             width = config.get("screen_resolution", {}).get("width", 1080)
             height = config.get("screen_resolution", {}).get("height", 2400)
@@ -951,11 +956,11 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
             time.sleep(2.5)
             continue
         time.sleep(0.8)
-    if opened_detail:
-        run_adb(["shell", "input", "keyevent", "4"])
-        time.sleep(1.0)
-    log(f"[{iteration_label}] Bouton J'aime {'absent' if not last_state['found'] else 'resté grisé'} — passage au suivant.")
-    return "not_found" if not last_state["found"] else "disabled_timeout"
+    if not last_state["found"]:
+        log(f"[{iteration_label}] Bouton J'aime {'absent' if not last_state['found'] else 'resté grisé'} — passage au suivant.")
+        return cleanup_and_return("not_found")
+    log(f"[{iteration_label}] Bouton J'aime resté grisé/désactivé — passage au suivant.")
+    return cleanup_and_return("disabled_timeout")
 
 
 def perform_login(device: u2.Device, step: dict, config: dict) -> None:

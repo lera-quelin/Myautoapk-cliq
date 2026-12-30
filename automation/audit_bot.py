@@ -559,6 +559,13 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
     last_state: dict = {"found": False, "ready": False, "already_liked": False, "bounds": None}
     opened_detail = False
 
+    def cleanup_and_return(result: str) -> str:
+        if opened_detail:
+            log(f"[{iteration_label}] Fermeture de la vue détaillée (retour grille via keyevent 4)...")
+            run_adb(["shell", "input", "keyevent", "4"])
+            time.sleep(1.2)
+        return result
+
     while time.time() < deadline:
         dismiss_system_dialogs(device)
         xml_str = device.dump_hierarchy()
@@ -572,7 +579,7 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
                     f"[{iteration_label}] Déjà liké (cœur orange={state['orange_ratio']:.0%}) "
                     "— aucun clic, passage direct à la vidéo suivante."
                 )
-                return "skipped_already_liked"
+                return cleanup_and_return("skipped_already_liked")
 
             log(
                 f"[{iteration_label}] Bouton J'aime actif (non grisé, orange={state['orange_ratio']:.0%}) "
@@ -589,10 +596,7 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
             else:
                 log(f"[{iteration_label}] Clic J'aime envoyé (orange mesuré={now_orange_ratio:.0%}).")
 
-            if opened_detail:
-                run_adb(["shell", "input", "keyevent", "4"])
-                time.sleep(1.0)
-            return "liked"
+            return cleanup_and_return("liked")
 
         # Dans l'onglet Videos, si c'est une liste de vignettes sans bouton cœur direct, ouvre la 1ère vidéo
         if allow_open_card and not state["found"] and not opened_detail and (deadline - time.time()) < (max_wait_sec - 3.0):
@@ -606,15 +610,11 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
 
         time.sleep(0.8)
 
-    if opened_detail:
-        run_adb(["shell", "input", "keyevent", "4"])
-        time.sleep(1.0)
-
     if not last_state["found"]:
         log(f"[{iteration_label}] Bouton J'aime non détecté dans le délai ({max_wait_sec:.0f}s) — passage au suivant.")
-        return "not_found"
+        return cleanup_and_return("not_found")
     log(f"[{iteration_label}] Bouton J'aime resté grisé/désactivé — passage au suivant.")
-    return "disabled_timeout"
+    return cleanup_and_return("disabled_timeout")
 
 
 def perform_login(device: u2.Device, step: dict, config: dict) -> None:
