@@ -64,6 +64,7 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
         time.sleep(duration)
 
     elif step_type == "tap_text":
+        dismiss_system_dialogs(device)
         text = step.get("target_text", "")
         el = device(text=text)
         if el.wait(timeout=8.0):
@@ -131,6 +132,24 @@ def resolve_apk_identity(config: dict) -> dict:
     return config
 
 
+def dismiss_system_dialogs(device: u2.Device) -> None:
+    """Ferme automatiquement les boîtes système ANR ('isn't responding') si présentes."""
+    for _ in range(3):
+        btn = device(resourceId="android:id/aerr_close")
+        if btn.exists(timeout=0.4):
+            log("Fermeture automatique d'une alerte ANR ('Close app').")
+            btn.click()
+            time.sleep(0.6)
+            continue
+        wait_btn = device(resourceId="android:id/aerr_wait")
+        if wait_btn.exists(timeout=0.2):
+            log("Fermeture automatique d'une alerte ANR ('Wait').")
+            wait_btn.click()
+            time.sleep(0.6)
+            continue
+        break
+
+
 def discover_ui(device: u2.Device, config: dict) -> None:
     """Lance l'APK, capture l'écran et exporte tous les boutons cliquables (texte, ID, X/Y)."""
     import re
@@ -139,14 +158,18 @@ def discover_ui(device: u2.Device, config: dict) -> None:
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     package_name = config["package_name"]
     main_activity = config["main_activity"]
+    run_adb(["shell", "settings", "put", "global", "anr_show_background", "0"])
     run_adb(["logcat", "-c"])
     run_adb(["shell", "am", "start", "-W", "-n", f"{package_name}/{main_activity}"])
     if not device.app_wait(package_name, timeout=10.0):
         run_adb(["shell", "monkey", "-p", package_name, "-c", "android.intent.category.LAUNCHER", "1"])
         device.app_wait(package_name, timeout=15.0)
     time.sleep(5)
+    dismiss_system_dialogs(device)
     device.screenshot(str(ARTIFACTS_DIR / "screen_early.png"))
     time.sleep(10)
+    dismiss_system_dialogs(device)
+    time.sleep(1)
 
     crash_log = run_adb(["logcat", "-d", "-b", "crash"])
     (ARTIFACTS_DIR / "crash_logcat.txt").write_text(crash_log, encoding="utf-8")
@@ -158,7 +181,7 @@ def discover_ui(device: u2.Device, config: dict) -> None:
     full_log = run_adb(["logcat", "-d", "-t", "600"])
     filtered = [
         ln for ln in full_log.splitlines()
-        if any(k in ln.lower() for k in ("arround", "afree", "androidruntime", "fatal", "unsatisfiedlink", "dlopen", "sigsegv", "sigabrt", "ndk_translation", "reactnative", "hermes", "soLoader", "soloader"))
+        if any(k in ln.lower() for k in ("arround", "afree", "androidruntime", "fatal", "unsatisfiedlink", "dlopen", "sigsegv", "sigabrt", "ndk_translation", "reactnative", "hermes", "soloader"))
     ]
     (ARTIFACTS_DIR / "app_logcat.txt").write_text("\n".join(filtered), encoding="utf-8")
     if filtered and not crash_log:
