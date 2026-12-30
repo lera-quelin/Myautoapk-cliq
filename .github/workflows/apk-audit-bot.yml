@@ -48,7 +48,9 @@ jobs:
 
       - name: Libérer de l'espace disque pour l'émulateur
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk || true
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/.ghcup /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL || true
+          sudo apt-get clean || true
           df -h
 
       - name: Activer et vérifier KVM pour l'émulateur Android
@@ -73,11 +75,11 @@ jobs:
           arch: x86_64
           profile: pixel_6
           ram-size: '2048M'
-          disk-size: '4G'
+          disk-size: '2G'
           cores: 2
           emulator-port: 5554
           emulator-boot-timeout: 600
-          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-metrics -camera-back none -camera-front none
           disable-animations: true
           script: |
             adb wait-for-device
