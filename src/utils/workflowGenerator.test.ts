@@ -68,7 +68,8 @@ test('generateGithubWorkflowYaml includes emulator runner, schedule, discover mo
   assert.ok(yaml.includes("cron: '0 8 * * *'"));
   assert.ok(yaml.includes('app.apk'));
   assert.ok(yaml.includes('discover'));
-  assert.ok(yaml.includes('adb install -r -g app-target.apk'));
+  assert.ok(yaml.includes('patch_extract_native_libs.py'));
+  assert.ok(yaml.includes('adb install -r -g --abi arm64-v8a app-patched.apk'));
 
   config.apkSourceMode = 'secret_url';
   const secretYaml = generateGithubWorkflowYaml(config);
