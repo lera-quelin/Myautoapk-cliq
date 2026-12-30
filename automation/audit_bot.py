@@ -1010,9 +1010,9 @@ def main() -> int:
         execute_step(device, step, config, "init")
 
     loop_steps = config.get("loop_steps", [])
-    total_ok = run_loop_section(device, config, loop_steps, loop_count, "short")
+    total_ok = run_loop_section(device, config, loop_steps, loop_count, "video")
 
-    log(f"Session terminée : {total_ok}/{loop_count} Shorts audités avec succès.")
+    log(f"Session terminée : {total_ok}/{loop_count} vidéos (onglet Videos) auditées avec succès.")
     return 0 if total_ok > 0 else 1
 
 

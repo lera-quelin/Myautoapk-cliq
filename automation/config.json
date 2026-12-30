@@ -30,31 +30,32 @@
       "captcha_hint_text": "Solve the sum"
     },
     {
-      "id": "step-open-shorts",
+      "id": "step-open-videos",
       "type": "tap_text",
-      "label": "Ouvrir l'onglet Shorts (Accueil)",
-      "target_text": "Shorts"
+      "label": "Ouvrir l'onglet Videos (Accueil)",
+      "target_text": "Videos"
     }
   ],
   "loop_steps": [
     {
-      "id": "step-like-short",
+      "id": "step-like-video",
       "type": "like_unliked",
-      "label": "Shorts : lire puis liker dès cœur actif (ignorer si déjà orange)",
-      "resource_id": "short-like",
+      "label": "Videos : ouvrir vignette grille, lire puis liker dès cœur actif (ignorer si déjà orange)",
+      "resource_id": "like",
       "min_watch_sec": 3,
-      "max_wait_sec": 20
+      "max_wait_sec": 20,
+      "allow_open_card": true
     },
     {
-      "id": "step-screenshot-short",
+      "id": "step-screenshot-video",
       "type": "screenshot",
-      "label": "Capturer la preuve Shorts"
+      "label": "Capturer la preuve Videos"
     },
     {
-      "id": "step-next-short",
+      "id": "step-next-video",
       "type": "swipe",
-      "label": "Passer au Short suivant (scroll bas)",
-      "swipe_direction": "up"
+      "label": "Passer à la vidéo suivante (scroll grille bas)",
+      "swipe_direction": "down"
     }
   ]
 }
