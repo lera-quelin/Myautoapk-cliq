@@ -56,7 +56,7 @@ export function createDefaultConfig(): ApkAutomationConfig {
     mainActivity: 'com.arround.afree.MainActivity',
     apkSourceMode: 'repo_path',
     apkRepoPath: 'app.apk',
-    androidApiLevel: 33,
+    androidApiLevel: 34,
     cronExpression: '0 8 * * *',
     timezoneLabel: 'UTC (08:00 chaque matin)',
     enableManualDispatch: true,
@@ -383,11 +383,11 @@ ${apkStep}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${config.androidApiLevel}
-          target: google_apis
+          target: google_apis_playstore
           arch: x86_64
           profile: pixel_6
-          ram-size: '2048M'
-          disk-size: '2G'
+          ram-size: '3072M'
+          disk-size: '3G'
           cores: 2
           emulator-port: 5554
           emulator-boot-timeout: 600
@@ -397,6 +397,8 @@ ${apkStep}
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
             echo "ABIs supportés par l'émulateur : $(adb shell getprop ro.product.cpu.abilist)"
+            echo "Native bridge : $(adb shell getprop ro.dalvik.vm.native.bridge)"
+            adb shell 'ls /system/lib64/*ndk* /system/lib64/*houdini* 2>/dev/null || true'
             adb shell input keyevent 82 || true
             adb install -r -g app-target.apk
             mkdir -p artifacts
