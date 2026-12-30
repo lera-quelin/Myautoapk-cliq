@@ -52,8 +52,8 @@ export function createDefaultConfig(): ApkAutomationConfig {
     repoOwner: 'lera-quelin',
     repoName: 'Myautoapk-cliq',
     workflowName: 'Daily APK Video Audit',
-    packageName: 'com.exemple.videoaudit',
-    mainActivity: '.MainActivity',
+    packageName: 'com.arround.afree',
+    mainActivity: 'com.arround.afree.MainActivity',
     apkSourceMode: 'repo_path',
     apkRepoPath: 'app.apk',
     androidApiLevel: 33,
@@ -378,8 +378,6 @@ ${apkStep}
           else
             echo "ATTENTION : /dev/kvm introuvable sur ce runner"
           fi
-          adb kill-server || true
-          adb start-server
 
       - name: Démarrer l'émulateur Android et exécuter le bot
         uses: reactivecircus/android-emulator-runner@v2
@@ -398,6 +396,7 @@ ${apkStep}
           script: |
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            echo "ABIs supportés par l'émulateur : $(adb shell getprop ro.product.cpu.abilist)"
             adb shell input keyevent 82 || true
             adb install -r -g app-target.apk
             mkdir -p artifacts
@@ -408,8 +407,9 @@ ${apkStep}
       - name: Diagnostics en cas d'échec
         if: failure()
         run: |
+          ADB_BIN="$(command -v adb || echo /usr/local/lib/android/sdk/platform-tools/adb)"
           echo "=== État ADB ==="
-          adb devices -l || true
+          "$ADB_BIN" devices -l || true
           echo "=== État KVM ==="
           ls -la /dev/kvm || true
           echo "=== Espace disque ==="

@@ -65,8 +65,8 @@ def find_node_at(device: u2.Device, x: int, y: int) -> dict | None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Enregistreur d'actions manuelles sur APK")
     parser.add_argument("--apk", default="app.apk", help="Chemin vers le fichier APK")
-    parser.add_argument("--package", default="com.exemple.videoaudit", help="Package ID Android")
-    parser.add_argument("--activity", default=".MainActivity", help="Activité principale")
+    parser.add_argument("--package", default="com.arround.afree", help="Package ID Android")
+    parser.add_argument("--activity", default="com.arround.afree.MainActivity", help="Activité principale")
     parser.add_argument("--out", default="automation/config.json", help="Fichier JSON de sortie")
     args = parser.parse_args()
 

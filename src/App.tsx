@@ -32,6 +32,10 @@ function loadInitialConfig(): ApkAutomationConfig {
     if (parsed.repoName === 'Myautoapp-apk') {
       parsed.repoName = 'Myautoapk-cliq';
     }
+    if (parsed.packageName === 'com.exemple.videoaudit') {
+      parsed.packageName = 'com.arround.afree';
+      parsed.mainActivity = 'com.arround.afree.MainActivity';
+    }
     return parsed;
   } catch {
     return createDefaultConfig();
