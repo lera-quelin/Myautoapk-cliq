@@ -152,12 +152,20 @@ class TestLikeAndTermsDetection(unittest.TestCase):
         self.assertTrue(audit_bot._is_continue_enabled(xml_on))
 
 
-class TestVideoDeduplication(unittest.TestCase):
-    def test_video_signature_extraction(self) -> None:
-        xml = '<hierarchy><node text="Amazing Wildlife Documentary 2026" /><node text="Home" /></hierarchy>'
-        sig = audit_bot._get_video_signature(xml)
-        self.assertIn("amazing wildlife documentary 2026", sig)
-        self.assertNotIn("home", sig)
+class TestVideoDetailScreenAndBounds(unittest.TestCase):
+    def test_video_detail_screen_detection(self) -> None:
+        # Écran détail avec bouton '✕' en haut à droite
+        xml_detail = '<hierarchy><node text="✕" bounds="[980,50][1050,120]" /><node text="Add a public comment" bounds="[40,1500][600,1580]" /></hierarchy>'
+        self.assertTrue(audit_bot.is_video_detail_screen(xml_detail, 1080, 2400))
+
+        # Écran liste (aucun bouton ✕ ni champ commentaire)
+        xml_list = '<hierarchy><node text="Shorts" /><node text="Videos" /><node text="Channels" /></hierarchy>'
+        self.assertFalse(audit_bot.is_video_detail_screen(xml_list, 1080, 2400))
+
+    def test_video_detail_like_bounds(self) -> None:
+        xml = '<hierarchy><node class="android.view.ViewGroup" clickable="true" text="615" bounds="[210,1350][400,1460]" /></hierarchy>'
+        bounds = audit_bot.get_video_detail_like_bounds(xml, 1080, 2400)
+        self.assertEqual(bounds, (210, 1350, 400, 1460))
 
 
 if __name__ == "__main__":
