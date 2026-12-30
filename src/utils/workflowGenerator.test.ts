@@ -14,10 +14,10 @@ import {
 } from './workflowGenerator';
 import { buildZipArchive, crc32 } from './zipBuilder';
 
-test('default config is valid and targets lera-quelin/Myautoapp-apk', () => {
+test('default config is valid and targets lera-quelin/Myautoapk-cliq', () => {
   const config = createDefaultConfig();
   assert.equal(config.repoOwner, 'lera-quelin');
-  assert.equal(config.repoName, 'Myautoapp-apk');
+  assert.equal(config.repoName, 'Myautoapk-cliq');
   assert.deepEqual(validateConfig(config), []);
 });
 
@@ -58,18 +58,21 @@ test('step mutations (add, reorder, remove) update steps cleanly', () => {
   assert.equal(removed.length, initialCount);
 });
 
-test('generateGithubWorkflowYaml includes emulator runner, schedule, and APK source', () => {
+test('generateGithubWorkflowYaml includes emulator runner, schedule, discover mode, and APK source', () => {
   const config = createDefaultConfig();
   const yaml = generateGithubWorkflowYaml(config);
   assert.ok(yaml.includes('reactivecircus/android-emulator-runner@v2'));
   assert.ok(yaml.includes("cron: '0 8 * * *'"));
-  assert.ok(yaml.includes('secrets.APK_DOWNLOAD_URL'));
+  assert.ok(yaml.includes('app.apk'));
+  assert.ok(yaml.includes('discover'));
   assert.ok(yaml.includes('adb install -r -g app-target.apk'));
 
-  config.apkSourceMode = 'repo_path';
-  config.apkRepoPath = 'releases/my-app.apk';
-  const repoYaml = generateGithubWorkflowYaml(config);
-  assert.ok(repoYaml.includes('releases/my-app.apk'));
+  config.apkSourceMode = 'secret_url';
+  const secretYaml = generateGithubWorkflowYaml(config);
+  assert.ok(secretYaml.includes('secrets.APK_DOWNLOAD_URL'));
+
+  const files = generateAllRepoFiles(config);
+  assert.ok(files.some((f) => f.path === 'automation/record_actions.py'));
 });
 
 test('generateAutomationJson and generatePythonAuditScript reflect step config', () => {
@@ -83,7 +86,8 @@ test('generateAutomationJson and generatePythonAuditScript reflect step config',
 
   const py = generatePythonAuditScript(config);
   assert.ok(py.includes('import uiautomator2 as u2'));
-  assert.ok(py.includes('lera-quelin/Myautoapp-apk'));
+  assert.ok(py.includes('lera-quelin/Myautoapk-cliq'));
+  assert.ok(py.includes('def discover_ui'));
 });
 
 test('computeEstimatedDurationSec scales with loop count', () => {

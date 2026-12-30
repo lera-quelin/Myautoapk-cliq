@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Bot d'automatisation APK généré pour lera-quelin/Myautoapp-apk.
+Bot d'automatisation APK généré pour lera-quelin/Myautoapk-cliq.
 Démarre l'application Android cible et exécute les clics d'audit vidéo.
 """
 
@@ -101,18 +101,69 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
         log(f"Capture enregistrée : {target_path}")
 
 
+def discover_ui(device: u2.Device, config: dict) -> None:
+    """Lance l'APK, capture l'écran et exporte tous les boutons cliquables (texte, ID, X/Y)."""
+    import re
+    import xml.etree.ElementTree as ET
+
+    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+    package_name = config["package_name"]
+    main_activity = config["main_activity"]
+    run_adb(["shell", "am", "start", "-W", "-n", f"{package_name}/{main_activity}"])
+    device.app_wait(package_name, timeout=20.0)
+    time.sleep(6)
+
+    device.screenshot(str(ARTIFACTS_DIR / "screen_launch.png"))
+    xml_str = device.dump_hierarchy()
+    (ARTIFACTS_DIR / "ui_hierarchy.xml").write_text(xml_str, encoding="utf-8")
+
+    buttons = []
+    root = ET.fromstring(xml_str)
+    for node in root.iter("node"):
+        clickable = node.attrib.get("clickable") == "true"
+        text = node.attrib.get("text", "").strip()
+        res_id = node.attrib.get("resource-id", "").strip()
+        desc = node.attrib.get("content-desc", "").strip()
+        bounds = node.attrib.get("bounds", "")
+        if not (clickable or text or res_id):
+            continue
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+        center = None
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            center = {"x": (x1 + x2) // 2, "y": (y1 + y2) // 2}
+        buttons.append({
+            "text": text,
+            "resource_id": res_id,
+            "content_desc": desc,
+            "clickable": clickable,
+            "center": center,
+        })
+
+    (ARTIFACTS_DIR / "clickable_buttons.json").write_text(
+        json.dumps(buttons, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    log(f"Découverte UI terminée : {len(buttons)} éléments exportés dans artifacts/")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Exécuteur d'audit APK automatisé")
     parser.add_argument("--config", default="automation/config.json", help="Chemin du fichier config.json")
+    parser.add_argument("--mode", choices=["audit", "discover"], default="audit", help="Mode d'exécution")
     parser.add_argument("--loops", type=int, default=None, help="Surcharge du nombre d'itérations")
     args = parser.parse_args()
 
     with open(args.config, "r", encoding="utf-8") as fh:
         config = json.load(fh)
 
-    loop_count = args.loops if args.loops is not None else int(config.get("audit_loop_count", 10))
     log(f"Connexion à l'émulateur via UIAutomator2 pour {config['package_name']}...")
     device = u2.connect()
+
+    if args.mode == "discover":
+        discover_ui(device, config)
+        return 0
+
+    loop_count = args.loops if args.loops is not None else int(config.get("audit_loop_count", 10))
 
     for step in config.get("setup_steps", []):
         execute_step(device, step, config, "init")

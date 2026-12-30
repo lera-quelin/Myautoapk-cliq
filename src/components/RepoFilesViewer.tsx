@@ -44,7 +44,7 @@ export function RepoFilesViewer({ files }: RepoFilesViewerProps) {
             Fichiers GitHub Actions générés
           </h2>
           <p className="mt-0.5 text-sm text-slate-500">
-            Code prêt à être poussé sur <span className="font-mono text-slate-700">lera-quelin/Myautoapp-apk</span>.
+            Code prêt à être poussé sur <span className="font-mono text-slate-700">lera-quelin/Myautoapk-cliq</span>.
           </p>
         </div>
         <span className="text-xs font-mono tabular-nums text-slate-500">

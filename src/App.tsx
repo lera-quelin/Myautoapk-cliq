@@ -29,6 +29,9 @@ function loadInitialConfig(): ApkAutomationConfig {
     if (!raw) return createDefaultConfig();
     const parsed = JSON.parse(raw) as ApkAutomationConfig;
     if (!parsed || !Array.isArray(parsed.steps)) return createDefaultConfig();
+    if (parsed.repoName === 'Myautoapp-apk') {
+      parsed.repoName = 'Myautoapk-cliq';
+    }
     return parsed;
   } catch {
     return createDefaultConfig();
@@ -45,6 +48,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('editor');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeCoordPickStepId, setActiveCoordPickStepId] = useState<string | null>(null);
+  const [recordingMode, setRecordingMode] = useState(false);
+  const [uploadedScreenshotUrl, setUploadedScreenshotUrl] = useState<string | null>(null);
 
   // Simulation state
   const [simRunning, setSimRunning] = useState(false);
@@ -281,18 +286,74 @@ export default function App() {
   };
 
   const handlePickScreenCoords = (x: number, y: number) => {
-    if (!activeCoordPickStepId) return;
-    handleUpdateStep(activeCoordPickStepId, { x, y });
     setTapEffect({
       xPct: (x / config.screenWidth) * 100,
       yPct: (y / config.screenHeight) * 100,
       key: Date.now(),
     });
-    setActiveCoordPickStepId(null);
+
+    if (activeCoordPickStepId) {
+      handleUpdateStep(activeCoordPickStepId, { x, y });
+      setActiveCoordPickStepId(null);
+      return;
+    }
+
+    if (recordingMode) {
+      setConfig((prev) => ({
+        ...prev,
+        steps: addStep(prev.steps, 'tap_coords', {
+          label: `Clic manuel (${x}, ${y})`,
+          x,
+          y,
+          inAuditLoop: true,
+        }),
+      }));
+      appendLog('action', `[enregistreur] + Clic tactile enregistré (${x}, ${y})`);
+    }
+  };
+
+  const handleToggleRecording = () => {
+    if (!recordingMode) {
+      setSimRunning(false);
+      setActiveCoordPickStepId(null);
+      setRecordingMode(true);
+      appendLog(
+        'info',
+        "Mode enregistrement actif : cliquez sur l'écran pour enregistrer vos gestes."
+      );
+    } else {
+      setRecordingMode(false);
+      appendLog('success', 'Enregistrement manuel terminé.');
+    }
+  };
+
+  const handleRecordQuickAction = (action: 'wait' | 'swipe') => {
+    if (action === 'wait') {
+      setConfig((prev) => ({
+        ...prev,
+        steps: addStep(prev.steps, 'wait', {
+          label: 'Pause enregistrée (3s)',
+          durationSec: 3,
+          inAuditLoop: true,
+        }),
+      }));
+      appendLog('info', '[enregistreur] + Pause 3s ajoutée');
+    } else {
+      setConfig((prev) => ({
+        ...prev,
+        steps: addStep(prev.steps, 'swipe', {
+          label: 'Swipe vers le haut',
+          swipeDirection: 'up',
+          inAuditLoop: true,
+        }),
+      }));
+      appendLog('action', '[enregistreur] + Swipe haut ajouté');
+    }
   };
 
   const handleResetDefaults = () => {
     resetSimulation();
+    setRecordingMode(false);
     setActiveCoordPickStepId(null);
     setConfig(createDefaultConfig());
   };
@@ -392,16 +453,25 @@ export default function App() {
                     onAddStep={handleAddStep}
                     onRemoveStep={handleRemoveStep}
                     onMoveStep={handleMoveStep}
-                    onTogglePickCoords={(id) =>
-                      setActiveCoordPickStepId((prev) => (prev === id ? null : id))
-                    }
+                    onTogglePickCoords={(id) => {
+                      setRecordingMode(false);
+                      setActiveCoordPickStepId((prev) => (prev === id ? null : id));
+                    }}
                     onRestorePreset={handleResetDefaults}
+                    onApkImported={(meta, fileName) => {
+                      appendLog(
+                        'success',
+                        `${fileName} analysé : ${meta.packageName ?? 'package inconnu'} / ${meta.mainActivity ?? 'activité inconnue'}`
+                      );
+                    }}
                   />
                 </div>
                 <div className="xl:col-span-5 xl:sticky xl:top-24">
                   <AndroidSimulator
                     config={config}
                     isRunning={simRunning}
+                    recordingMode={recordingMode}
+                    uploadedScreenshotUrl={uploadedScreenshotUrl}
                     activeStep={
                       config.steps.find((s) => s.id === activeSimStepId) ?? null
                     }
@@ -412,7 +482,10 @@ export default function App() {
                     logs={logs}
                     onStartStop={handleToggleSimulation}
                     onReset={resetSimulation}
+                    onToggleRecording={handleToggleRecording}
+                    onUploadScreenshot={setUploadedScreenshotUrl}
                     onPickScreenCoords={handlePickScreenCoords}
+                    onRecordQuickAction={handleRecordQuickAction}
                   />
                 </div>
               </div>

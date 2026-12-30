@@ -5,6 +5,14 @@ on:
     - cron: '0 8 * * *'
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Mode (audit = boucle auto, discover = capture écran + liste des boutons)"
+        required: false
+        default: "audit"
+        type: choice
+        options:
+          - audit
+          - discover
       loop_count:
         description: "Nombre de vidéos à auditer"
         required: false
@@ -30,15 +38,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r automation/requirements.txt
 
-      - name: Télécharger l'APK cible
-        env:
-          APK_DOWNLOAD_URL: ${{ secrets.APK_DOWNLOAD_URL }}
+      - name: Vérifier le fichier APK local
         run: |
-          if [ -z "$APK_DOWNLOAD_URL" ]; then
-            echo "Erreur : Le secret APK_DOWNLOAD_URL n'est pas défini dans les paramètres du dépôt."
+          if [ ! -f "app.apk" ]; then
+            echo "Erreur : APK introuvable à app.apk"
             exit 1
           fi
-          curl -fSL "$APK_DOWNLOAD_URL" -o app-target.apk
+          cp "app.apk" app-target.apk
 
       - name: Activer KVM pour l'émulateur Android
         run: |
@@ -59,8 +65,9 @@ jobs:
             adb wait-for-device
             adb install -r -g app-target.apk
             mkdir -p artifacts
+            MODE="${{ github.event.inputs.mode || 'audit' }}"
             LOOP_OVERRIDE="${{ github.event.inputs.loop_count }}"
-            python automation/audit_bot.py --config automation/config.json ${LOOP_OVERRIDE:+--loops "$LOOP_OVERRIDE"}
+            python automation/audit_bot.py --config automation/config.json --mode "$MODE" ${LOOP_OVERRIDE:+--loops "$LOOP_OVERRIDE"}
 
       - name: Publier les captures et journaux d'audit
         if: always()

@@ -1,10 +1,21 @@
 import React, { useRef } from 'react';
-import { CheckCircle2, Pause, Play, RotateCcw, Video } from 'lucide-react';
+import {
+  CheckCircle2,
+  Circle,
+  ImagePlus,
+  Pause,
+  Play,
+  RotateCcw,
+  Trash2,
+  Video,
+} from 'lucide-react';
 import type { ApkAutomationConfig, AutomationStep, SimulationLogEntry } from '../utils/types';
 
 interface AndroidSimulatorProps {
   config: ApkAutomationConfig;
   isRunning: boolean;
+  recordingMode: boolean;
+  uploadedScreenshotUrl: string | null;
   activeStep: AutomationStep | null;
   currentVideoIndex: number;
   auditedCount: number;
@@ -13,12 +24,17 @@ interface AndroidSimulatorProps {
   logs: SimulationLogEntry[];
   onStartStop: () => void;
   onReset: () => void;
+  onToggleRecording: () => void;
+  onUploadScreenshot: (url: string | null) => void;
   onPickScreenCoords: (x: number, y: number) => void;
+  onRecordQuickAction: (action: 'wait' | 'swipe') => void;
 }
 
 export function AndroidSimulator({
   config,
   isRunning,
+  recordingMode,
+  uploadedScreenshotUrl,
   activeStep,
   currentVideoIndex,
   auditedCount,
@@ -27,23 +43,41 @@ export function AndroidSimulator({
   logs,
   onStartStop,
   onReset,
+  onToggleRecording,
+  onUploadScreenshot,
   onPickScreenCoords,
+  onRecordQuickAction,
 }: AndroidSimulatorProps) {
   const screenRef = useRef<HTMLDivElement | null>(null);
+  const screenshotInputRef = useRef<HTMLInputElement | null>(null);
 
   const primaryTapTextStep = config.steps.find((s) => s.type === 'tap_text');
   const primaryButtonLabel = primaryTapTextStep?.targetText?.trim() || 'Auditer la vidéo';
 
   const coordSteps = config.steps.filter((s) => s.type === 'tap_coords');
+  const isScreenInteractive = Boolean(activeCoordPickStepId || recordingMode);
 
   const handleScreenClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!activeCoordPickStepId || !screenRef.current) return;
+    if (!isScreenInteractive || !screenRef.current) return;
     const rect = screenRef.current.getBoundingClientRect();
     const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
     const androidX = Math.round(relX * config.screenWidth);
     const androidY = Math.round(relY * config.screenHeight);
     onPickScreenCoords(androidX, androidY);
+  };
+
+  const handleScreenshotChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        onUploadScreenshot(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const isAuditingTapNow =
@@ -57,15 +91,29 @@ export function AndroidSimulator({
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              Aperçu & Simulateur Émulateur
+              Aperçu & Enregistreur Écran
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
               {activeCoordPickStepId
                 ? 'Mode ciblage actif : cliquez sur l’écran ci-dessous pour enregistrer (X, Y).'
-                : 'Simule le lancement de l’APK et les clics d’audit vidéo étape par étape.'}
+                : recordingMode
+                ? 'Enregistrement actif : cliquez sur votre écran Android pour enregistrer chaque geste.'
+                : 'Simule le lancement de l’APK ou enregistre vos clics sur une capture réelle.'}
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onToggleRecording}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                recordingMode
+                  ? 'border-red-600 bg-red-600 text-white hover:bg-red-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              <Circle className="h-3 w-3 fill-current" aria-hidden="true" />
+              <span>{recordingMode ? 'Arrêter enregistrement' : 'Enregistrer mes clics'}</span>
+            </button>
             <button
               type="button"
               onClick={onStartStop}
@@ -96,6 +144,57 @@ export function AndroidSimulator({
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
+        </div>
+
+        {/* Screenshot & recording helper toolbar */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <input
+              ref={screenshotInputRef}
+              type="file"
+              accept="image/*"
+              aria-label="Importer une capture d'écran de l'APK"
+              onChange={handleScreenshotChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => screenshotInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+            >
+              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{uploadedScreenshotUrl ? 'Changer la capture' : 'Importer capture APK'}</span>
+            </button>
+            {uploadedScreenshotUrl && (
+              <button
+                type="button"
+                onClick={() => onUploadScreenshot(null)}
+                aria-label="Supprimer la capture d'écran importée"
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-slate-500 hover:bg-slate-100 hover:text-red-600"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retirer</span>
+              </button>
+            )}
+          </div>
+          {recordingMode && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onRecordQuickAction('wait')}
+                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              >
+                + Pause 3s
+              </button>
+              <button
+                type="button"
+                onClick={() => onRecordQuickAction('swipe')}
+                className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+              >
+                + Swipe haut
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Simulation metrics row */}
@@ -135,80 +234,95 @@ export function AndroidSimulator({
               data-testid="android-screen"
               onClick={handleScreenClick}
               className={`relative h-[395px] w-full overflow-hidden rounded-[18px] bg-slate-900 text-white select-none ${
-                activeCoordPickStepId ? 'cursor-crosshair ring-2 ring-blue-500' : ''
+                recordingMode
+                  ? 'cursor-crosshair ring-2 ring-red-500'
+                  : activeCoordPickStepId
+                  ? 'cursor-crosshair ring-2 ring-blue-500'
+                  : ''
               }`}
             >
-              {/* Android status bar */}
-              <div className="flex items-center justify-between px-3.5 pt-2 pb-1.5 text-[10px] font-mono text-slate-300">
-                <span>08:00</span>
-                <span className="truncate max-w-[130px] text-slate-400">{config.packageName}</span>
-                <span>ADB</span>
-              </div>
+              {uploadedScreenshotUrl ? (
+                <img
+                  src={uploadedScreenshotUrl}
+                  alt="Capture d'écran de l'application APK"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-fill pointer-events-none"
+                />
+              ) : (
+                <>
+                  {/* Android status bar */}
+                  <div className="flex items-center justify-between px-3.5 pt-2 pb-1.5 text-[10px] font-mono text-slate-300">
+                    <span>08:00</span>
+                    <span className="truncate max-w-[130px] text-slate-400">{config.packageName}</span>
+                    <span>ADB</span>
+                  </div>
 
-              {/* Simulated APK UI */}
-              <div className="flex h-[calc(100%-28px)] flex-col justify-between p-3.5">
-                {/* App header */}
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                  <div className="text-xs font-semibold text-slate-100">
-                    Audit Vidéo APK
-                  </div>
-                  <div className="font-mono text-[11px] tabular-nums text-slate-400">
-                    {isAppLaunched ? `Clip #${String(currentVideoIndex).padStart(2, '0')}` : 'Veille'}
-                  </div>
-                </div>
+                  {/* Simulated APK UI */}
+                  <div className="flex h-[calc(100%-28px)] flex-col justify-between p-3.5">
+                    {/* App header */}
+                    <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+                      <div className="text-xs font-semibold text-slate-100">
+                        Audit Vidéo APK
+                      </div>
+                      <div className="font-mono text-[11px] tabular-nums text-slate-400">
+                        {isAppLaunched ? `Clip #${String(currentVideoIndex).padStart(2, '0')}` : 'Veille'}
+                      </div>
+                    </div>
 
-                {/* Video preview area */}
-                <div className="my-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-center">
-                  <Video
-                    className={`h-8 w-8 ${
-                      isAppLaunched ? 'text-blue-400' : 'text-slate-600'
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div className="mt-2.5 text-xs font-medium text-slate-200">
-                    {isAppLaunched
-                      ? `Vidéo en file d’audit #${currentVideoIndex}`
-                      : 'Émulateur prêt (API ' + config.androidApiLevel + ')'}
-                  </div>
-                  <div className="mt-1 font-mono text-[11px] text-slate-400">
-                    {activeStep ? activeStep.label : "En attente du lancement de l'APK"}
-                  </div>
-                  {/* Progress bar */}
-                  <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div
-                      className="h-full bg-blue-500 transition-all duration-300"
-                      style={{
-                        width: isAppLaunched
-                          ? `${Math.min(100, Math.round((auditedCount / Math.max(1, config.auditLoopCount)) * 100))}%`
-                          : '0%',
-                      }}
-                    />
-                  </div>
-                </div>
+                    {/* Video preview area */}
+                    <div className="my-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-center">
+                      <Video
+                        className={`h-8 w-8 ${
+                          isAppLaunched ? 'text-blue-400' : 'text-slate-600'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <div className="mt-2.5 text-xs font-medium text-slate-200">
+                        {isAppLaunched
+                          ? `Vidéo en file d’audit #${currentVideoIndex}`
+                          : 'Émulateur prêt (API ' + config.androidApiLevel + ')'}
+                      </div>
+                      <div className="mt-1 font-mono text-[11px] text-slate-400">
+                        {activeStep ? activeStep.label : "En attente du lancement de l'APK"}
+                      </div>
+                      {/* Progress bar */}
+                      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                        <div
+                          className="h-full bg-blue-500 transition-all duration-300"
+                          style={{
+                            width: isAppLaunched
+                              ? `${Math.min(100, Math.round((auditedCount / Math.max(1, config.auditLoopCount)) * 100))}%`
+                              : '0%',
+                          }}
+                        />
+                      </div>
+                    </div>
 
-                {/* Target interactive APK buttons */}
-                <div className="space-y-2 pb-2">
-                  <div
-                    className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold transition-transform ${
-                      isAuditingTapNow
-                        ? 'bg-emerald-500 text-slate-950 scale-[0.97]'
-                        : 'bg-blue-600 text-white'
-                    }`}
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{primaryButtonLabel}</span>
+                    {/* Target interactive APK buttons */}
+                    <div className="space-y-2 pb-2">
+                      <div
+                        className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold transition-transform ${
+                          isAuditingTapNow
+                            ? 'bg-emerald-500 text-slate-950 scale-[0.97]'
+                            : 'bg-blue-600 text-white'
+                        }`}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{primaryButtonLabel}</span>
+                      </div>
+                      <div
+                        className={`flex items-center justify-center rounded-lg border px-3 py-2 text-xs font-medium transition-transform ${
+                          isConfirmTapNow
+                            ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 scale-[0.97]'
+                            : 'border-slate-700 bg-slate-800/80 text-slate-300'
+                        }`}
+                      >
+                        Confirmer / Suivant
+                      </div>
+                    </div>
                   </div>
-                  <div
-                    className={`flex items-center justify-center rounded-lg border px-3 py-2 text-xs font-medium transition-transform ${
-                      isConfirmTapNow
-                        ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 scale-[0.97]'
-                        : 'border-slate-700 bg-slate-800/80 text-slate-300'
-                    }`}
-                  >
-                    Confirmer / Suivant
-                  </div>
-                </div>
-              </div>
+                </>
+              )}
 
               {/* Saved tap coordinate markers */}
               {coordSteps.map((step, i) => {

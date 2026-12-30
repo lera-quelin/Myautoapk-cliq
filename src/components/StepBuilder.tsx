@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -6,6 +6,7 @@ import {
   Plus,
   RotateCcw,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import type {
   ApkAutomationConfig,
@@ -13,6 +14,7 @@ import type {
   StepType,
   ValidationIssue,
 } from '../utils/types';
+import { parseApkFileBuffer, type ParsedApkMetadata } from '../utils/apkParser';
 import { STEP_TYPE_META } from '../utils/workflowGenerator';
 
 interface StepBuilderProps {
@@ -27,6 +29,7 @@ interface StepBuilderProps {
   onMoveStep: (index: number, direction: -1 | 1) => void;
   onTogglePickCoords: (stepId: string) => void;
   onRestorePreset: () => void;
+  onApkImported?: (meta: ParsedApkMetadata, fileName: string) => void;
 }
 
 const STEP_TYPES_ORDER: StepType[] = [
@@ -51,26 +54,88 @@ export function StepBuilder({
   onMoveStep,
   onTogglePickCoords,
   onRestorePreset,
+  onApkImported,
 }: StepBuilderProps) {
+  const apkInputRef = useRef<HTMLInputElement | null>(null);
+  const [apkStatus, setApkStatus] = useState<{
+    fileName: string;
+    meta?: ParsedApkMetadata;
+    error?: string;
+  } | null>(null);
+
   const issueForField = (field: string) => issues.find((i) => i.field === field)?.message;
+
+  const handleApkFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const buffer = await file.arrayBuffer();
+      const meta = await parseApkFileBuffer(buffer);
+      onUpdateConfig({
+        ...(meta.packageName ? { packageName: meta.packageName } : {}),
+        ...(meta.mainActivity ? { mainActivity: meta.mainActivity } : {}),
+        apkSourceMode: 'repo_path',
+        apkRepoPath: file.name,
+      });
+      setApkStatus({ fileName: file.name, meta });
+      onApkImported?.(meta, file.name);
+    } catch (err) {
+      setApkStatus({
+        fileName: file.name,
+        error: err instanceof Error ? err.message : "Impossible d'analyser cet APK.",
+      });
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   return (
     <div className="space-y-6">
       {/* Application Android cible */}
       <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
               Application Android cible
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              Identifiant de l’APK à démarrer automatiquement au lancement du workflow GitHub Actions.
+              Importez votre <span className="font-mono text-xs">app.apk</span> pour détecter automatiquement son identifiant, ou saisissez-le ci-dessous.
             </p>
           </div>
-          <span className="text-xs font-mono tabular-nums text-slate-500">
-            {config.screenWidth} × {config.screenHeight} px
-          </span>
+          <div className="flex items-center gap-3 shrink-0">
+            <input
+              ref={apkInputRef}
+              type="file"
+              accept=".apk,application/vnd.android.package-archive"
+              aria-label="Importer un fichier APK"
+              onChange={handleApkFileChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => apkInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Analyser app.apk</span>
+            </button>
+          </div>
         </div>
+
+        {apkStatus && (
+          <div className="mt-3 text-xs">
+            {apkStatus.error ? (
+              <p className="text-red-600">{apkStatus.fileName} · {apkStatus.error}</p>
+            ) : (
+              <p className="text-emerald-700">
+                {apkStatus.fileName} analysé · Package{' '}
+                <span className="font-mono">{apkStatus.meta?.packageName ?? 'inconnu'}</span> · Activité{' '}
+                <span className="font-mono">{apkStatus.meta?.mainActivity ?? 'inconnue'}</span>
+                {apkStatus.meta?.versionName ? ` · v${apkStatus.meta.versionName}` : ''}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
