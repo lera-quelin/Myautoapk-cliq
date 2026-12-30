@@ -88,6 +88,7 @@ test('generateAutomationJson and generatePythonAuditScript reflect step config',
   assert.ok(py.includes('import uiautomator2 as u2'));
   assert.ok(py.includes('lera-quelin/Myautoapk-cliq'));
   assert.ok(py.includes('def discover_ui'));
+  assert.ok(py.includes('def resolve_apk_identity'));
 });
 
 test('computeEstimatedDurationSec scales with loop count', () => {

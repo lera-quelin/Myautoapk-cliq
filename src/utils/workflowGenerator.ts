@@ -498,6 +498,36 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
         log(f"Capture enregistrée : {target_path}")
 
 
+def resolve_apk_identity(config: dict) -> dict:
+    """Si package_name est un modèle d'exemple, détecte automatiquement le vrai APK installé."""
+    pkg = config.get("package_name", "")
+    if pkg and pkg != "com.exemple.videoaudit":
+        return config
+
+    packages_out = run_adb(["shell", "pm", "list", "packages", "-3"])
+    candidates = [
+        line.replace("package:", "").strip()
+        for line in packages_out.splitlines()
+        if line.startswith("package:")
+        and "uiautomator" not in line
+        and "test" not in line
+    ]
+    if candidates:
+        detected_pkg = candidates[0]
+        resolved = run_adb([
+            "shell", "cmd", "package", "resolve-activity", "--brief",
+            "-a", "android.intent.action.MAIN",
+            "-c", "android.intent.category.LAUNCHER",
+            detected_pkg,
+        ])
+        lines = [l.strip() for l in resolved.splitlines() if "/" in l]
+        detected_act = lines[-1].split("/", 1)[1] if lines else config.get("main_activity", ".MainActivity")
+        config["package_name"] = detected_pkg
+        config["main_activity"] = detected_act
+        log(f"APK détecté automatiquement : {detected_pkg}/{detected_act}")
+    return config
+
+
 def discover_ui(device: u2.Device, config: dict) -> None:
     """Lance l'APK, capture l'écran et exporte tous les boutons cliquables (texte, ID, X/Y)."""
     import xml.etree.ElementTree as ET
@@ -507,7 +537,9 @@ def discover_ui(device: u2.Device, config: dict) -> None:
     package_name = config["package_name"]
     main_activity = config["main_activity"]
     run_adb(["shell", "am", "start", "-W", "-n", f"{package_name}/{main_activity}"])
-    device.app_wait(package_name, timeout=20.0)
+    if not device.app_wait(package_name, timeout=10.0):
+        run_adb(["shell", "monkey", "-p", package_name, "-c", "android.intent.category.LAUNCHER", "1"])
+        device.app_wait(package_name, timeout=15.0)
     time.sleep(6)
 
     device.screenshot(str(ARTIFACTS_DIR / "screen_launch.png"))
@@ -553,6 +585,7 @@ def main() -> int:
     with open(args.config, "r", encoding="utf-8") as fh:
         config = json.load(fh)
 
+    config = resolve_apk_identity(config)
     log(f"Connexion à l'émulateur via UIAutomator2 pour {config['package_name']}...")
     device = u2.connect()
 
