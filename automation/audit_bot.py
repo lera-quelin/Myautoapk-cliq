@@ -1010,32 +1010,9 @@ def main() -> int:
         execute_step(device, step, config, "init")
 
     loop_steps = config.get("loop_steps", [])
-    shorts_ok = run_loop_section(device, config, loop_steps, loop_count, "short")
-    total_ok = shorts_ok
-    total_expected = loop_count
+    total_ok = run_loop_section(device, config, loop_steps, loop_count, "short")
 
-    videos_steps = config.get("videos_loop_steps", [])
-    if videos_steps:
-        log("Basculement vers l'onglet Accueil -> Videos...")
-        _click_label_button(device, "Feed", timeout=3.0)
-        time.sleep(1.0)
-        if not _click_label_button(device, "Videos", timeout=5.0):
-            run_adb(["shell", "input", "tap", str(width // 2), str(int(height * 0.8938))])
-        time.sleep(3.0)
-        dismiss_system_dialogs(device)
-        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-        device.screenshot(str(ARTIFACTS_DIR / "videos_tab_initial.png"))
-        try:
-            (ARTIFACTS_DIR / "videos_tab_hierarchy.xml").write_text(
-                device.dump_hierarchy(), encoding="utf-8"
-            )
-        except Exception:
-            pass
-        videos_ok = run_loop_section(device, config, videos_steps, loop_count, "video")
-        total_ok += videos_ok
-        total_expected += loop_count
-
-    log(f"Session terminée : {total_ok}/{total_expected} vidéos auditées avec succès (Shorts + Videos).")
+    log(f"Session terminée : {total_ok}/{loop_count} Shorts audités avec succès.")
     return 0 if total_ok > 0 else 1
 
 

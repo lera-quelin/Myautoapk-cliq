@@ -73,7 +73,7 @@ export function createDefaultConfig(): ApkAutomationConfig {
     timezoneLabel: 'UTC (08:00 chaque matin)',
     enableManualDispatch: true,
     auditLoopCount: 15,
-    includeVideosTab: true,
+    includeVideosTab: false,
     screenWidth: 1080,
     screenHeight: 2400,
     steps: [
@@ -323,29 +323,11 @@ export function computeEstimatedDurationSec(config: ApkAutomationConfig): number
     .filter((s) => s.inAuditLoop)
     .reduce((acc, s) => acc + stepCost(s), 0);
 
-  const sectionMultiplier = config.includeVideosTab !== false ? 2 : 1;
-  return Math.round(setupSec + loopSec * config.auditLoopCount * sectionMultiplier);
+  return Math.round(setupSec + loopSec * config.auditLoopCount);
 }
 
 export function generateAutomationJson(config: ApkAutomationConfig): string {
   const loopSteps = config.steps.filter((s) => s.inAuditLoop).map(serializeStepForJson);
-  const videosLoopSteps =
-    config.includeVideosTab !== false
-      ? config.steps
-          .filter((s) => s.inAuditLoop)
-          .map((s) =>
-            serializeStepForJson(
-              s.type === 'like_unliked'
-                ? {
-                    ...s,
-                    id: `${s.id}-videos`,
-                    label: 'Videos : lire puis liker dès cœur non grisé (ignorer si déjà orange)',
-                    allowOpenCard: true,
-                  }
-                : { ...s, id: `${s.id}-videos` }
-            )
-          )
-      : undefined;
 
   const payload = {
     project: `${config.repoOwner}/${config.repoName}`,
@@ -360,7 +342,6 @@ export function generateAutomationJson(config: ApkAutomationConfig): string {
       .filter((s) => !s.inAuditLoop)
       .map(serializeStepForJson),
     loop_steps: loopSteps,
-    ...(videosLoopSteps ? { videos_loop_steps: videosLoopSteps } : {}),
   };
   return JSON.stringify(payload, null, 2);
 }

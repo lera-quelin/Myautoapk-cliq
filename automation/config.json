@@ -56,27 +56,5 @@
       "label": "Passer au Short suivant (scroll bas)",
       "swipe_direction": "up"
     }
-  ],
-  "videos_loop_steps": [
-    {
-      "id": "step-like-video",
-      "type": "like_unliked",
-      "label": "Videos : lire puis liker dès cœur non grisé (ignorer si déjà orange)",
-      "resource_id": "short-like",
-      "min_watch_sec": 3,
-      "max_wait_sec": 20,
-      "allow_open_card": true
-    },
-    {
-      "id": "step-screenshot-video",
-      "type": "screenshot",
-      "label": "Capturer la preuve Videos"
-    },
-    {
-      "id": "step-next-video",
-      "type": "swipe",
-      "label": "Passer à la vidéo suivante (scroll bas)",
-      "swipe_direction": "up"
-    }
   ]
 }
