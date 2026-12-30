@@ -761,17 +761,19 @@ def perform_login(device: u2.Device, step: dict, config: dict) -> None:
     log("Connexion et retour sur Accueil terminés.")
 
 
-def perform_swipe(direction: str, width: int, height: int) -> None:
-    cx = width // 2
-    cy = height // 2
+def perform_swipe(device: u2.Device, direction: str, width: int, height: int) -> None:
+    # Swipe depuis la gauche de l'écran pour éviter les boutons interactifs de droite
+    safe_x = int(width * 0.2)
     if direction == "up":
-        run_adb(["shell", "input", "swipe", str(cx), str(int(height * 0.78)), str(cx), str(int(height * 0.25)), "320"])
+        device.swipe(safe_x, int(height * 0.80), safe_x, int(height * 0.20), duration=0.5)
     elif direction == "down":
-        run_adb(["shell", "input", "swipe", str(cx), str(int(height * 0.25)), str(cx), str(int(height * 0.78)), "320"])
+        device.swipe(safe_x, int(height * 0.20), safe_x, int(height * 0.80), duration=0.5)
     elif direction == "left":
-        run_adb(["shell", "input", "swipe", str(int(width * 0.85)), str(cy), str(int(width * 0.15)), str(cy), "320"])
+        device.swipe(int(width * 0.85), height // 2, int(width * 0.15), height // 2, duration=0.5)
     else:
-        run_adb(["shell", "input", "swipe", str(int(width * 0.15)), str(cy), str(int(width * 0.85)), str(cy), "320"])
+        device.swipe(int(width * 0.15), height // 2, int(width * 0.85), height // 2, duration=0.5)
+    # Laisser l'app charger la nouvelle vidéo
+    time.sleep(1.5)
 
 
 def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: str) -> None:
@@ -831,7 +833,7 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
 
     elif step_type == "swipe":
         direction = step.get("swipe_direction", "up")
-        perform_swipe(direction, width, height)
+        perform_swipe(device, direction, width, height)
 
     elif step_type == "screenshot":
         ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
