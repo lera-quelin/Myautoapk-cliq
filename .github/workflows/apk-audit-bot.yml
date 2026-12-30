@@ -67,6 +67,9 @@ jobs:
 
       - name: Démarrer l'émulateur Android et exécuter le bot
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          AUDIT_MODE: ${{ github.event.inputs.mode || 'audit' }}
+          AUDIT_LOOP_OVERRIDE: ${{ github.event.inputs.loop_count }}
         with:
           api-level: 34
           target: google_apis_playstore
@@ -83,14 +86,10 @@ jobs:
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
             echo "ABIs supportés par l'émulateur : $(adb shell getprop ro.product.cpu.abilist)"
-            echo "Native bridge : $(adb shell getprop ro.dalvik.vm.native.bridge)"
-            adb shell 'ls /system/lib64/*ndk* /system/lib64/*houdini* 2>/dev/null || true'
             adb shell input keyevent 82 || true
             adb install -r -g app-target.apk
             mkdir -p artifacts
-            MODE="${{ github.event.inputs.mode || 'audit' }}"
-            LOOP_OVERRIDE="${{ github.event.inputs.loop_count }}"
-            python automation/audit_bot.py --config automation/config.json --mode "$MODE" ${LOOP_OVERRIDE:+--loops "$LOOP_OVERRIDE"}
+            python automation/audit_bot.py --config automation/config.json --mode "${AUDIT_MODE:-audit}" ${AUDIT_LOOP_OVERRIDE:+--loops "$AUDIT_LOOP_OVERRIDE"}
 
       - name: Diagnostics en cas d'échec
         if: failure()

@@ -143,8 +143,15 @@ def discover_ui(device: u2.Device, config: dict) -> None:
     if not device.app_wait(package_name, timeout=10.0):
         run_adb(["shell", "monkey", "-p", package_name, "-c", "android.intent.category.LAUNCHER", "1"])
         device.app_wait(package_name, timeout=15.0)
-    time.sleep(6)
+    time.sleep(5)
+    device.screenshot(str(ARTIFACTS_DIR / "screen_early.png"))
+    time.sleep(10)
 
+    current_app = device.app_current()
+    log(f"Application au premier plan : {current_app}")
+    (ARTIFACTS_DIR / "current_app.json").write_text(
+        json.dumps(current_app, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     device.screenshot(str(ARTIFACTS_DIR / "screen_launch.png"))
     xml_str = device.dump_hierarchy()
     (ARTIFACTS_DIR / "ui_hierarchy.xml").write_text(xml_str, encoding="utf-8")

@@ -381,6 +381,9 @@ ${apkStep}
 
       - name: Démarrer l'émulateur Android et exécuter le bot
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          AUDIT_MODE: \${{ github.event.inputs.mode || 'audit' }}
+          AUDIT_LOOP_OVERRIDE: \${{ github.event.inputs.loop_count }}
         with:
           api-level: ${config.androidApiLevel}
           target: google_apis_playstore
@@ -397,14 +400,10 @@ ${apkStep}
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
             echo "ABIs supportés par l'émulateur : $(adb shell getprop ro.product.cpu.abilist)"
-            echo "Native bridge : $(adb shell getprop ro.dalvik.vm.native.bridge)"
-            adb shell 'ls /system/lib64/*ndk* /system/lib64/*houdini* 2>/dev/null || true'
             adb shell input keyevent 82 || true
             adb install -r -g app-target.apk
             mkdir -p artifacts
-            MODE="\${{ github.event.inputs.mode || 'audit' }}"
-            LOOP_OVERRIDE="\${{ github.event.inputs.loop_count }}"
-            python automation/audit_bot.py --config automation/config.json --mode "$MODE" \${LOOP_OVERRIDE:+--loops "$LOOP_OVERRIDE"}
+            python automation/audit_bot.py --config automation/config.json --mode "\${AUDIT_MODE:-audit}" \${AUDIT_LOOP_OVERRIDE:+--loops "\$AUDIT_LOOP_OVERRIDE"}
 
       - name: Diagnostics en cas d'échec
         if: failure()
@@ -574,8 +573,15 @@ def discover_ui(device: u2.Device, config: dict) -> None:
     if not device.app_wait(package_name, timeout=10.0):
         run_adb(["shell", "monkey", "-p", package_name, "-c", "android.intent.category.LAUNCHER", "1"])
         device.app_wait(package_name, timeout=15.0)
-    time.sleep(6)
+    time.sleep(5)
+    device.screenshot(str(ARTIFACTS_DIR / "screen_early.png"))
+    time.sleep(10)
 
+    current_app = device.app_current()
+    log(f"Application au premier plan : {current_app}")
+    (ARTIFACTS_DIR / "current_app.json").write_text(
+        json.dumps(current_app, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     device.screenshot(str(ARTIFACTS_DIR / "screen_launch.png"))
     xml_str = device.dump_hierarchy()
     (ARTIFACTS_DIR / "ui_hierarchy.xml").write_text(xml_str, encoding="utf-8")
