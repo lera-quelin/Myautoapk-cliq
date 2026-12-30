@@ -139,6 +139,7 @@ def discover_ui(device: u2.Device, config: dict) -> None:
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
     package_name = config["package_name"]
     main_activity = config["main_activity"]
+    run_adb(["logcat", "-c"])
     run_adb(["shell", "am", "start", "-W", "-n", f"{package_name}/{main_activity}"])
     if not device.app_wait(package_name, timeout=10.0):
         run_adb(["shell", "monkey", "-p", package_name, "-c", "android.intent.category.LAUNCHER", "1"])
@@ -146,6 +147,24 @@ def discover_ui(device: u2.Device, config: dict) -> None:
     time.sleep(5)
     device.screenshot(str(ARTIFACTS_DIR / "screen_early.png"))
     time.sleep(10)
+
+    crash_log = run_adb(["logcat", "-d", "-b", "crash"])
+    (ARTIFACTS_DIR / "crash_logcat.txt").write_text(crash_log, encoding="utf-8")
+    if crash_log:
+        log("=== CRASH LOGCAT ===")
+        for ln in crash_log.splitlines()[:80]:
+            log(ln)
+
+    full_log = run_adb(["logcat", "-d", "-t", "600"])
+    filtered = [
+        ln for ln in full_log.splitlines()
+        if any(k in ln.lower() for k in ("arround", "afree", "androidruntime", "fatal", "unsatisfiedlink", "dlopen", "sigsegv", "sigabrt", "ndk_translation", "reactnative", "hermes", "soLoader", "soloader"))
+    ]
+    (ARTIFACTS_DIR / "app_logcat.txt").write_text("\n".join(filtered), encoding="utf-8")
+    if filtered and not crash_log:
+        log("=== APP LOGCAT (filtered) ===")
+        for ln in filtered[-60:]:
+            log(ln)
 
     current_app = device.app_current()
     log(f"Application au premier plan : {current_app}")
