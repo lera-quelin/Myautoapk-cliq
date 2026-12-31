@@ -1,0 +1,148 @@
+name: Daily APK Feed Videos Audit
+
+permissions:
+  actions: write
+  contents: read
+
+on:
+  schedule:
+    - cron: '15 8 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Mode (audit = boucle Feed Videos, discover = capture écran + liste des boutons)"
+        required: false
+        default: "audit"
+        type: choice
+        options:
+          - audit
+          - discover
+      loop_count:
+        description: "Nombre de vidéos Feed à auditer"
+        required: false
+        default: "1000000"
+      auto_restart:
+        description: "Relancer automatiquement après 45 min"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+jobs:
+  run-apk-videos-audit:
+    name: Exécuter l'audit Feed Videos sur émulateur Android
+    runs-on: ubuntu-22.04
+    timeout-minutes: 55
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les dépendances d'automatisation
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r automation/requirements.txt
+
+      - name: Vérifier le fichier APK local
+        run: |
+          if [ ! -f "app.apk" ]; then
+            echo "Erreur : APK introuvable à app.apk"
+            exit 1
+          fi
+          cp "app.apk" app-target.apk
+
+      - name: Libérer de l'espace disque pour l'émulateur
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/.ghcup /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL || true
+          sudo apt-get clean || true
+          df -h
+
+      - name: Activer et vérifier KVM pour l'émulateur Android
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          if [ -e /dev/kvm ]; then
+            sudo chmod 666 /dev/kvm || true
+            ls -la /dev/kvm
+          else
+            echo "ATTENTION : /dev/kvm introuvable sur ce runner"
+          fi
+
+      - name: Démarrer l'émulateur Android et exécuter le bot Feed Videos
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          AUDIT_MODE: ${{ github.event.inputs.mode || 'audit' }}
+          AUDIT_LOOP_OVERRIDE: ${{ github.event.inputs.loop_count }}
+          AFREE_EMAIL: ${{ secrets.AFREE_EMAIL }}
+          AFREE_PASSWORD: ${{ secrets.AFREE_PASSWORD }}
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          ram-size: '3072M'
+          disk-size: '3G'
+          cores: 2
+          emulator-port: 5554
+          emulator-boot-timeout: 600
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-metrics -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            echo "ABIs supportés par l'émulateur : $(adb shell getprop ro.product.cpu.abilist)"
+            adb shell input keyevent 82 || true
+            python automation/patch_extract_native_libs.py app-target.apk app-patched.apk
+            adb install -r -g --abi arm64-v8a app-patched.apk
+            adb shell 'ls -l $(dirname $(pm path com.arround.afree | sed "s/^package://"))/lib/arm64 2>/dev/null | head -n 15 || true'
+            mkdir -p artifacts
+            python automation/audit_bot.py --config automation/config_videos.json --mode "${AUDIT_MODE:-audit}" --section video --max-runtime-sec 2460 ${AUDIT_LOOP_OVERRIDE:+--loops "$AUDIT_LOOP_OVERRIDE"}
+
+      - name: Diagnostics en cas d'échec
+        if: failure()
+        run: |
+          ADB_BIN="$(command -v adb || echo /usr/local/lib/android/sdk/platform-tools/adb)"
+          echo "=== État ADB ==="
+          "$ADB_BIN" devices -l || true
+          echo "=== État KVM ==="
+          ls -la /dev/kvm || true
+          echo "=== Espace disque ==="
+          df -h || true
+
+      - name: Publier les captures et journaux d'audit Feed Videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-videos-audit-artifacts-${{ github.run_number }}
+          path: artifacts/
+          retention-days: 14
+
+      - name: Relancer automatiquement le run suivant
+        if: always() && (github.event.inputs.auto_restart || 'true') == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKFLOW_REF: ${{ github.ref_name }}
+          REPO_FULL: ${{ github.repository }}
+        run: |
+          if [ -f "artifacts/needs_restart.flag" ]; then
+            REMAINING="$(tr -d '[:space:]' < artifacts/needs_restart.flag)"
+            if [ -n "$REMAINING" ] && [ "$REMAINING" -gt 0 ] 2>/dev/null; then
+              echo "Relance automatique Feed Videos demandée avec loop_count=$REMAINING..."
+              curl -fsSL -X POST \
+                -H "Accept: application/vnd.github+json" \
+                -H "Authorization: Bearer $GH_TOKEN" \
+                -H "X-GitHub-Api-Version: 2022-11-28" \
+                "https://api.github.com/repos/${REPO_FULL}/actions/workflows/apk-videos-audit-bot.yml/dispatches" \
+                -d "{\"ref\":\"${WORKFLOW_REF}\",\"inputs\":{\"mode\":\"audit\",\"loop_count\":\"${REMAINING}\",\"auto_restart\":\"true\"}}"
+              echo "Nouveau run Feed Videos déclenché avec succès."
+            fi
+          fi

@@ -1,0 +1,62 @@
+{
+  "project": "lera-quelin/Myautoapk-cliq",
+  "package_name": "com.arround.afree",
+  "main_activity": "com.arround.afree.MainActivity",
+  "audit_loop_count": 1000000,
+  "screen_resolution": {
+    "width": 1080,
+    "height": 2400
+  },
+  "setup_steps": [
+    {
+      "id": "step-launch",
+      "type": "launch_app",
+      "label": "Démarrer l'application AFree"
+    },
+    {
+      "id": "step-boot-wait",
+      "type": "wait",
+      "label": "Attendre le chargement initial",
+      "duration_sec": 5
+    },
+    {
+      "id": "step-login-afree",
+      "type": "login_afree",
+      "label": "Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil)",
+      "email_secret_name": "AFREE_EMAIL",
+      "password_secret_name": "AFREE_PASSWORD",
+      "profile_tab_text": "Profile",
+      "sign_in_button_text": "Sign in",
+      "captcha_hint_text": "Solve the sum"
+    },
+    {
+      "id": "step-open-videos",
+      "type": "tap_text",
+      "label": "Ouvrir l'onglet Videos (Feed)",
+      "target_text": "Videos",
+      "x": 540,
+      "y": 2145
+    },
+    {
+      "id": "step-videos-wait",
+      "type": "wait",
+      "label": "Attendre le chargement de la liste Videos",
+      "duration_sec": 3
+    }
+  ],
+  "loop_steps": [
+    {
+      "id": "step-video-modal-audit",
+      "type": "video_modal_audit",
+      "label": "Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll",
+      "resource_id": "video-like",
+      "min_watch_sec": 3,
+      "max_wait_sec": 18,
+      "card_tap_x": 540,
+      "card_tap_y": 444,
+      "close_x": 1005,
+      "close_y": 153,
+      "scroll_wait_sec": 1.5
+    }
+  ]
+}

@@ -618,6 +618,466 @@ def perform_like_if_unliked(device: u2.Device, step: dict, config: dict, iterati
     return cleanup_and_return("disabled_timeout")
 
 
+def is_pill_orange(image: Any, bounds: tuple[int, int, int, int]) -> tuple[bool, float, float]:
+    """
+    Analyse la totalité d'une pilule ovale J'aime (cœur + compteur côte à côte, onglet Videos).
+    Retourne (is_orange, orange_ratio, white_ratio).
+    Capture 2 (non liké) : ~0% orange / ~96% blanc.
+    Capture 3 (déjà liké) : ~65% orange / ~31% blanc.
+    """
+    x1, y1, x2, y2 = bounds
+    w = max(1, x2 - x1)
+    h = max(1, y2 - y1)
+    crop_x1 = max(0, min(image.width - 1, x1 + int(w * 0.04)))
+    crop_x2 = max(crop_x1 + 1, min(image.width, x2 - int(w * 0.04)))
+    crop_y1 = max(0, min(image.height - 1, y1 + int(h * 0.06)))
+    crop_y2 = max(crop_y1 + 1, min(image.height, y2 - int(h * 0.06)))
+    crop = image.crop((crop_x1, crop_y1, crop_x2, crop_y2)).convert("RGB")
+    return is_orange_like_rgb(crop.getdata())
+
+
+def is_videos_list_visible(xml_str: str) -> bool:
+    """Retourne True lorsque la liste Feed → Videos est affichée (barre Shorts/Videos/Channels visible)."""
+    if not xml_str:
+        return False
+    lower = xml_str.lower()
+    if "add a public comment" in lower or "likes •" in lower or "likes ·" in lower:
+        return False
+    try:
+        root = ET.fromstring(xml_str)
+    except ET.ParseError:
+        return False
+    found_tabs: set[str] = set()
+    for node in root.iter("node"):
+        text = node.attrib.get("text", "").strip().lower()
+        desc = node.attrib.get("content-desc", "").strip().lower()
+        for label in (text, desc):
+            if label in ("shorts", "videos", "channels"):
+                found_tabs.add(label)
+    return len(found_tabs) >= 2 and "videos" in found_tabs
+
+
+def is_video_modal_open(xml_str: str) -> bool:
+    """Retourne True si le modal de lecture d'une vidéo Feed est actuellement ouvert."""
+    if not xml_str:
+        return False
+    lower = xml_str.lower()
+    if "add a public comment" in lower or "likes •" in lower or "likes ·" in lower:
+        return True
+    return not is_videos_list_visible(xml_str)
+
+
+def _find_add_comment_y(root: ET.Element) -> int | None:
+    for node in root.iter("node"):
+        text = node.attrib.get("text", "").strip().lower()
+        desc = node.attrib.get("content-desc", "").strip().lower()
+        if "add a public comment" in text or "add a public comment" in desc or "public comment" in text:
+            b = _parse_bounds(node.attrib.get("bounds", ""))
+            if b:
+                return b[1]
+    return None
+
+
+def find_modal_close_x_node(
+    xml_str: str,
+    width: int,
+    height: int,
+) -> tuple[int, int, int, int] | None:
+    """Recherche le bouton 'X' en haut à droite du modal de lecture vidéo dans l'arbre XML."""
+    try:
+        root = ET.fromstring(xml_str)
+    except ET.ParseError:
+        return None
+
+    named_candidates: list[tuple[int, tuple[int, int, int, int]]] = []
+    pos_candidates: list[tuple[int, tuple[int, int, int, int]]] = []
+    min_x = int(width * 0.78)
+    min_y = int(height * 0.015)
+    max_y = int(height * 0.16)
+
+    for node in root.iter("node"):
+        b = _parse_bounds(node.attrib.get("bounds", ""))
+        if not b:
+            continue
+        x1, y1, x2, y2 = b
+        nw, nh = x2 - x1, y2 - y1
+        if x1 < min_x or y1 < min_y or y2 > max_y:
+            continue
+        if nw < 20 or nh < 20 or nw > int(width * 0.24) or nh > int(height * 0.11):
+            continue
+
+        meta = _node_meta_text(node)
+        cx = (x1 + x2) // 2
+        if any(k in meta for k in ("close", "dismiss", "fermer", "cancel", "modal-close")) or meta in ("x", "×", "✕", "✖"):
+            named_candidates.append((cx, b))
+        elif node.attrib.get("clickable") == "true":
+            pos_candidates.append((cx, b))
+
+    if named_candidates:
+        named_candidates.sort(key=lambda item: item[0], reverse=True)
+        return named_candidates[0][1]
+    if pos_candidates:
+        pos_candidates.sort(key=lambda item: (item[0], -item[1][1]), reverse=True)
+        return pos_candidates[0][1]
+    return None
+
+
+def find_modal_close_x_visual(image: Any) -> tuple[int, int] | None:
+    """
+    Détecte visuellement la croix sombre 'X' sur le bandeau supérieur blanc
+    à droite du modal (évite la barre vidéo noire située juste en dessous).
+    """
+    w = image.width
+    h = image.height
+    x_start = int(w * 0.85)
+    x_end = int(w * 0.99)
+    y_start = int(h * 0.045)
+    y_end = int(h * 0.145)
+    rgb = image.convert("RGB")
+    dark_xs: list[int] = []
+    dark_ys: list[int] = []
+
+    for y in range(y_start, y_end):
+        row_pixels = [rgb.getpixel((x, y)) for x in range(x_start, x_end)]
+        if not row_pixels:
+            continue
+        # Ignore les lignes du lecteur vidéo noir (on veut uniquement l'en-tête clair)
+        bright_count = sum(1 for r, g, b in row_pixels if r >= 210 and g >= 210 and b >= 210)
+        if bright_count < len(row_pixels) * 0.55:
+            continue
+        for idx, (r, g, b) in enumerate(row_pixels):
+            if r < 95 and g < 95 and b < 95:
+                dark_xs.append(x_start + idx)
+                dark_ys.append(y)
+
+    if len(dark_xs) < 12:
+        return None
+    return (min(dark_xs) + max(dark_xs)) // 2, (min(dark_ys) + max(dark_ys)) // 2
+
+
+def _find_orange_pill_visual(
+    image: Any,
+    x_min: int,
+    x_max: int,
+    y_min: int,
+    y_max: int,
+) -> tuple[tuple[int, int, int, int], float] | None:
+    """Détecte visuellement l'ovale orange du bouton J'aime déjà liké dans le modal Videos."""
+    rgb = image.convert("RGB")
+    ox: list[int] = []
+    oy: list[int] = []
+    step = 2 if image.width >= 600 else 1
+
+    for y in range(max(0, y_min), min(image.height, y_max), step):
+        for x in range(max(0, x_min), min(image.width, x_max), step):
+            r, g, b = rgb.getpixel((x, y))[:3]
+            if r >= 180 and 50 <= g <= 185 and b <= 105 and (r - b) >= 85 and (r - g) >= 25:
+                ox.append(x)
+                oy.append(y)
+
+    if len(ox) < 25:
+        return None
+    x1, x2 = min(ox), max(ox)
+    y1, y2 = min(oy), max(oy)
+    bw, bh = x2 - x1, y2 - y1
+    if bw < int(image.width * 0.08) or bh < int(image.height * 0.018):
+        return None
+    _, ratio, _ = is_pill_orange(image, (x1, y1, x2, y2))
+    if ratio < 0.20:
+        return None
+    return (x1, y1, x2, y2), ratio
+
+
+def find_video_modal_like_pill(
+    xml_str: str,
+    screen_img: Any,
+    width: int,
+    height: int,
+    preferred_id: str = "video-like",
+) -> dict:
+    """
+    Localise et inspecte la pilule J'aime dans le modal Videos :
+    1) Détection XML précise (exclut le texte récapitulatif '615 likes • 0 comments').
+    2) Secours visuel : ovale orange (déjà liké) ou pilule blanche gauche au-dessus de 'Add a public comment'.
+    """
+    comment_y: int | None = None
+    try:
+        root = ET.fromstring(xml_str)
+        comment_y = _find_add_comment_y(root)
+    except ET.ParseError:
+        root = None
+
+    if root is not None:
+        exact_nodes: list[tuple[ET.Element, tuple[int, int, int, int]]] = []
+        fuzzy_nodes: list[tuple[ET.Element, tuple[int, int, int, int]]] = []
+        for node in root.iter("node"):
+            b = _parse_bounds(node.attrib.get("bounds", ""))
+            if not b:
+                continue
+            x1, y1, x2, y2 = b
+            nw, nh = x2 - x1, y2 - y1
+            if nw < 40 or nh < 30 or nw > int(width * 0.45) or nh > int(height * 0.14):
+                continue
+            if y2 <= int(height * 0.30) or y1 >= int(height * 0.85):
+                continue
+            res_id = node.attrib.get("resource-id", "").strip().lower()
+            desc = node.attrib.get("content-desc", "").strip().lower()
+            text = node.attrib.get("text", "").strip().lower()
+            combined = f"{text} {desc}"
+            if any(bad in res_id or bad in combined for bad in ("comment", "share", "partag", "report", "dislike", "•", "·")):
+                continue
+            if preferred_id and (res_id == preferred_id.lower() or res_id.endswith(f":id/{preferred_id.lower()}")):
+                exact_nodes.append((node, b))
+            elif (
+                ("like" in res_id or "heart" in res_id or desc in ("like", "unlike", "j'aime", "jaime"))
+                and x1 < int(width * 0.50)
+            ):
+                fuzzy_nodes.append((node, b))
+
+        chosen = exact_nodes or fuzzy_nodes
+        if chosen:
+            chosen.sort(key=lambda item: (item[1][0], item[1][1]))
+            node, bounds = chosen[0]
+            enabled = node.attrib.get("enabled", "true") == "true"
+            clickable = node.attrib.get("clickable", "true") == "true"
+            selected = node.attrib.get("selected", "false") == "true"
+            checked = node.attrib.get("checked", "false") == "true"
+            desc = node.attrib.get("content-desc", "").strip().lower()
+            is_orange, orange_ratio, white_ratio = is_pill_orange(screen_img, bounds)
+            return {
+                "found": True,
+                "ready": enabled and clickable,
+                "already_liked": selected or checked or ("unlike" in desc) or is_orange,
+                "bounds": bounds,
+                "orange_ratio": orange_ratio,
+                "white_ratio": white_ratio,
+                "source": "xml",
+            }
+
+    # Secours visuel : scan ovale orange dans la zone d'actions à gauche
+    scan_y_min = max(int(height * 0.38), (comment_y - int(height * 0.16)) if comment_y else int(height * 0.44))
+    scan_y_max = min(int(height * 0.80), (comment_y - int(height * 0.01)) if comment_y else int(height * 0.74))
+    orange_hit = _find_orange_pill_visual(screen_img, int(width * 0.12), int(width * 0.46), scan_y_min, scan_y_max)
+    if orange_hit is not None:
+        bounds, ratio = orange_hit
+        return {
+            "found": True,
+            "ready": True,
+            "already_liked": True,
+            "bounds": bounds,
+            "orange_ratio": ratio,
+            "white_ratio": 0.0,
+            "source": "visual_orange",
+        }
+
+    # Sinon : pilule blanche (non likée) positionnée par rapport à 'Add a public comment' ou gabarit mesuré
+    if comment_y is not None:
+        cy = comment_y - int(height * 0.082)
+        half_h = int(height * 0.028)
+        est_bounds = (int(width * 0.20), max(0, cy - half_h), int(width * 0.375), min(height, cy + half_h))
+        source = "comment_anchor"
+    else:
+        est_bounds = (int(width * 0.20), int(height * 0.555), int(width * 0.375), int(height * 0.610))
+        source = "default_coords"
+
+    is_orange, orange_ratio, white_ratio = is_pill_orange(screen_img, est_bounds)
+    return {
+        "found": True,
+        "ready": True,
+        "already_liked": is_orange,
+        "bounds": est_bounds,
+        "orange_ratio": orange_ratio,
+        "white_ratio": white_ratio,
+        "source": source,
+    }
+
+
+def close_video_modal_mandatory(
+    device: u2.Device,
+    config: dict,
+    step: dict,
+    iteration_label: str,
+) -> bool:
+    """
+    Ferme obligatoirement le modal de lecture vidéo via le bouton 'X' en haut à droite
+    et vérifie que la liste Feed → Videos est bien revenue avant tout scroll.
+    """
+    width = int(config.get("screen_resolution", {}).get("width", 1080))
+    height = int(config.get("screen_resolution", {}).get("height", 2400))
+    fallback_x = int(step.get("close_x", int(width * 0.931)))
+    fallback_y = int(step.get("close_y", int(height * 0.064)))
+
+    for attempt in range(1, 5):
+        dismiss_system_dialogs(device)
+        xml_str = device.dump_hierarchy()
+        if is_videos_list_visible(xml_str):
+            if attempt > 1:
+                log(f"[{iteration_label}] Modal vidéo fermé et liste Videos vérifiée.")
+            return True
+
+        if attempt == 1:
+            x_bounds = find_modal_close_x_node(xml_str, width, height)
+            if x_bounds is not None:
+                log(f"[{iteration_label}] Fermeture modal via bouton 'X' XML {x_bounds}.")
+                _tap_bounds_center(x_bounds)
+            else:
+                img = device.screenshot()
+                visual_xy = find_modal_close_x_visual(img)
+                if visual_xy is not None:
+                    log(f"[{iteration_label}] Fermeture modal via croix 'X' détectée visuellement {visual_xy}.")
+                    run_adb(["shell", "input", "tap", str(visual_xy[0]), str(visual_xy[1])])
+                else:
+                    log(f"[{iteration_label}] Fermeture modal via coordonnées 'X' ({fallback_x}, {fallback_y}).")
+                    run_adb(["shell", "input", "tap", str(fallback_x), str(fallback_y)])
+        elif attempt == 2:
+            img = device.screenshot()
+            visual_xy = find_modal_close_x_visual(img)
+            tx, ty = visual_xy if visual_xy is not None else (fallback_x, int(height * 0.075))
+            log(f"[{iteration_label}] Nouvelle tentative fermeture modal via 'X' ({tx}, {ty}).")
+            run_adb(["shell", "input", "tap", str(tx), str(ty)])
+        elif attempt == 3:
+            alt_y = int(height * 0.088)
+            log(f"[{iteration_label}] Tentative fermeture modal via 'X' ajusté ({fallback_x}, {alt_y}).")
+            run_adb(["shell", "input", "tap", str(fallback_x), str(alt_y)])
+        else:
+            log(f"[{iteration_label}] Ultime tentative fermeture modal via bouton Retour Android.")
+            run_adb(["shell", "input", "keyevent", "4"])
+
+        time.sleep(1.3)
+
+    final_xml = device.dump_hierarchy()
+    closed = is_videos_list_visible(final_xml)
+    if not closed:
+        log(f"[{iteration_label}] ALERTE : modal toujours ouvert après 4 tentatives — scroll ANNULÉ.")
+    return closed
+
+
+def scroll_videos_list_one_card(width: int, height: int, device: u2.Device | None = None) -> None:
+    """Scrolle la liste Feed → Videos d'environ 1 carte (pas mesuré ≈ 33.3% de la hauteur)."""
+    cx = width // 2
+    start_y = int(height * 0.72)
+    end_y = int(height * 0.37)
+    if device is not None and hasattr(device, "swipe"):
+        device.swipe(cx, start_y, cx, end_y, duration=0.45)
+    else:
+        run_adb(["shell", "input", "swipe", str(cx), str(start_y), str(cx), str(end_y), "450"])
+
+
+def perform_video_modal_audit(
+    device: u2.Device,
+    step: dict,
+    config: dict,
+    iteration_label: str,
+) -> str:
+    """
+    Flux complet pour l'onglet Feed → Videos :
+    1) S'assure d'être sur la liste Videos (ferme un éventuel modal résiduel via 'X').
+    2) Ouvre la première vidéo visible de la liste.
+    3) Lit la vidéo puis inspecte la pilule J'aime (cœur blanc vs ovale orange).
+    4) Si non likée : clique puis vérifie l'ovale orange ; si déjà orange : ne clique pas.
+    5) Enregistre la capture de preuve.
+    6) Ferme obligatoirement le modal via le bouton 'X' en haut à droite et vérifie le retour sur la liste.
+    7) Seulement après fermeture vérifiée : scrolle vers la vidéo suivante.
+    """
+    width = int(config.get("screen_resolution", {}).get("width", 1080))
+    height = int(config.get("screen_resolution", {}).get("height", 2400))
+    preferred_id = step.get("resource_id", "video-like") or "video-like"
+    min_watch_sec = float(step.get("min_watch_sec", 3))
+    max_wait_sec = float(step.get("max_wait_sec", 18))
+    card_x = int(step.get("card_tap_x", width // 2))
+    card_y = int(step.get("card_tap_y", int(height * 0.185)))
+    scroll_wait_sec = float(step.get("scroll_wait_sec", 1.5))
+
+    ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1) Garantir qu'on part bien de la liste Videos
+    xml_before = device.dump_hierarchy()
+    if not is_videos_list_visible(xml_before):
+        log(f"[{iteration_label}] Modal déjà ouvert en début d'itération — fermeture préalable via 'X'.")
+        if not close_video_modal_mandatory(device, config, step, iteration_label):
+            raise RuntimeError("Impossible de fermer le modal vidéo avant ouverture de la vidéo suivante.")
+
+    # 2) Ouvrir la vidéo en haut de la liste
+    log(f"[{iteration_label}] Ouverture de la vidéo en haut de la liste ({card_x}, {card_y})...")
+    run_adb(["shell", "input", "tap", str(card_x), str(card_y)])
+    time.sleep(2.5)
+    dismiss_system_dialogs(device)
+
+    xml_modal = device.dump_hierarchy()
+    if not is_video_modal_open(xml_modal):
+        alt_y = int(height * 0.25)
+        log(f"[{iteration_label}] Modal non détecté — deuxième clic vignette ({card_x}, {alt_y})...")
+        run_adb(["shell", "input", "tap", str(card_x), str(alt_y)])
+        time.sleep(2.5)
+        xml_modal = device.dump_hierarchy()
+        if not is_video_modal_open(xml_modal):
+            scroll_videos_list_one_card(width, height, device=device)
+            time.sleep(scroll_wait_sec)
+            return "modal_not_opened"
+
+    # 3) Lecture minimale avant inspection du cœur
+    if min_watch_sec > 0:
+        log(f"[{iteration_label}] Lecture de la vidéo ({min_watch_sec:.0f}s)...")
+        time.sleep(min_watch_sec)
+
+    # 4) Inspecter la pilule J'aime (cœur blanc vs ovale orange)
+    deadline = time.time() + max(2.0, max_wait_sec)
+    result = "not_found"
+    while time.time() < deadline:
+        dismiss_system_dialogs(device)
+        xml_modal = device.dump_hierarchy()
+        screen_img = device.screenshot()
+        state = find_video_modal_like_pill(xml_modal, screen_img, width, height, preferred_id=preferred_id)
+        if state["found"] and state["ready"]:
+            if state["already_liked"]:
+                log(
+                    f"[{iteration_label}] Déjà liké (ovale orange={state['orange_ratio']:.0%}, source={state['source']}) "
+                    "— aucun clic sur J'aime."
+                )
+                result = "skipped_already_liked"
+                break
+
+            log(
+                f"[{iteration_label}] Cœur non liké détecté (orange={state['orange_ratio']:.0%}, "
+                f"source={state['source']}) — clic sur {state['bounds']}."
+            )
+            _tap_bounds_center(state["bounds"])
+            time.sleep(1.5)
+            confirm_img = device.screenshot()
+            is_now_orange, now_orange_ratio, _ = is_pill_orange(confirm_img, state["bounds"])
+            if not is_now_orange:
+                xml_after = device.dump_hierarchy()
+                recheck = find_video_modal_like_pill(xml_after, confirm_img, width, height, preferred_id=preferred_id)
+                is_now_orange = bool(recheck["already_liked"])
+                now_orange_ratio = max(now_orange_ratio, float(recheck.get("orange_ratio", 0.0)))
+            if is_now_orange:
+                log(f"[{iteration_label}] J'aime Videos confirmé (ovale orange={now_orange_ratio:.0%}).")
+                result = "liked"
+            else:
+                log(f"[{iteration_label}] Clic J'aime envoyé (orange mesuré={now_orange_ratio:.0%}).")
+                result = "liked_unconfirmed"
+            break
+        time.sleep(0.8)
+
+    # 5) Capture de preuve dans le modal
+    try:
+        proof_path = ARTIFACTS_DIR / f"audit_{iteration_label}_{int(time.time())}.png"
+        device.screenshot(str(proof_path))
+        log(f"[{iteration_label}] Preuve enregistrée : {proof_path}")
+    except Exception as exc:
+        log(f"[{iteration_label}] Avertissement capture ignorée : {exc}")
+
+    # 6) FERMETURE OBLIGATOIRE via bouton 'X' en haut à droite AVANT tout scroll
+    if not close_video_modal_mandatory(device, config, step, iteration_label):
+        raise RuntimeError(f"[{iteration_label}] Modal vidéo non fermé — scroll bloqué par sécurité.")
+
+    # 7) Scroll vers la vidéo suivante uniquement après fermeture confirmée
+    log(f"[{iteration_label}] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.")
+    scroll_videos_list_one_card(width, height, device=device)
+    time.sleep(max(0.5, scroll_wait_sec))
+    return result
+
+
 def perform_login(device: u2.Device, step: dict, config: dict) -> None:
     """
     Exécute la connexion AFree :
@@ -848,6 +1308,9 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
     elif step_type == "like_unliked":
         perform_like_if_unliked(device, step, config, iteration_label)
 
+    elif step_type == "video_modal_audit":
+        perform_video_modal_audit(device, step, config, iteration_label)
+
     elif step_type == "wait":
         duration = float(step.get("duration_sec", 3))
         time.sleep(duration)
@@ -1072,6 +1535,12 @@ def main() -> int:
     parser.add_argument("--mode", choices=["audit", "discover"], default="audit", help="Mode d'exécution")
     parser.add_argument("--loops", type=int, default=None, help="Surcharge du nombre d'itérations")
     parser.add_argument(
+        "--section",
+        choices=["short", "video"],
+        default="short",
+        help="Préfixe des journaux/captures (short ou video)",
+    )
+    parser.add_argument(
         "--max-runtime-sec",
         type=float,
         default=2460.0,
@@ -1104,21 +1573,22 @@ def main() -> int:
         config,
         loop_steps,
         loop_count,
-        "short",
+        args.section,
         max_runtime_sec=max(0.0, float(args.max_runtime_sec)),
         start_time=start_time,
     )
 
+    section_label = "Vidéos" if args.section == "video" else "Shorts"
     remaining = max(0, loop_count - completed_idx)
     if stopped_for_time and remaining > 0:
         write_restart_flag(remaining)
         log(
-            f"Pause automatique après ~45 min : {total_ok}/{completed_idx} Shorts traités, "
+            f"Pause automatique après ~45 min : {total_ok}/{completed_idx} {section_label} traités, "
             f"{remaining} restants (flag créé : {RESTART_FLAG_FILE})."
         )
         return 0
 
-    log(f"Session terminée : {total_ok}/{loop_count} Shorts audités avec succès.")
+    log(f"Session terminée : {total_ok}/{loop_count} {section_label} audités avec succès.")
     return 0 if total_ok > 0 else 1
 
 

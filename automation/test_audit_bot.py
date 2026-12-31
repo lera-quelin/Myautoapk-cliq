@@ -253,5 +253,120 @@ class TestRefreshAndAutoRestart(unittest.TestCase):
             self.assertEqual(flag_path.read_text(encoding="utf-8"), "999997")
 
 
+class _PixelFakeImage(_FakeImage):
+    def convert(self, _mode: str) -> "_PixelFakeImage":
+        return self
+
+    def getpixel(self, xy: tuple[int, int]) -> tuple[int, int, int]:
+        x, y = xy
+        px = self._fill
+        for (rx1, ry1, rx2, ry2), color in self._rects:
+            if rx1 <= x < rx2 and ry1 <= y < ry2:
+                px = color
+        return px
+
+
+class TestVideosModalAudit(unittest.TestCase):
+    def test_videos_list_vs_modal_open_detection(self) -> None:
+        list_xml = """
+        <hierarchy>
+          <node content-desc="Shorts" bounds="[0,2106][360,2185]" />
+          <node content-desc="Videos" bounds="[360,2106][720,2185]" />
+          <node content-desc="Channels" bounds="[720,2106][1080,2185]" />
+        </hierarchy>
+        """
+        modal_xml = """
+        <hierarchy>
+          <node text="Vidéo sans titre" bounds="[40,920][600,980]" />
+          <node text="615 likes • 0 comments" bounds="[40,1180][500,1230]" />
+          <node text="Add a public comment" bounds="[120,1580][650,1640]" />
+        </hierarchy>
+        """
+        self.assertTrue(audit_bot.is_videos_list_visible(list_xml))
+        self.assertFalse(audit_bot.is_video_modal_open(list_xml))
+        self.assertFalse(audit_bot.is_videos_list_visible(modal_xml))
+        self.assertTrue(audit_bot.is_video_modal_open(modal_xml))
+
+    def test_detects_close_x_node_and_visual_cross(self) -> None:
+        xml = """
+        <hierarchy>
+          <node content-desc="Close" clickable="true" bounds="[960,115][1050,200]" />
+          <node text="Add a public comment" bounds="[120,1580][650,1640]" />
+        </hierarchy>
+        """
+        self.assertEqual(
+            audit_bot.find_modal_close_x_node(xml, 1080, 2400),
+            (960, 115, 1050, 200),
+        )
+
+        # Visual white top header with dark X icon at (1005, 153)
+        img = _PixelFakeImage(1080, 2400, (255, 255, 255))
+        img.paint_rect((0, 225, 1080, 850), (15, 15, 15))  # video player below header
+        img.paint_rect((990, 138, 1020, 168), (30, 30, 30))  # X glyph
+        pos = audit_bot.find_modal_close_x_visual(img)
+        self.assertIsNotNone(pos)
+        assert pos is not None
+        self.assertAlmostEqual(pos[0], 1005, delta=5)
+        self.assertAlmostEqual(pos[1], 153, delta=5)
+
+    def test_video_modal_like_pill_distinguishes_white_unliked_vs_orange_liked(self) -> None:
+        modal_xml = """
+        <hierarchy>
+          <node text="615 likes • 0 comments" bounds="[40,1180][500,1230]" />
+          <node text="Add a public comment" bounds="[120,1595][650,1655]" />
+        </hierarchy>
+        """
+        # Capture 2 : pilule blanche (non likée)
+        unliked_img = _PixelFakeImage(1080, 2400, (245, 246, 250))
+        unliked_img.paint_rect((220, 1346, 402, 1454), (242, 243, 247))
+        state_unliked = audit_bot.find_video_modal_like_pill(modal_xml, unliked_img, 1080, 2400)
+        self.assertTrue(state_unliked["found"])
+        self.assertFalse(state_unliked["already_liked"])
+        self.assertLess(state_unliked["orange_ratio"], 0.05)
+
+        # Capture 3 : ovale orange (déjà likée)
+        liked_img = _PixelFakeImage(1080, 2400, (245, 246, 250))
+        liked_img.paint_rect((220, 1346, 402, 1454), (255, 122, 0))
+        liked_img.paint_rect((275, 1380, 315, 1420), (255, 255, 255))
+        state_liked = audit_bot.find_video_modal_like_pill(modal_xml, liked_img, 1080, 2400)
+        self.assertTrue(state_liked["found"])
+        self.assertTrue(state_liked["already_liked"])
+        self.assertGreater(state_liked["orange_ratio"], 0.40)
+
+    def test_video_modal_audit_blocks_scroll_if_modal_stays_open(self) -> None:
+        class _StubDevice:
+            def __call__(self, **_kwargs):
+                return type("_NoBtn", (), {"exists": lambda _s, timeout=0: False})()
+
+            def dump_hierarchy(self) -> str:
+                return '<hierarchy><node text="Add a public comment" bounds="[120,1580][650,1640]" /></hierarchy>'
+
+            def screenshot(self, path=None):
+                return _PixelFakeImage(1080, 2400, (255, 255, 255))
+
+        swiped = []
+        orig_run_adb = audit_bot.run_adb
+        orig_scroll = audit_bot.scroll_videos_list_one_card
+        orig_sleep = audit_bot.time.sleep
+        audit_bot.run_adb = lambda _args: ""
+        audit_bot.scroll_videos_list_one_card = lambda *a, **kw: swiped.append(True)
+        audit_bot.time.sleep = lambda _s: None
+        try:
+            closed = audit_bot.close_video_modal_mandatory(_StubDevice(), {}, {}, "video_001")
+            self.assertFalse(closed)
+            with self.assertRaises(RuntimeError):
+                audit_bot.perform_video_modal_audit(
+                    _StubDevice(),
+                    {"min_watch_sec": 0, "max_wait_sec": 1},
+                    {},
+                    "video_001",
+                )
+            self.assertEqual(swiped, [])
+        finally:
+            audit_bot.run_adb = orig_run_adb
+            audit_bot.scroll_videos_list_one_card = orig_scroll
+            audit_bot.time.sleep = orig_sleep
+
+
 if __name__ == "__main__":
     unittest.main()
