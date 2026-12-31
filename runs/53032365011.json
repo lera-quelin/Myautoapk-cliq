@@ -5,14 +5,14 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T20:22:59Z",
-  "updated_at": "2026-12-31T20:27:30Z",
-  "active_bot_sec": 271,
-  "liked_confirmed": 1,
-  "already_liked": 13,
+  "updated_at": "2026-12-31T20:27:51Z",
+  "active_bot_sec": 292,
+  "liked_confirmed": 2,
+  "already_liked": 14,
   "liked_unconfirmed": 0,
-  "processed": 14,
+  "processed": 16,
   "errors": 0,
-  "avg_orange_pct": 73.0,
+  "avg_orange_pct": 73.5,
   "profile_stars": {
     "start": {
       "value": 351.0,
@@ -141,6 +141,19 @@
     "[20:27:27] [short_014] Capturer la preuve Shorts (screenshot)",
     "[20:27:28] Capture enregistrée : artifacts/audit_short_014_1798748847.png",
     "[20:27:28] [short_014] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[20:27:30] [short_014] Attendre le chargement du nouveau Short (wait)"
+    "[20:27:30] [short_014] Attendre le chargement du nouveau Short (wait)",
+    "[20:27:33] [short_015] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[20:27:33] [short_015] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[20:27:37] [short_015] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[20:27:37] [short_015] Capturer la preuve Shorts (screenshot)",
+    "[20:27:38] Capture enregistrée : artifacts/audit_short_015_1798748857.png",
+    "[20:27:38] [short_015] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[20:27:41] [short_015] Attendre le chargement du nouveau Short (wait)",
+    "[20:27:43] [short_016] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[20:27:43] [short_016] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[20:27:48] [short_016] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360).",
+    "[20:27:50] [short_016] J'aime confirmé (cœur orange=74%).",
+    "[20:27:50] [short_016] Capturer la preuve Shorts (screenshot)",
+    "[20:27:51] Capture enregistrée : artifacts/audit_short_016_1798748870.png"
   ]
 }
