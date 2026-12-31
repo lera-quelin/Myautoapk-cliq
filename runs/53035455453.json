@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T20:47:17Z",
-  "updated_at": "2026-12-31T20:51:00Z",
-  "active_bot_sec": 223,
+  "updated_at": "2026-12-31T20:51:22Z",
+  "active_bot_sec": 245,
   "liked_confirmed": 6,
-  "already_liked": 0,
+  "already_liked": 1,
   "liked_unconfirmed": 0,
-  "processed": 7,
+  "processed": 8,
   "errors": 0,
   "avg_orange_pct": 37.3,
   "profile_stars": {
@@ -100,6 +100,11 @@
     "[20:50:51] [video_006] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[20:50:57] [video_007] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[20:50:57] [video_007] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[20:51:00] [video_007] Modal non détecté — deuxième clic vignette (540, 600)..."
+    "[20:51:00] [video_007] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[20:51:10] [video_008] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[20:51:10] [video_008] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[20:51:13] [video_008] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[20:51:16] [video_008] Lecture de la vidéo (3s)...",
+    "[20:51:22] [video_008] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime."
   ]
 }
