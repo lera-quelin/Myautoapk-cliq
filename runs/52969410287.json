@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T13:05:07Z",
-  "updated_at": "2026-12-31T13:10:27Z",
-  "active_bot_sec": 320,
+  "updated_at": "2026-12-31T13:10:50Z",
+  "active_bot_sec": 343,
   "liked_confirmed": 6,
-  "already_liked": 10,
+  "already_liked": 12,
   "liked_unconfirmed": 0,
-  "processed": 16,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 74.3,
   "profile_stars": {
@@ -156,6 +156,20 @@
     "[13:10:19] [short_016] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[13:10:19] [short_016] Lecture de la vidéo (3s) avant vérification J'aime...",
     "[13:10:25] [short_016] Bouton J'aime actif (non grisé, orange=1%) — clic aux coordonnées (933, 1191, 1049, 1360).",
-    "[13:10:27] [short_016] J'aime confirmé (cœur orange=74%)."
+    "[13:10:27] [short_016] J'aime confirmé (cœur orange=74%).",
+    "[13:10:28] [short_016] Capturer la preuve Shorts (screenshot)",
+    "[13:10:29] Capture enregistrée : artifacts/audit_short_016_1798722628.png",
+    "[13:10:29] [short_016] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[13:10:32] [short_016] Attendre le chargement du nouveau Short (wait)",
+    "[13:10:34] [short_017] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[13:10:34] [short_017] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[13:10:38] [short_017] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[13:10:38] [short_017] Capturer la preuve Shorts (screenshot)",
+    "[13:10:39] Capture enregistrée : artifacts/audit_short_017_1798722638.png",
+    "[13:10:39] [short_017] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[13:10:42] [short_017] Attendre le chargement du nouveau Short (wait)",
+    "[13:10:44] [short_018] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[13:10:44] [short_018] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[13:10:50] [short_018] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante."
   ]
 }
