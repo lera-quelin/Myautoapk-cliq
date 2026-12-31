@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T13:26:49Z",
-  "updated_at": "2026-12-31T13:34:52Z",
-  "active_bot_sec": 483,
+  "updated_at": "2026-12-31T13:35:13Z",
+  "active_bot_sec": 504,
   "liked_confirmed": 7,
-  "already_liked": 8,
+  "already_liked": 9,
   "liked_unconfirmed": 0,
-  "processed": 17,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 43.6,
   "profile_stars": {
@@ -24,9 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[13:26:49] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[13:26:52] [init] Démarrer l'application AFree (launch_app)",
-    "[13:26:57] [init] Attendre le chargement initial (wait)",
     "[13:27:02] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[13:27:05] Ouverture de l'onglet 'Profile'...",
     "[13:27:11] Recherche du bouton 'Sign in'...",
@@ -178,6 +175,14 @@
     "[13:34:44] [video_016] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[13:34:46] [video_016] Modal vidéo fermé et liste Videos vérifiée.",
     "[13:34:46] [video_016] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[13:34:52] [video_017] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[13:34:52] [video_017] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[13:34:53] [video_017] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[13:34:57] [video_017] Lecture de la vidéo (3s)...",
+    "[13:35:03] [video_017] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
+    "[13:35:04] [video_017] Preuve enregistrée : artifacts/audit_video_017_1798724103.png",
+    "[13:35:05] [video_017] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[13:35:07] [video_017] Modal vidéo fermé et liste Videos vérifiée.",
+    "[13:35:07] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[13:35:13] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
