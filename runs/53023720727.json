@@ -5,10 +5,10 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T19:18:37Z",
-  "updated_at": "2026-12-31T19:56:58Z",
-  "active_bot_sec": 2301,
+  "updated_at": "2026-12-31T19:57:19Z",
+  "active_bot_sec": 2322,
   "liked_confirmed": 0,
-  "already_liked": 90,
+  "already_liked": 91,
   "liked_unconfirmed": 0,
   "processed": 96,
   "errors": 0,
@@ -24,13 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[19:49:40] [video_075] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[19:49:43] [video_075] Modal vidéo fermé et liste Videos vérifiée.",
-    "[19:49:43] [video_075] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[19:49:49] [video_076] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[19:49:50] [video_076] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[19:49:53] [video_076] Modal non détecté — deuxième clic vignette (540, 600)...",
-    "[19:50:02] [video_077] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[19:50:02] [video_077] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[19:50:06] [video_077] Modal non détecté — deuxième clic vignette (540, 600)...",
     "[19:50:09] [video_077] Lecture de la vidéo (3s)...",
@@ -183,6 +176,13 @@
     "[19:56:50] [video_095] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[19:56:52] [video_095] Modal vidéo fermé et liste Videos vérifiée.",
     "[19:56:52] [video_095] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[19:56:58] [video_096] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[19:56:58] [video_096] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[19:56:59] [video_096] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[19:57:03] [video_096] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[19:57:06] [video_096] Lecture de la vidéo (3s)...",
+    "[19:57:13] [video_096] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
+    "[19:57:14] [video_096] Preuve enregistrée : artifacts/audit_video_096_1798747033.png",
+    "[19:57:16] [video_096] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[19:57:19] [video_096] Modal vidéo fermé et liste Videos vérifiée."
   ]
 }
