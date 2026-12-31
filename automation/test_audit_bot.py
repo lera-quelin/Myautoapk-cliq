@@ -378,5 +378,60 @@ class TestVideosModalAudit(unittest.TestCase):
             audit_bot.time.sleep = orig_sleep
 
 
+class TestProfileStarsAndTelemetry(unittest.TestCase):
+    def test_extracts_inline_and_nearby_stars_from_profile_xml(self) -> None:
+        inline_xml = '<hierarchy><node text="124.5 Stars" bounds="[100,400][400,460]" /></hierarchy>'
+        info = audit_bot.extract_profile_stars_from_xml(inline_xml)
+        self.assertIsNotNone(info)
+        assert info is not None
+        self.assertAlmostEqual(info["value"], 124.5)
+
+        nearby_xml = """
+        <hierarchy>
+          <node text="350,2" bounds="[120,420][280,470]" />
+          <node text="Stars" bounds="[120,475][280,520]" />
+        </hierarchy>
+        """
+        info2 = audit_bot.extract_profile_stars_from_xml(nearby_xml)
+        self.assertIsNotNone(info2)
+        assert info2 is not None
+        self.assertAlmostEqual(info2["value"], 350.2)
+
+        guest_xml = """
+        <hierarchy>
+          <node text="0" bounds="[100,400][200,450]" />
+          <node text="Followers" bounds="[100,455][240,500]" />
+          <node text="Restart" bounds="[300,500][450,550]" />
+        </hierarchy>
+        """
+        self.assertIsNone(audit_bot.extract_profile_stars_from_xml(guest_xml))
+
+    def test_live_telemetry_publisher_tracks_counts_and_logs(self) -> None:
+        pub = audit_bot.LiveTelemetryPublisher(
+            run_id="99999",
+            run_number=42,
+            workflow="videos",
+            repo_full="",
+            token="",
+            max_log_lines=4,
+        )
+        pub.record_log("[12:00:01] [video_001] J'aime Videos confirmé (ovale orange=60%).")
+        pub.record_log("[12:00:10] [video_002] Déjà liké (ovale orange=70%, source=visual_orange)")
+        pub.record_log("[12:00:20] [video_003] Clic J'aime envoyé (orange mesuré=0%).")
+        pub.record_log("[12:00:30] [video_004] J'aime confirmé (cœur orange=74%).")
+        pub.record_log("[12:00:40] [video_005] ALERTE : test")
+        pub.set_profile_stars("start", {"value": 100.0, "raw_text": "100.0 Stars", "source": "inline_label"})
+        pub.set_profile_stars("end", {"value": 100.2, "raw_text": "100.2 Stars", "source": "inline_label"})
+        payload = pub.build_payload()
+        self.assertEqual(payload["liked_confirmed"], 2)
+        self.assertEqual(payload["already_liked"], 1)
+        self.assertEqual(payload["liked_unconfirmed"], 1)
+        self.assertEqual(payload["errors"], 1)
+        self.assertEqual(payload["processed"], 5)
+        self.assertAlmostEqual(payload["avg_orange_pct"], 67.0)
+        self.assertAlmostEqual(payload["profile_stars"]["delta"], 0.2)
+        self.assertEqual(len(payload["recent_logs"]), 4)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -8,13 +8,17 @@ qu'il n'est pas déjà orange/liké avant de cliquer, puis bouton actualiser en 
 """
 
 import argparse
+import base64
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ET
+from collections import deque
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
@@ -27,11 +31,355 @@ RESTART_FLAG_FILE = ARTIFACTS_DIR / "needs_restart.flag"
 
 _BOUNDS_RE = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 _MATH_RE = re.compile(r"(\d+)\s*([+\-×xX*÷/])\s*(\d+)\s*(?:=\s*\??)?")
+_STAR_NUM_RE = re.compile(r"(\d[\d\s.,]*)")
+_ACTIVE_TELEMETRY: Any = None
 
 
 def log(message: str) -> None:
     timestamp = datetime.utcnow().strftime("%H:%M:%S")
-    print(f"[{timestamp}] {message}", flush=True)
+    line = f"[{timestamp}] {message}"
+    print(line, flush=True)
+    if _ACTIVE_TELEMETRY is not None:
+        try:
+            _ACTIVE_TELEMETRY.record_log(line)
+        except Exception:
+            pass
+
+
+def extract_profile_stars_from_xml(xml_str: str) -> dict[str, Any] | None:
+    """
+    Extrait le solde exact de Stars affiché sur l'écran Profile connecté d'AFree.
+    Recherche un nœud contenant 'star' / 'stars' / 'étoile' (avec le chiffre intégré ou adjacent).
+    """
+    if not xml_str:
+        return None
+    try:
+        root = ET.fromstring(xml_str)
+    except ET.ParseError:
+        return None
+
+    def _parse_number(raw: str) -> float | None:
+        m = _STAR_NUM_RE.search(raw or "")
+        if not m:
+            return None
+        token = m.group(1).strip().replace(" ", "").replace("\u00a0", "")
+        if "," in token and "." in token:
+            if token.rfind(",") > token.rfind("."):
+                token = token.replace(".", "").replace(",", ".")
+            else:
+                token = token.replace(",", "")
+        elif "," in token:
+            parts = token.split(",")
+            token = "".join(parts) if len(parts[-1]) == 3 and len(parts) > 1 else ".".join(parts)
+        try:
+            val = float(token)
+        except ValueError:
+            return None
+        return round(val, 4) if val >= 0 else None
+
+    nodes: list[tuple[str, tuple[int, int, int, int] | None]] = []
+    for node in root.iter("node"):
+        txt = (node.attrib.get("text") or "").strip()
+        desc = (node.attrib.get("content-desc") or "").strip()
+        label = txt or desc
+        if not label:
+            continue
+        nodes.append((label, _parse_bounds(node.attrib.get("bounds", ""))))
+
+    # 1) Direct match containing star/étoile + number in the same label (ex: "15.8 Stars", "Stars: 120,4")
+    for label, _ in nodes:
+        low = label.lower()
+        if any(k in low for k in ("stars", "star", "étoiles", "étoile", "etoiles", "etoile")):
+            if any(skip in low for skip in ("restart", "start", "startup", "unstar")):
+                continue
+            val = _parse_number(label)
+            if val is not None:
+                return {"value": val, "raw_text": label, "source": "inline_label"}
+
+    # 2) Label 'Stars' with numeric value in a nearby node (same column or row)
+    for label, b in nodes:
+        low = label.lower().strip(": •·-")
+        if low not in ("star", "stars", "étoile", "étoiles", "etoile", "etoiles", "my stars", "mes stars", "solde stars"):
+            continue
+        if not b:
+            continue
+        lx, ly = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+        best: tuple[float, float, str] | None = None
+        for other, ob in nodes:
+            if other == label or not ob:
+                continue
+            if not re.fullmatch(r"[\d\s.,kK]+", other.strip()):
+                continue
+            val = _parse_number(other)
+            if val is None:
+                continue
+            if other.strip().lower().endswith("k"):
+                val = round(val * 1000, 4)
+            ox, oy = (ob[0] + ob[2]) // 2, (ob[1] + ob[3]) // 2
+            dist = ((ox - lx) ** 2 + (oy - ly) ** 2) ** 0.5
+            if dist <= 260 and (best is None or dist < best[0]):
+                best = (dist, val, f"{label}: {other}")
+        if best is not None:
+            return {"value": best[1], "raw_text": best[2], "source": "nearby_node"}
+
+    return None
+
+
+class LiveTelemetryPublisher:
+    """
+    Publie en direct les logs récents, les compteurs de clics confirmés et le solde Stars
+    du profil AFree sur la branche dédiée `live-telemetry` (`runs/<run_id>.json`).
+    Conçu pour ne jamais interrompre l'audit si le réseau ou l'API GitHub échoue.
+    """
+
+    def __init__(
+        self,
+        *,
+        run_id: str,
+        run_number: int,
+        workflow: str,
+        repo_full: str,
+        token: str,
+        branch: str = "live-telemetry",
+        flush_interval_sec: float = 20.0,
+        max_log_lines: int = 160,
+    ) -> None:
+        self.run_id = str(run_id)
+        self.run_number = int(run_number)
+        self.workflow = workflow  # "shorts" | "videos"
+        self.repo_full = repo_full
+        self.token = token
+        self.branch = branch
+        self.flush_interval_sec = max(5.0, float(flush_interval_sec))
+        self.logs: deque[str] = deque(maxlen=max_log_lines)
+        self.started_at = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.status = "in_progress"
+        self.liked_confirmed = 0
+        self.already_liked = 0
+        self.liked_unconfirmed = 0
+        self.errors = 0
+        self.orange_sum = 0.0
+        self.orange_count = 0
+        self.items_seen: set[str] = set()
+        self.profile_stars_start: dict[str, Any] | None = None
+        self.profile_stars_end: dict[str, Any] | None = None
+        self._last_flush = 0.0
+        self._remote_sha: str | None = None
+        self._branch_checked = False
+        self.enabled = bool(self.run_id and self.repo_full and self.token)
+
+    def record_log(self, line: str) -> None:
+        self.logs.append(line)
+        m_item = re.search(r"\[((?:short|video)_\d+)\]", line)
+        if m_item:
+            self.items_seen.add(m_item.group(1))
+        m_short = re.search(r"J'aime confirmé\s*\(cœur orange=(\d+)%\)", line)
+        m_video = re.search(r"J'aime Videos confirmé\s*\(ovale orange=(\d+)%\)", line)
+        if m_short or m_video:
+            self.liked_confirmed += 1
+            pct = float((m_short or m_video).group(1))
+            self.orange_sum += pct
+            self.orange_count += 1
+        elif "Déjà liké" in line:
+            self.already_liked += 1
+        elif "Clic J'aime envoyé (" in line:
+            self.liked_unconfirmed += 1
+        elif "ALERTE :" in line or "RuntimeError" in line or "Traceback" in line:
+            self.errors += 1
+
+        if self.enabled and (time.monotonic() - self._last_flush) >= self.flush_interval_sec:
+            self.flush(force=False)
+
+    def set_profile_stars(self, stage: str, info: dict[str, Any] | None) -> None:
+        if not info:
+            return
+        stamped = {
+            "value": info["value"],
+            "raw_text": info.get("raw_text", ""),
+            "source": info.get("source", ""),
+            "captured_at": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        if stage == "start":
+            self.profile_stars_start = stamped
+        else:
+            self.profile_stars_end = stamped
+        if self.enabled:
+            self.flush(force=True)
+
+    def build_payload(self) -> dict[str, Any]:
+        avg_orange = round(self.orange_sum / self.orange_count, 1) if self.orange_count > 0 else 0.0
+        delta = None
+        if self.profile_stars_start is not None and self.profile_stars_end is not None:
+            delta = round(self.profile_stars_end["value"] - self.profile_stars_start["value"], 4)
+        active_sec = max(
+            0,
+            int(
+                (
+                    datetime.utcnow()
+                    - datetime.strptime(self.started_at, "%Y-%m-%dT%H:%M:%SZ")
+                ).total_seconds()
+            ),
+        )
+        return {
+            "id": self.run_id,
+            "run_number": self.run_number,
+            "workflow": self.workflow,
+            "name": (
+                "Daily APK Feed Videos Audit"
+                if self.workflow == "videos"
+                else "Daily APK Video Audit"
+            ),
+            "status": self.status,
+            "started_at": self.started_at,
+            "updated_at": datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "active_bot_sec": active_sec,
+            "liked_confirmed": self.liked_confirmed,
+            "already_liked": self.already_liked,
+            "liked_unconfirmed": self.liked_unconfirmed,
+            "processed": max(
+                len(self.items_seen),
+                self.liked_confirmed + self.already_liked + self.liked_unconfirmed,
+            ),
+            "errors": self.errors,
+            "avg_orange_pct": avg_orange,
+            "profile_stars": {
+                "start": self.profile_stars_start,
+                "end": self.profile_stars_end,
+                "delta": delta,
+            },
+            "recent_logs": list(self.logs),
+        }
+
+    def _gh_request(self, method: str, path: str, body: dict | None = None) -> dict:
+        url = f"https://api.github.com/repos/{self.repo_full}{path}"
+        headers = {
+            "Authorization": f"Bearer {self.token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json",
+            "User-Agent": "myautoapp-live-telemetry",
+        }
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = resp.read().decode("utf-8")
+            return json.loads(raw) if raw else {}
+
+    def _ensure_branch(self) -> bool:
+        if self._branch_checked:
+            return True
+        try:
+            self._gh_request("GET", f"/git/ref/heads/{self.branch}")
+            self._branch_checked = True
+            return True
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404:
+                return False
+            # Create orphan commit with minimal README if branch doesn't exist yet
+            try:
+                blob = self._gh_request("POST", "/git/blobs", {
+                    "content": "# Live telemetry data for Myautoapk-cliq\n",
+                    "encoding": "utf-8",
+                })
+                tree = self._gh_request("POST", "/git/trees", {
+                    "tree": [{"path": "README.md", "mode": "100644", "type": "blob", "sha": blob["sha"]}],
+                })
+                commit = self._gh_request("POST", "/git/commits", {
+                    "message": "Initialize live-telemetry branch",
+                    "tree": tree["sha"],
+                    "parents": [],
+                })
+                self._gh_request("POST", "/git/refs", {
+                    "ref": f"refs/heads/{self.branch}",
+                    "sha": commit["sha"],
+                })
+                self._branch_checked = True
+                return True
+            except Exception:
+                return False
+        except Exception:
+            return False
+
+    def flush(self, *, force: bool = False) -> None:
+        if not self.enabled:
+            return
+        if not force and (time.monotonic() - self._last_flush) < self.flush_interval_sec:
+            return
+        self._last_flush = time.monotonic()
+        try:
+            if not self._ensure_branch():
+                return
+            rel_path = f"runs/{self.run_id}.json"
+            if self._remote_sha is None:
+                try:
+                    existing = self._gh_request("GET", f"/contents/{rel_path}?ref={self.branch}")
+                    self._remote_sha = existing.get("sha")
+                except urllib.error.HTTPError as exc:
+                    if exc.code != 404:
+                        return
+            encoded = base64.b64encode(
+                json.dumps(self.build_payload(), ensure_ascii=False, indent=2).encode("utf-8")
+            ).decode("ascii")
+            body: dict[str, Any] = {
+                "message": f"telemetry: {self.workflow} #{self.run_number} ({self.liked_confirmed} confirmed)",
+                "content": encoded,
+                "branch": self.branch,
+            }
+            if self._remote_sha:
+                body["sha"] = self._remote_sha
+            resp = self._gh_request("PUT", f"/contents/{rel_path}", body)
+            self._remote_sha = resp.get("content", {}).get("sha") or self._remote_sha
+        except urllib.error.HTTPError as exc:
+            if exc.code == 409:
+                self._remote_sha = None
+        except Exception:
+            pass
+
+
+def capture_profile_stars(
+    device: u2.Device,
+    config: dict,
+    stage: str = "start",
+) -> dict[str, Any] | None:
+    """
+    Ouvre brièvement l'onglet 'Profile' du compte AFree connecté, enregistre la capture
+    + le XML (profile_stars_<stage>.png/.xml) et extrait le solde exact de Stars.
+    Ne bloque jamais l'exécution en cas de variation d'interface.
+    """
+    width = int(config.get("screen_resolution", {}).get("width", 1080))
+    height = int(config.get("screen_resolution", {}).get("height", 2400))
+    try:
+        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+        tap_text_with_fallback(
+            device,
+            {"target_text": "Profile", "x": int(width * 0.90), "y": int(height * 0.936)},
+            width,
+            height,
+        )
+        time.sleep(2.2)
+        dismiss_system_dialogs(device)
+        xml_str = device.dump_hierarchy()
+        device.screenshot(str(ARTIFACTS_DIR / f"profile_stars_{stage}.png"))
+        (ARTIFACTS_DIR / f"profile_stars_{stage}.xml").write_text(xml_str, encoding="utf-8")
+        info = extract_profile_stars_from_xml(xml_str)
+        if info:
+            log(f"[profile_stars] Solde compte ({stage}) : {info['value']} stars ({info['raw_text']}).")
+            if _ACTIVE_TELEMETRY is not None:
+                _ACTIVE_TELEMETRY.set_profile_stars(stage, info)
+        else:
+            log(f"[profile_stars] Capture profil ({stage}) enregistrée — libellé Stars non détecté automatiquement.")
+        if stage == "start":
+            tap_text_with_fallback(
+                device,
+                {"target_text": "Feed", "x": int(width * 0.10), "y": int(height * 0.936)},
+                width,
+                height,
+            )
+            time.sleep(1.8)
+        return info
+    except Exception as exc:
+        log(f"[profile_stars] Lecture profil ({stage}) ignorée : {exc}")
+        return None
 
 
 def run_adb(args: list[str]) -> str:
@@ -1288,6 +1636,7 @@ def perform_login(device: u2.Device, step: dict, config: dict) -> None:
     dismiss_system_dialogs(device)
     device.screenshot(str(ARTIFACTS_DIR / "post_login_feed.png"))
     log("Connexion et retour sur Accueil terminés.")
+    capture_profile_stars(device, config, stage="start")
 
 
 def perform_swipe(direction: str, width: int, height: int, device: u2.Device | None = None) -> None:
@@ -1622,6 +1971,25 @@ def main() -> int:
     with open(args.config, "r", encoding="utf-8") as fh:
         config = json.load(fh)
 
+    global _ACTIVE_TELEMETRY
+    gh_token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+    gh_run_id = os.environ.get("GITHUB_RUN_ID", "")
+    gh_run_num_raw = os.environ.get("GITHUB_RUN_NUMBER", "0")
+    gh_repo = os.environ.get("GITHUB_REPOSITORY", "")
+    workflow_kind = "videos" if args.section == "video" else "shorts"
+    if gh_token and gh_run_id and gh_repo:
+        try:
+            gh_run_num = int(gh_run_num_raw)
+        except ValueError:
+            gh_run_num = 0
+        _ACTIVE_TELEMETRY = LiveTelemetryPublisher(
+            run_id=gh_run_id,
+            run_number=gh_run_num,
+            workflow=workflow_kind,
+            repo_full=gh_repo,
+            token=gh_token,
+        )
+
     config = resolve_apk_identity(config)
     log(f"Connexion à l'émulateur via UIAutomator2 pour {config['package_name']}...")
     device = u2.connect()
@@ -1646,6 +2014,8 @@ def main() -> int:
         start_time=start_time,
     )
 
+    capture_profile_stars(device, config, stage="end")
+
     section_label = "Vidéos" if args.section == "video" else "Shorts"
     remaining = max(0, loop_count - completed_idx)
     if stopped_for_time and remaining > 0:
@@ -1654,9 +2024,15 @@ def main() -> int:
             f"Pause automatique après ~45 min : {total_ok}/{completed_idx} {section_label} traités, "
             f"{remaining} restants (flag créé : {RESTART_FLAG_FILE})."
         )
+        if _ACTIVE_TELEMETRY is not None:
+            _ACTIVE_TELEMETRY.status = "success"
+            _ACTIVE_TELEMETRY.flush(force=True)
         return 0
 
     log(f"Session terminée : {total_ok}/{loop_count} {section_label} audités avec succès.")
+    if _ACTIVE_TELEMETRY is not None:
+        _ACTIVE_TELEMETRY.status = "success" if total_ok > 0 else "failure"
+        _ACTIVE_TELEMETRY.flush(force=True)
     return 0 if total_ok > 0 else 1
 
 
