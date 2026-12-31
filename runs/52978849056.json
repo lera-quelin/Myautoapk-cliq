@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T14:10:44Z",
-  "updated_at": "2026-12-31T14:12:16Z",
-  "active_bot_sec": 92,
+  "updated_at": "2026-12-31T14:12:36Z",
+  "active_bot_sec": 112,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -39,6 +39,9 @@
     "[14:12:06] [profile_stars] Capture profil (start) enregistrée — libellé Stars non détecté automatiquement.",
     "[14:12:11] [init] Ouvrir l'onglet Videos (Feed) (tap_text)",
     "[14:12:13] [init] Attendre le chargement de la liste Videos (wait)",
-    "[14:12:16] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[14:12:16] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[14:12:18] [video_001] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[14:12:30] [video_001] Lecture de la vidéo (3s)...",
+    "[14:12:36] [video_001] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418)."
   ]
 }
