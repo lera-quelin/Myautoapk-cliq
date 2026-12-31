@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T21:31:11Z",
-  "updated_at": "2026-12-31T22:12:13Z",
-  "active_bot_sec": 2462,
+  "updated_at": "2026-12-31T22:12:27Z",
+  "active_bot_sec": 2476,
   "liked_confirmed": 1,
   "already_liked": 117,
   "liked_unconfirmed": 0,
@@ -20,15 +20,15 @@
       "source": "inline_label",
       "captured_at": "2026-12-31T21:32:13Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 355.9,
+      "raw_text": "Stars Wallet, 355.9",
+      "source": "inline_label",
+      "captured_at": "2026-12-31T22:12:27Z"
+    },
+    "delta": 1.9
   },
   "recent_logs": [
-    "[22:06:05] [video_105] Preuve enregistrée : artifacts/audit_video_105_1798754764.png",
-    "[22:06:06] [video_105] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[22:06:08] [video_105] Modal vidéo fermé et liste Videos vérifiée.",
-    "[22:06:08] [video_105] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[22:06:13] [video_106] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[22:06:13] [video_106] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[22:06:16] [video_106] Modal non détecté — deuxième clic vignette (540, 600)...",
     "[22:06:19] [video_106] Lecture de la vidéo (3s)...",
@@ -183,6 +183,11 @@
     "[22:12:04] [video_124] Modal non détecté — deuxième clic vignette (540, 600)...",
     "[22:12:07] [video_124] Lecture de la vidéo (3s)...",
     "[22:12:12] [video_124] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
-    "[22:12:13] [video_124] Preuve enregistrée : artifacts/audit_video_124_1798755132.png"
+    "[22:12:13] [video_124] Preuve enregistrée : artifacts/audit_video_124_1798755132.png",
+    "[22:12:15] [video_124] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[22:12:17] [video_124] Modal vidéo fermé et liste Videos vérifiée.",
+    "[22:12:17] [video_124] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[22:12:22] Limite de durée atteinte (2460s) après video_124 — arrêt propre pour relance automatique.",
+    "[22:12:27] [profile_stars] Solde compte (end) : 355.9 stars (Stars Wallet, 355.9)."
   ]
 }
