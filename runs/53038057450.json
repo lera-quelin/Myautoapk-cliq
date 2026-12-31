@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T21:07:02Z",
-  "updated_at": "2026-12-31T21:47:59Z",
-  "active_bot_sec": 2457,
+  "updated_at": "2026-12-31T21:48:12Z",
+  "active_bot_sec": 2470,
   "liked_confirmed": 9,
   "already_liked": 212,
   "liked_unconfirmed": 0,
@@ -20,16 +20,15 @@
       "source": "inline_label",
       "captured_at": "2026-12-31T21:08:11Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 354.6,
+      "raw_text": "Stars Wallet, 354.6",
+      "source": "inline_label",
+      "captured_at": "2026-12-31T21:48:12Z"
+    },
+    "delta": 1.4
   },
   "recent_logs": [
-    "[21:43:52] [short_198] Attendre le chargement du nouveau Short (wait)",
-    "[21:43:54] [short_199] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
-    "[21:43:54] [short_199] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[21:43:59] [short_199] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
-    "[21:43:59] [short_199] Capturer la preuve Shorts (screenshot)",
-    "[21:44:00] Capture enregistrée : artifacts/audit_short_199_1798753439.png",
     "[21:44:00] [short_199] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[21:44:03] [short_199] Attendre le chargement du nouveau Short (wait)",
     "[21:44:05] [short_200] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
@@ -183,6 +182,12 @@
     "[21:47:52] [short_220] Attendre le chargement du nouveau Short (wait)",
     "[21:47:54] [short_221] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[21:47:54] [short_221] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[21:47:59] [short_221] Déjà liké (cœur orange=77%) — aucun clic, passage direct à la vidéo suivante."
+    "[21:47:59] [short_221] Déjà liké (cœur orange=77%) — aucun clic, passage direct à la vidéo suivante.",
+    "[21:48:00] [short_221] Capturer la preuve Shorts (screenshot)",
+    "[21:48:01] Capture enregistrée : artifacts/audit_short_221_1798753680.png",
+    "[21:48:01] [short_221] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[21:48:05] [short_221] Attendre le chargement du nouveau Short (wait)",
+    "[21:48:07] Limite de durée atteinte (2460s) après short_221 — arrêt propre pour relance automatique.",
+    "[21:48:12] [profile_stars] Solde compte (end) : 354.6 stars (Stars Wallet, 354.6)."
   ]
 }
