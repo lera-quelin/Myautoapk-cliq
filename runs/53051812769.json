@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T22:58:44Z",
-  "updated_at": "2026-12-31T23:06:22Z",
-  "active_bot_sec": 458,
+  "updated_at": "2026-12-31T23:06:44Z",
+  "active_bot_sec": 480,
   "liked_confirmed": 3,
-  "already_liked": 13,
+  "already_liked": 14,
   "liked_unconfirmed": 0,
-  "processed": 18,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 39.0,
   "profile_stars": {
@@ -24,14 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[22:58:44] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[22:58:47] [init] Démarrer l'application AFree (launch_app)",
-    "[22:58:51] [init] Attendre le chargement initial (wait)",
-    "[22:58:56] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
-    "[22:58:57] Ouverture de l'onglet 'Profile'...",
-    "[22:59:03] Recherche du bouton 'Sign in'...",
-    "[22:59:08] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
-    "[22:59:11] Champ Email rempli (valeur masquée).",
     "[22:59:15] Champ Password rempli (valeur masquée).",
     "[22:59:15] Captcha détecté : '9 + 5 =' -> réponse calculée = 14",
     "[22:59:20] Vérification captcha : valeur lue = '14' (attendu '14').",
@@ -182,6 +174,15 @@
     "[23:06:16] [video_018] Lecture de la vidéo (3s)...",
     "[23:06:20] [video_018] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
     "[23:06:21] [video_018] Preuve enregistrée : artifacts/audit_video_018_1798758380.png",
-    "[23:06:22] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225)."
+    "[23:06:22] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[23:06:25] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
+    "[23:06:25] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[23:06:30] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[23:06:30] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[23:06:35] [video_019] Lecture de la vidéo (3s)...",
+    "[23:06:40] [video_019] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
+    "[23:06:41] [video_019] Preuve enregistrée : artifacts/audit_video_019_1798758400.png",
+    "[23:06:41] [video_019] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[23:06:44] [video_019] Modal vidéo fermé et liste Videos vérifiée."
   ]
 }
