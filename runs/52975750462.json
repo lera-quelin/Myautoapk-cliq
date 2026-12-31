@@ -5,16 +5,21 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T13:49:04Z",
-  "updated_at": "2026-12-31T13:50:10Z",
-  "active_bot_sec": 66,
+  "updated_at": "2026-12-31T13:50:31Z",
+  "active_bot_sec": 87,
   "liked_confirmed": 0,
-  "already_liked": 0,
+  "already_liked": 2,
   "liked_unconfirmed": 0,
-  "processed": 0,
+  "processed": 2,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
-    "start": null,
+    "start": {
+      "value": 325.6,
+      "raw_text": "Stars Wallet, 325.6",
+      "source": "inline_label",
+      "captured_at": "2026-12-31T13:50:11Z"
+    },
     "end": null,
     "delta": null
   },
@@ -36,6 +41,17 @@
     "[13:49:58] Conditions acceptées ('Continue' validé).",
     "[13:49:58] Retour vers l'onglet Accueil ('Feed')...",
     "[13:50:05] Connexion et retour sur Accueil terminés.",
-    "[13:50:10] [profile_stars] Solde compte (start) : 325.6 stars (Stars Wallet, 325.6)."
+    "[13:50:10] [profile_stars] Solde compte (start) : 325.6 stars (Stars Wallet, 325.6).",
+    "[13:50:16] [init] Ouvrir l'onglet Shorts (Accueil) (tap_text)",
+    "[13:50:17] [short_001] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[13:50:17] [short_001] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[13:50:22] [short_001] Déjà liké (cœur orange=75%) — aucun clic, passage direct à la vidéo suivante.",
+    "[13:50:22] [short_001] Capturer la preuve Shorts (screenshot)",
+    "[13:50:22] Capture enregistrée : artifacts/audit_short_001_1798725022.png",
+    "[13:50:22] [short_001] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[13:50:25] [short_001] Attendre le chargement du nouveau Short (wait)",
+    "[13:50:27] [short_002] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[13:50:27] [short_002] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[13:50:31] [short_002] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante."
   ]
 }
