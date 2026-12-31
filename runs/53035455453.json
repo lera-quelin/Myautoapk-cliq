@@ -3,10 +3,10 @@
   "run_number": 14,
   "workflow": "videos",
   "name": "Daily APK Feed Videos Audit",
-  "status": "in_progress",
+  "status": "success",
   "started_at": "2026-12-31T20:47:17Z",
-  "updated_at": "2026-12-31T21:28:42Z",
-  "active_bot_sec": 2485,
+  "updated_at": "2026-12-31T21:28:43Z",
+  "active_bot_sec": 2486,
   "liked_confirmed": 6,
   "already_liked": 106,
   "liked_unconfirmed": 0,
@@ -29,7 +29,6 @@
     "delta": 2.0
   },
   "recent_logs": [
-    "[21:22:08] [video_098] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[21:22:13] [video_098] Lecture de la vidéo (3s)...",
     "[21:22:18] [video_098] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
     "[21:22:19] [video_098] Preuve enregistrée : artifacts/audit_video_098_1798752138.png",
@@ -188,6 +187,7 @@
     "[21:28:30] [video_117] Modal vidéo fermé et liste Videos vérifiée.",
     "[21:28:30] [video_117] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[21:28:36] Limite de durée atteinte (2460s) après video_117 — arrêt propre pour relance automatique.",
-    "[21:28:40] [profile_stars] Solde compte (end) : 354.0 stars (Stars Wallet, 354)."
+    "[21:28:40] [profile_stars] Solde compte (end) : 354.0 stars (Stars Wallet, 354).",
+    "[21:28:43] Pause automatique après ~45 min : 117/117 Vidéos traités, 998442 restants (flag créé : artifacts/needs_restart.flag)."
   ]
 }
