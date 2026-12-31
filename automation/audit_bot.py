@@ -3,8 +3,8 @@
 Bot d'automatisation APK généré pour lera-quelin/Myautoapk-cliq.
 Démarre l'application Android cible, gère l'authentification initiale
 (Secrets GitHub + captcha mathématique + acceptation EULA) et exécute
-l'audit vidéo sur Shorts puis Videos (attente cœur non grisé + vérification
-qu'il n'est pas déjà orange/liké avant de cliquer).
+l'audit vidéo sur Shorts uniquement (attente cœur non grisé + vérification
+qu'il n'est pas déjà orange/liké avant de cliquer, puis bouton actualiser en haut à droite).
 """
 
 import argparse
@@ -23,6 +23,7 @@ import uiautomator2 as u2
 
 
 ARTIFACTS_DIR = Path("artifacts")
+RESTART_FLAG_FILE = ARTIFACTS_DIR / "needs_restart.flag"
 
 _BOUNDS_RE = re.compile(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]")
 _MATH_RE = re.compile(r"(\d+)\s*([+\-×xX*÷/])\s*(\d+)\s*(?:=\s*\??)?")
@@ -761,19 +762,69 @@ def perform_login(device: u2.Device, step: dict, config: dict) -> None:
     log("Connexion et retour sur Accueil terminés.")
 
 
-def perform_swipe(device: u2.Device, direction: str, width: int, height: int) -> None:
-    # Swipe depuis la gauche de l'écran pour éviter les boutons interactifs de droite
+def perform_swipe(direction: str, width: int, height: int, device: u2.Device | None = None) -> None:
     safe_x = int(width * 0.2)
+    cy = height // 2
     if direction == "up":
-        device.swipe(safe_x, int(height * 0.80), safe_x, int(height * 0.20), duration=0.5)
+        if device is not None and hasattr(device, "swipe"):
+            device.swipe(safe_x, int(height * 0.78), safe_x, int(height * 0.20), duration=0.35)
+            time.sleep(1.5)
+        else:
+            run_adb(["shell", "input", "swipe", str(safe_x), str(int(height * 0.78)), str(safe_x), str(int(height * 0.20)), "350"])
     elif direction == "down":
-        device.swipe(safe_x, int(height * 0.20), safe_x, int(height * 0.80), duration=0.5)
+        if device is not None and hasattr(device, "swipe"):
+            device.swipe(safe_x, int(height * 0.25), safe_x, int(height * 0.78), duration=0.35)
+            time.sleep(1.5)
+        else:
+            run_adb(["shell", "input", "swipe", str(safe_x), str(int(height * 0.25)), str(safe_x), str(int(height * 0.78)), "350"])
     elif direction == "left":
-        device.swipe(int(width * 0.85), height // 2, int(width * 0.15), height // 2, duration=0.5)
+        run_adb(["shell", "input", "swipe", str(int(width * 0.85)), str(cy), str(int(width * 0.15)), str(cy), "320"])
     else:
-        device.swipe(int(width * 0.15), height // 2, int(width * 0.85), height // 2, duration=0.5)
-    # Laisser l'app charger la nouvelle vidéo
-    time.sleep(1.5)
+        run_adb(["shell", "input", "swipe", str(int(width * 0.15)), str(cy), str(int(width * 0.85)), str(cy), "320"])
+
+
+def _tap_text_candidates(target_text: str) -> list[str]:
+    clean = (target_text or "").strip()
+    if not clean:
+        return []
+    candidates = [clean]
+    if clean.lower() in ("retry", "refresh", "actualiser", "reload"):
+        for alias in ("Retry", "Refresh", "Actualiser"):
+            if alias.lower() != clean.lower():
+                candidates.append(alias)
+    return candidates
+
+
+def tap_text_with_fallback(
+    device: u2.Device,
+    step: dict,
+    width: int,
+    height: int,
+) -> bool:
+    """Clique sur un bouton par texte/description (avec alias Retry/Refresh) ou secours X/Y."""
+    text = str(step.get("target_text", "")).strip()
+    for candidate in _tap_text_candidates(text):
+        for selector in (
+            device(text=candidate),
+            device(description=candidate),
+            device(textContains=candidate),
+            device(descriptionContains=candidate),
+        ):
+            try:
+                if selector.wait(timeout=1.5):
+                    selector.click()
+                    return True
+            except Exception:
+                continue
+
+    if step.get("x") is not None and step.get("y") is not None:
+        fx = max(0, min(width - 1, int(step["x"])))
+        fy = max(0, min(height - 1, int(step["y"])))
+        log(f"Sélecteur '{text}' absent — clic de secours aux coordonnées ({fx}, {fy}).")
+        run_adb(["shell", "input", "tap", str(fx), str(fy)])
+        return True
+
+    raise RuntimeError(f"Bouton introuvable avec le texte ou description : '{text}'")
 
 
 def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: str) -> None:
@@ -803,17 +854,7 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
 
     elif step_type == "tap_text":
         dismiss_system_dialogs(device)
-        text = step.get("target_text", "")
-        for selector in (
-            device(text=text),
-            device(description=text),
-            device(textContains=text),
-            device(descriptionContains=text),
-        ):
-            if selector.wait(timeout=3.0):
-                selector.click()
-                return
-        raise RuntimeError(f"Bouton introuvable avec le texte ou description : '{text}'")
+        tap_text_with_fallback(device, step, width, height)
 
     elif step_type == "tap_id":
         dismiss_system_dialogs(device)
@@ -833,14 +874,17 @@ def execute_step(device: u2.Device, step: dict, config: dict, iteration_label: s
 
     elif step_type == "swipe":
         direction = step.get("swipe_direction", "up")
-        perform_swipe(device, direction, width, height)
+        perform_swipe(direction, width, height, device=device)
 
     elif step_type == "screenshot":
         ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
         safe_tag = iteration_label.replace("/", "-").replace(" ", "_")
         target_path = ARTIFACTS_DIR / f"audit_{safe_tag}_{int(time.time())}.png"
-        device.screenshot(str(target_path))
-        log(f"Capture enregistrée : {target_path}")
+        try:
+            device.screenshot(str(target_path))
+            log(f"Capture enregistrée : {target_path}")
+        except Exception as exc:
+            log(f"Avertissement capture ignorée ({iteration_label}): {exc}")
 
 
 def resolve_apk_identity(config: dict) -> dict:
@@ -965,15 +1009,37 @@ def discover_ui(device: u2.Device, config: dict) -> None:
     log(f"Découverte UI terminée : {len(buttons)} éléments exportés dans artifacts/")
 
 
+def write_restart_flag(remaining_loops: int, flag_path: Path = RESTART_FLAG_FILE) -> None:
+    """Enregistre le nombre de Shorts restants pour déclencher la relance automatique."""
+    flag_path.parent.mkdir(parents=True, exist_ok=True)
+    flag_path.write_text(str(max(0, int(remaining_loops))), encoding="utf-8")
+
+
 def run_loop_section(
     device: u2.Device,
     config: dict,
     steps: list[dict],
     loop_count: int,
     section_prefix: str,
-) -> int:
+    *,
+    max_runtime_sec: float = 0.0,
+    start_time: float | None = None,
+) -> tuple[int, int, bool]:
+    """Exécute la boucle d'audit et s'arrête proprement à `max_runtime_sec` si défini."""
     success_count = 0
+    completed_idx = 0
+    stopped_for_time = False
+    origin = time.monotonic() if start_time is None else start_time
+
     for idx in range(1, loop_count + 1):
+        if max_runtime_sec > 0 and (time.monotonic() - origin) >= max_runtime_sec:
+            stopped_for_time = True
+            log(
+                f"Limite de durée atteinte ({max_runtime_sec:.0f}s) avant {section_prefix}_{idx:03d} "
+                "— arrêt propre pour relance automatique."
+            )
+            break
+
         iteration_label = f"{section_prefix}_{idx:03d}"
         try:
             for step in steps:
@@ -982,16 +1048,39 @@ def run_loop_section(
         except Exception as exc:
             log(f"Erreur à l'itération {iteration_label}: {exc}")
             ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
-            device.screenshot(str(ARTIFACTS_DIR / f"error_{iteration_label}.png"))
-    return success_count
+            try:
+                device.screenshot(str(ARTIFACTS_DIR / f"error_{iteration_label}.png"))
+            except Exception:
+                pass
+        completed_idx = idx
+
+        if max_runtime_sec > 0 and idx < loop_count and (time.monotonic() - origin) >= max_runtime_sec:
+            stopped_for_time = True
+            log(
+                f"Limite de durée atteinte ({max_runtime_sec:.0f}s) après {iteration_label} "
+                "— arrêt propre pour relance automatique."
+            )
+            break
+
+    return success_count, completed_idx, stopped_for_time
 
 
 def main() -> int:
+    start_time = time.monotonic()
     parser = argparse.ArgumentParser(description="Exécuteur d'audit APK automatisé")
     parser.add_argument("--config", default="automation/config.json", help="Chemin du fichier config.json")
     parser.add_argument("--mode", choices=["audit", "discover"], default="audit", help="Mode d'exécution")
     parser.add_argument("--loops", type=int, default=None, help="Surcharge du nombre d'itérations")
+    parser.add_argument(
+        "--max-runtime-sec",
+        type=float,
+        default=2460.0,
+        help="Durée maximale d'exécution du bot avant arrêt propre et relance auto (0 = illimité)",
+    )
     args = parser.parse_args()
+
+    if RESTART_FLAG_FILE.exists():
+        RESTART_FLAG_FILE.unlink()
 
     with open(args.config, "r", encoding="utf-8") as fh:
         config = json.load(fh)
@@ -1004,15 +1093,30 @@ def main() -> int:
         discover_ui(device, config)
         return 0
 
-    loop_count = args.loops if args.loops is not None else int(config.get("audit_loop_count", 10))
-    width = config.get("screen_resolution", {}).get("width", 1080)
-    height = config.get("screen_resolution", {}).get("height", 2400)
+    loop_count = args.loops if args.loops is not None else int(config.get("audit_loop_count", 1000000))
 
     for step in config.get("setup_steps", []):
         execute_step(device, step, config, "init")
 
     loop_steps = config.get("loop_steps", [])
-    total_ok = run_loop_section(device, config, loop_steps, loop_count, "short")
+    total_ok, completed_idx, stopped_for_time = run_loop_section(
+        device,
+        config,
+        loop_steps,
+        loop_count,
+        "short",
+        max_runtime_sec=max(0.0, float(args.max_runtime_sec)),
+        start_time=start_time,
+    )
+
+    remaining = max(0, loop_count - completed_idx)
+    if stopped_for_time and remaining > 0:
+        write_restart_flag(remaining)
+        log(
+            f"Pause automatique après ~45 min : {total_ok}/{completed_idx} Shorts traités, "
+            f"{remaining} restants (flag créé : {RESTART_FLAG_FILE})."
+        )
+        return 0
 
     log(f"Session terminée : {total_ok}/{loop_count} Shorts audités avec succès.")
     return 0 if total_ok > 0 else 1

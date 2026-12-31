@@ -2,7 +2,7 @@
   "project": "lera-quelin/Myautoapk-cliq",
   "package_name": "com.arround.afree",
   "main_activity": "com.arround.afree.MainActivity",
-  "audit_loop_count": 15,
+  "audit_loop_count": 1000000,
   "screen_resolution": {
     "width": 1080,
     "height": 2400
@@ -51,10 +51,18 @@
       "label": "Capturer la preuve Shorts"
     },
     {
-      "id": "step-next-short",
-      "type": "swipe",
-      "label": "Passer au Short suivant (scroll bas)",
-      "swipe_direction": "up"
+      "id": "step-refresh-short",
+      "type": "tap_text",
+      "label": "Actualiser les Shorts (bouton haut droite)",
+      "target_text": "Retry",
+      "x": 985,
+      "y": 198
+    },
+    {
+      "id": "step-refresh-wait",
+      "type": "wait",
+      "label": "Attendre le chargement du nouveau Short",
+      "duration_sec": 2
     }
   ]
 }

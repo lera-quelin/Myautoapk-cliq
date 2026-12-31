@@ -152,5 +152,106 @@ class TestLikeAndTermsDetection(unittest.TestCase):
         self.assertTrue(audit_bot._is_continue_enabled(xml_on))
 
 
+class _FakeSelector:
+    def __init__(self, should_match: bool) -> None:
+        self._should_match = should_match
+        self.clicked = False
+
+    def wait(self, timeout: float = 0) -> bool:
+        return self._should_match
+
+    def click(self) -> None:
+        self.clicked = True
+
+
+class _FakeDevice:
+    def __init__(self, match_desc: str | None = None) -> None:
+        self.match_desc = match_desc
+        self.selectors: list[_FakeSelector] = []
+
+    def __call__(self, **kwargs):
+        matched = False
+        if self.match_desc is not None:
+            matched = kwargs.get("description") == self.match_desc or kwargs.get("text") == self.match_desc
+        sel = _FakeSelector(matched)
+        self.selectors.append(sel)
+        return sel
+
+
+class TestRefreshAndAutoRestart(unittest.TestCase):
+    def test_tap_text_candidates_adds_refresh_aliases(self) -> None:
+        self.assertEqual(
+            audit_bot._tap_text_candidates("Retry"),
+            ["Retry", "Refresh", "Actualiser"],
+        )
+        self.assertEqual(audit_bot._tap_text_candidates("Shorts"), ["Shorts"])
+
+    def test_tap_text_clicks_selector_when_present(self) -> None:
+        fake_dev = _FakeDevice(match_desc="Retry")
+        ok = audit_bot.tap_text_with_fallback(
+            fake_dev,
+            {"target_text": "Retry", "x": 985, "y": 198},
+            1080,
+            2400,
+        )
+        self.assertTrue(ok)
+        self.assertTrue(any(s.clicked for s in fake_dev.selectors))
+
+    def test_tap_text_falls_back_to_coords_when_selector_missing(self) -> None:
+        tapped: list[list[str]] = []
+        original_run_adb = audit_bot.run_adb
+        audit_bot.run_adb = lambda args: (tapped.append(args) or "")
+        try:
+            fake_dev = _FakeDevice(match_desc=None)
+            ok = audit_bot.tap_text_with_fallback(
+                fake_dev,
+                {"target_text": "Retry", "x": 985, "y": 198},
+                1080,
+                2400,
+            )
+        finally:
+            audit_bot.run_adb = original_run_adb
+        self.assertTrue(ok)
+        self.assertEqual(tapped, [["shell", "input", "tap", "985", "198"]])
+
+    def test_run_loop_section_stops_for_max_runtime_and_writes_flag(self) -> None:
+        import tempfile
+
+        executed: list[str] = []
+        original_execute = audit_bot.execute_step
+        original_monotonic = audit_bot.time.monotonic
+        clock = {"t": 100.0}
+
+        def fake_execute(_dev, step, _cfg, label) -> None:
+            executed.append(f"{label}:{step['type']}")
+            clock["t"] += 10.0
+
+        audit_bot.execute_step = fake_execute
+        audit_bot.time.monotonic = lambda: clock["t"]
+        try:
+            ok, completed, stopped = audit_bot.run_loop_section(
+                None,
+                {"package_name": "com.arround.afree", "main_activity": ".MainActivity"},
+                [{"type": "wait"}],
+                1000000,
+                "short",
+                max_runtime_sec=25.0,
+                start_time=100.0,
+            )
+        finally:
+            audit_bot.execute_step = original_execute
+            audit_bot.time.monotonic = original_monotonic
+
+        self.assertEqual(ok, 3)
+        self.assertEqual(completed, 3)
+        self.assertTrue(stopped)
+        self.assertEqual(len(executed), 3)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            flag_path = Path(tmpdir) / "needs_restart.flag"
+            audit_bot.write_restart_flag(1000000 - completed, flag_path=flag_path)
+            self.assertEqual(flag_path.read_text(encoding="utf-8"), "999997")
+
+
 if __name__ == "__main__":
     unittest.main()
