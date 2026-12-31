@@ -5,14 +5,14 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T13:26:49Z",
-  "updated_at": "2026-12-31T13:28:05Z",
-  "active_bot_sec": 76,
-  "liked_confirmed": 0,
+  "updated_at": "2026-12-31T13:28:51Z",
+  "active_bot_sec": 122,
+  "liked_confirmed": 1,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 0,
+  "processed": 2,
   "errors": 0,
-  "avg_orange_pct": 0.0,
+  "avg_orange_pct": 34.0,
   "profile_stars": {
     "start": {
       "value": 324.1,
@@ -41,6 +41,20 @@
     "[13:27:50] Conditions acceptées ('Continue' validé).",
     "[13:27:50] Retour vers l'onglet Accueil ('Feed')...",
     "[13:27:58] Connexion et retour sur Accueil terminés.",
-    "[13:28:04] [profile_stars] Solde compte (start) : 324.1 stars (Stars Wallet, 324.1)."
+    "[13:28:04] [profile_stars] Solde compte (start) : 324.1 stars (Stars Wallet, 324.1).",
+    "[13:28:10] [init] Ouvrir l'onglet Videos (Feed) (tap_text)",
+    "[13:28:11] [init] Attendre le chargement de la liste Videos (wait)",
+    "[13:28:14] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[13:28:15] [video_001] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[13:28:23] [video_001] Lecture de la vidéo (3s)...",
+    "[13:28:28] [video_001] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[13:28:31] [video_001] J'aime Videos confirmé (ovale orange=34%).",
+    "[13:28:32] [video_001] Preuve enregistrée : artifacts/audit_video_001_1798723711.png",
+    "[13:28:34] [video_001] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[13:28:37] [video_001] Modal vidéo fermé et liste Videos vérifiée.",
+    "[13:28:37] [video_001] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[13:28:43] [video_002] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[13:28:44] [video_002] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[13:28:51] [video_002] Lecture de la vidéo (3s)..."
   ]
 }
