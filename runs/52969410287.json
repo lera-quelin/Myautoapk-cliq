@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T13:05:07Z",
-  "updated_at": "2026-12-31T13:09:41Z",
-  "active_bot_sec": 274,
+  "updated_at": "2026-12-31T13:10:07Z",
+  "active_bot_sec": 300,
   "liked_confirmed": 4,
-  "already_liked": 9,
+  "already_liked": 10,
   "liked_unconfirmed": 0,
-  "processed": 13,
+  "processed": 15,
   "errors": 0,
   "avg_orange_pct": 74.5,
   "profile_stars": {
@@ -133,6 +133,20 @@
     "[13:09:34] [short_012] Attendre le chargement du nouveau Short (wait)",
     "[13:09:36] [short_013] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[13:09:36] [short_013] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[13:09:41] [short_013] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante."
+    "[13:09:41] [short_013] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[13:09:43] [short_013] Capturer la preuve Shorts (screenshot)",
+    "[13:09:44] Capture enregistrée : artifacts/audit_short_013_1798722583.png",
+    "[13:09:44] [short_013] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[13:09:48] [short_013] Attendre le chargement du nouveau Short (wait)",
+    "[13:09:50] [short_014] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[13:09:50] [short_014] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[13:09:54] [short_014] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[13:09:54] [short_014] Capturer la preuve Shorts (screenshot)",
+    "[13:09:54] Capture enregistrée : artifacts/audit_short_014_1798722594.png",
+    "[13:09:54] [short_014] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[13:09:58] [short_014] Attendre le chargement du nouveau Short (wait)",
+    "[13:10:00] [short_015] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[13:10:00] [short_015] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[13:10:07] [short_015] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360)."
   ]
 }
