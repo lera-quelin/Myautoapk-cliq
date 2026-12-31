@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T15:38:17Z",
-  "updated_at": "2026-12-31T15:39:11Z",
-  "active_bot_sec": 54,
+  "updated_at": "2026-12-31T15:39:42Z",
+  "active_bot_sec": 85,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -26,6 +26,13 @@
     "[15:38:50] Ouverture de l'onglet 'Profile'...",
     "[15:39:03] Recherche du bouton 'Sign in'...",
     "[15:39:08] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
-    "[15:39:11] Champ Email rempli (valeur masquée)."
+    "[15:39:11] Champ Email rempli (valeur masquée).",
+    "[15:39:15] Champ Password rempli (valeur masquée).",
+    "[15:39:15] Captcha détecté : '2 + 1 =' -> réponse calculée = 3",
+    "[15:39:20] Vérification captcha : valeur lue = '3' (attendu '3').",
+    "[15:39:21] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[15:39:21] Validation via 'Sign in'...",
+    "[15:39:28] Écran 'Terms of Service' détecté — acceptation automatique...",
+    "[15:39:42] Conditions acceptées ('Continue' validé)."
   ]
 }
