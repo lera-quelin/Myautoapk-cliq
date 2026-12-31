@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  BarChart3,
   CalendarClock,
   FileCode2,
   ListChecks,
@@ -10,7 +11,7 @@ import {
 import type { ApkAutomationConfig } from '../utils/types';
 import { computeEstimatedDurationSec } from '../utils/workflowGenerator';
 
-export type WorkspaceTab = 'editor' | 'files' | 'schedule';
+export type WorkspaceTab = 'dashboard' | 'editor' | 'files' | 'schedule';
 
 interface SidebarProps {
   activeTab: WorkspaceTab;
@@ -23,6 +24,7 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: { id: WorkspaceTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'dashboard', label: 'Performance & Gains', icon: BarChart3 },
   { id: 'editor', label: 'Éditeur de Scénario', icon: ListChecks },
   { id: 'files', label: 'Fichiers GitHub', icon: FileCode2 },
   { id: 'schedule', label: 'Planification & Dépôt', icon: CalendarClock },

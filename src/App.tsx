@@ -1,10 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FileArchive, Menu } from 'lucide-react';
 import { AndroidSimulator } from './components/AndroidSimulator';
+import { EarningsDashboard } from './components/EarningsDashboard';
 import { RepoFilesViewer } from './components/RepoFilesViewer';
 import { ScheduleDeployView } from './components/ScheduleDeployView';
 import { Sidebar, type WorkspaceTab } from './components/Sidebar';
 import { StepBuilder } from './components/StepBuilder';
+import {
+  INITIAL_VERIFIED_RUNS,
+  type AuditRunRecord,
+} from './utils/metrics';
 import type {
   ApkAutomationConfig,
   AutomationStep,
@@ -25,6 +30,19 @@ import type { AfreeUiElement } from './utils/afreeElements';
 const STORAGE_KEY = 'myautoapp_apk_config_v4';
 const PREV_STORAGE_KEY = 'myautoapp_apk_config_v3';
 const LEGACY_STORAGE_KEY = 'myautoapp_apk_config_v2';
+const RUNS_STORAGE_KEY = 'myautoapp_production_runs_v1';
+
+function loadInitialRuns(): AuditRunRecord[] {
+  try {
+    const raw = window.localStorage.getItem(RUNS_STORAGE_KEY);
+    if (!raw) return INITIAL_VERIFIED_RUNS;
+    const parsed = JSON.parse(raw) as AuditRunRecord[];
+    if (!Array.isArray(parsed) || parsed.length === 0) return INITIAL_VERIFIED_RUNS;
+    return parsed;
+  } catch {
+    return INITIAL_VERIFIED_RUNS;
+  }
+}
 
 function loadInitialConfig(): ApkAutomationConfig {
   try {
@@ -68,7 +86,8 @@ function nowTimeStr(): string {
 
 export default function App() {
   const [config, setConfig] = useState<ApkAutomationConfig>(loadInitialConfig);
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('editor');
+  const [runs, setRuns] = useState<AuditRunRecord[]>(loadInitialRuns);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeCoordPickStepId, setActiveCoordPickStepId] = useState<string | null>(null);
   const [recordingMode, setRecordingMode] = useState(false);
@@ -96,6 +115,14 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [config]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(RUNS_STORAGE_KEY, JSON.stringify(runs));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [runs]);
 
   const issues = useMemo(() => validateConfig(config), [config]);
   const repoFiles = useMemo(() => generateAllRepoFiles(config), [config]);
@@ -519,18 +546,30 @@ export default function App() {
             {/* Page title & unboxed metadata */}
             <div className="mb-6">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                {activeTab === 'dashboard' && 'Dashboard des clics J’aime confirmés'}
                 {activeTab === 'editor' && "Studio d'automatisation APK"}
                 {activeTab === 'files' && 'Fichiers du dépôt GitHub Actions'}
                 {activeTab === 'schedule' && 'Planification & Déploiement GitHub'}
               </h1>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <div className="mt-1 flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2 text-xs text-slate-500">
                 <span>github.com/{config.repoOwner}/{config.repoName}</span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{config.auditLoopCount.toLocaleString('fr-FR')} vidéos / exécution</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono">{config.cronExpression}</span>
+                <span className="hidden sm:inline" aria-hidden="true">·</span>
+                {activeTab === 'dashboard' ? (
+                  <span className="tabular-nums">1 clic confirmé = 0,1 star · 1 000 stars = 1 USDT</span>
+                ) : (
+                  <span className="tabular-nums">
+                    {config.auditLoopCount.toLocaleString('fr-FR')} vidéos / exécution · <span className="font-mono">{config.cronExpression}</span>
+                  </span>
+                )}
               </div>
             </div>
+
+            {activeTab === 'dashboard' && (
+              <EarningsDashboard
+                runs={runs}
+                onUpdateRuns={setRuns}
+              />
+            )}
 
             {activeTab === 'editor' && (
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 items-start">

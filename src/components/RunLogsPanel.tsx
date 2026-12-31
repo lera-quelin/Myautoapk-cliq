@@ -1,0 +1,316 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ExternalLink, RefreshCw, Search } from 'lucide-react';
+import {
+  type AuditRunRecord,
+  type LogFilterMode,
+  filterLogLines,
+} from '../utils/metrics';
+
+interface RunLogsPanelProps {
+  runs: AuditRunRecord[];
+  selectedRunId: string | null;
+  onSelectRun: (runId: string) => void;
+  livePolling: boolean;
+  onToggleLivePolling: () => void;
+  lastSyncedAt: string | null;
+}
+
+interface LogsApiResponse {
+  runId: string;
+  status: string | null;
+  updatedAt: string | null;
+  source: 'live_telemetry' | 'github_job_log' | 'unavailable';
+  likedConfirmed: number | null;
+  alreadyLiked: number | null;
+  lines: string[];
+}
+
+function classifyLine(line: string): string {
+  const low = line.toLowerCase();
+  if (low.includes("j'aime confirmé") || low.includes("j'aime videos confirmé")) {
+    return 'text-emerald-300';
+  }
+  if (/alerte|runtimeerror|traceback|erreur|impossible/i.test(line)) {
+    return 'text-red-300';
+  }
+  if (low.includes('profile_stars')) {
+    return 'text-amber-300';
+  }
+  if (low.includes('déjà liké')) {
+    return 'text-slate-300';
+  }
+  return 'text-slate-400';
+}
+
+export function RunLogsPanel({
+  runs,
+  selectedRunId,
+  onSelectRun,
+  livePolling,
+  onToggleLivePolling,
+  lastSyncedAt,
+}: RunLogsPanelProps) {
+  const [lines, setLines] = useState<string[]>([]);
+  const [source, setSource] = useState<LogsApiResponse['source']>('unavailable');
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [filterMode, setFilterMode] = useState<LogFilterMode>('all');
+  const [query, setQuery] = useState('');
+  const [refreshTick, setRefreshTick] = useState(0);
+  const logBoxRef = useRef<HTMLDivElement | null>(null);
+
+  const selectedRun = useMemo(
+    () => runs.find((r) => r.id === selectedRunId) ?? runs[0] ?? null,
+    [runs, selectedRunId]
+  );
+
+  const selectedRunIdValue = selectedRun?.id ?? null;
+
+  useEffect(() => {
+    if (!selectedRunIdValue) return;
+    let cancelled = false;
+
+    const loadLogs = async () => {
+      setLoading(true);
+      setErrorMsg(null);
+      try {
+        const resp = await fetch(`/api/github/runs/${encodeURIComponent(selectedRunIdValue)}/logs`, {
+          cache: 'no-store',
+        });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const data = (await resp.json()) as LogsApiResponse;
+        if (!cancelled) {
+          setLines(Array.isArray(data.lines) ? data.lines : []);
+          setSource(data.source);
+          setUpdatedAt(data.updatedAt);
+        }
+      } catch {
+        if (!cancelled) {
+          setErrorMsg('Impossible de charger le journal pour ce run.');
+          setLines([]);
+          setSource('unavailable');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void loadLogs();
+    if (!livePolling) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const timer = window.setInterval(() => {
+      void loadLogs();
+    }, 15000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [selectedRunIdValue, livePolling, refreshTick]);
+
+  const filteredLines = useMemo(
+    () => filterLogLines(lines, filterMode, query),
+    [lines, filterMode, query]
+  );
+
+  useEffect(() => {
+    if (selectedRun?.status === 'in_progress' && logBoxRef.current) {
+      logBoxRef.current.scrollTop = logBoxRef.current.scrollHeight;
+    }
+  }, [filteredLines.length, selectedRun?.status]);
+
+  const formattedUpdated = updatedAt
+    ? new Date(updatedAt).toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
+    : lastSyncedAt
+      ? new Date(lastSyncedAt).toLocaleTimeString('fr-FR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
+      : null;
+
+  return (
+    <section
+      id="live-logs-panel"
+      aria-label="Journaux en direct des runs"
+      className="rounded-xl border border-slate-200 bg-white"
+    >
+      <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900">
+            Logs en direct des runs (en cours et terminés)
+          </h2>
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span>
+              {source === 'live_telemetry'
+                ? 'Flux direct GitHub (sans import manuel)'
+                : source === 'github_job_log'
+                  ? 'Journal archivé GitHub'
+                  : 'En attente de télémétrie'}
+            </span>
+            {formattedUpdated && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">Mis à jour : {formattedUpdated}</span>
+              </>
+            )}
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">{filteredLines.length} ligne(s)</span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer whitespace-nowrap mr-1">
+            <input
+              type="checkbox"
+              checked={livePolling}
+              onChange={onToggleLivePolling}
+              className="h-3.5 w-3.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+            />
+            <span>Suivi live 15s</span>
+          </label>
+
+          <button
+            type="button"
+            onClick={() => setRefreshTick((v) => v + 1)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <span>Actualiser le log</span>
+          </button>
+
+          {selectedRun && (
+            <a
+              href={selectedRun.url}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap"
+            >
+              <span>Ouvrir sur GitHub</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      {/* Run selector & log filters */}
+      <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-slate-50/70 px-5 py-3">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+          {runs.slice(0, 10).map((run) => {
+            const active = selectedRun?.id === run.id;
+            const statusText =
+              run.status === 'in_progress'
+                ? 'Live'
+                : run.status === 'queued'
+                  ? 'File'
+                  : run.status === 'cancelled'
+                    ? 'Annulé'
+                    : run.status === 'failure'
+                      ? 'Échec'
+                      : 'OK';
+            return (
+              <button
+                key={run.id}
+                type="button"
+                onClick={() => onSelectRun(run.id)}
+                className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                  active
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {run.workflow === 'videos' ? 'Videos' : 'Shorts'} #{run.runNumber} · {statusText}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="inline-flex flex-wrap items-center gap-0.5 rounded-lg bg-slate-200/70 p-0.5 self-start">
+            {(
+              [
+                ['all', 'Tous'],
+                ['confirmed', 'Confirmés'],
+                ['already', 'Déjà likés'],
+                ['errors', 'Erreurs'],
+                ['profile', 'Profil'],
+              ] as [LogFilterMode, string][]
+            ).map(([mode, label]) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setFilterMode(mode)}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                  filterMode === mode
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full sm:w-56">
+            <Search
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Filtrer (ex. video_005)"
+              aria-label="Filtrer les lignes du log"
+              className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Console output */}
+      <div
+        ref={logBoxRef}
+        className="max-h-96 min-h-[220px] overflow-auto rounded-b-xl bg-slate-950 p-4 font-mono text-xs leading-relaxed"
+      >
+        {errorMsg ? (
+          <p className="text-red-300">{errorMsg}</p>
+        ) : filteredLines.length > 0 ? (
+          filteredLines.map((line, i) => (
+            <div key={`${i}-${line.slice(0, 16)}`} className={`whitespace-pre-wrap break-words ${classifyLine(line)}`}>
+              {line}
+            </div>
+          ))
+        ) : selectedRun?.status === 'in_progress' && source === 'unavailable' ? (
+          <div className="space-y-1.5 text-slate-300">
+            <p className="font-medium text-white">
+              Le run {selectedRun.workflow === 'videos' ? 'Feed Videos' : 'Shorts'} #{selectedRun.runNumber} est actuellement en cours sur GitHub Actions.
+            </p>
+            <p className="text-slate-400">
+              Il a été lancé avant l&apos;activation de la télémétrie en direct : son flux de logs en temps réel et la lecture du solde Stars dans Profil démarreront automatiquement dès le prochain cycle relancé.
+            </p>
+          </div>
+        ) : (
+          <p className="text-slate-400">
+            {loading
+              ? 'Chargement des logs en cours…'
+              : query || filterMode !== 'all'
+                ? 'Aucune ligne ne correspond à ce filtre.'
+                : 'Aucune ligne de journal disponible pour ce run.'}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

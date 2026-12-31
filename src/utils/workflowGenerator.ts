@@ -63,7 +63,7 @@ export function createDefaultConfig(): ApkAutomationConfig {
   return {
     repoOwner: 'lera-quelin',
     repoName: 'Myautoapk-cliq',
-    workflowName: 'Daily APK Video Audit',
+    workflowName: 'Daily APK Shorts Videos Audit',
     packageName: 'com.arround.afree',
     mainActivity: 'com.arround.afree.MainActivity',
     apkSourceMode: 'repo_path',

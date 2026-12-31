@@ -227,7 +227,7 @@ class LiveTelemetryPublisher:
             "name": (
                 "Daily APK Feed Videos Audit"
                 if self.workflow == "videos"
-                else "Daily APK Video Audit"
+                else "Daily APK Shorts Videos Audit"
             ),
             "status": self.status,
             "started_at": self.started_at,
