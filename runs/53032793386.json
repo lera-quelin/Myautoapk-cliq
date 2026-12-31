@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T20:26:05Z",
-  "updated_at": "2026-12-31T20:27:23Z",
-  "active_bot_sec": 78,
+  "updated_at": "2026-12-31T20:27:44Z",
+  "active_bot_sec": 99,
   "liked_confirmed": 0,
-  "already_liked": 0,
+  "already_liked": 1,
   "liked_unconfirmed": 0,
-  "processed": 0,
+  "processed": 1,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -41,6 +41,10 @@
     "[20:27:08] Conditions acceptées ('Continue' validé).",
     "[20:27:08] Retour vers l'onglet Accueil ('Feed')...",
     "[20:27:15] Connexion et retour sur Accueil terminés.",
-    "[20:27:23] [profile_stars] Solde compte (start) : 351.1 stars (Stars Wallet, 351.1)."
+    "[20:27:23] [profile_stars] Solde compte (start) : 351.1 stars (Stars Wallet, 351.1).",
+    "[20:27:28] [init] Ouvrir l'onglet Shorts (Accueil) (tap_text)",
+    "[20:27:35] [short_001] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[20:27:35] [short_001] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[20:27:44] [short_001] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante."
   ]
 }
