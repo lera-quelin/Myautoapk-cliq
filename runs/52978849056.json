@@ -5,14 +5,14 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T14:10:44Z",
-  "updated_at": "2026-12-31T14:12:36Z",
-  "active_bot_sec": 112,
-  "liked_confirmed": 0,
+  "updated_at": "2026-12-31T14:13:05Z",
+  "active_bot_sec": 141,
+  "liked_confirmed": 1,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 1,
+  "processed": 2,
   "errors": 0,
-  "avg_orange_pct": 0.0,
+  "avg_orange_pct": 38.0,
   "profile_stars": {
     "start": null,
     "end": null,
@@ -42,6 +42,14 @@
     "[14:12:16] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[14:12:18] [video_001] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[14:12:30] [video_001] Lecture de la vidéo (3s)...",
-    "[14:12:36] [video_001] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418)."
+    "[14:12:36] [video_001] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[14:12:41] [video_001] J'aime Videos confirmé (ovale orange=38%).",
+    "[14:12:41] [video_001] Preuve enregistrée : artifacts/audit_video_001_1798726361.png",
+    "[14:12:44] [video_001] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[14:12:46] [video_001] Modal vidéo fermé et liste Videos vérifiée.",
+    "[14:12:46] [video_001] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[14:12:53] [video_002] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[14:12:54] [video_002] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[14:13:05] [video_002] Lecture de la vidéo (3s)..."
   ]
 }
