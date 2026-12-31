@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T13:26:49Z",
-  "updated_at": "2026-12-31T13:27:11Z",
-  "active_bot_sec": 22,
+  "updated_at": "2026-12-31T13:27:39Z",
+  "active_bot_sec": 50,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -24,6 +24,14 @@
     "[13:26:57] [init] Attendre le chargement initial (wait)",
     "[13:27:02] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[13:27:05] Ouverture de l'onglet 'Profile'...",
-    "[13:27:11] Recherche du bouton 'Sign in'..."
+    "[13:27:11] Recherche du bouton 'Sign in'...",
+    "[13:27:17] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
+    "[13:27:20] Champ Email rempli (valeur masquée).",
+    "[13:27:25] Champ Password rempli (valeur masquée).",
+    "[13:27:25] Captcha détecté : '3 + 9 =' -> réponse calculée = 12",
+    "[13:27:30] Vérification captcha : valeur lue = '12' (attendu '12').",
+    "[13:27:31] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[13:27:31] Validation via 'Sign in'...",
+    "[13:27:39] Écran 'Terms of Service' détecté — acceptation automatique..."
   ]
 }
