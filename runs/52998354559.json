@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T16:22:30Z",
-  "updated_at": "2026-12-31T16:59:36Z",
-  "active_bot_sec": 2226,
+  "updated_at": "2026-12-31T16:59:58Z",
+  "active_bot_sec": 2248,
   "liked_confirmed": 9,
   "already_liked": 77,
   "liked_unconfirmed": 0,
-  "processed": 93,
+  "processed": 95,
   "errors": 0,
   "avg_orange_pct": 41.7,
   "profile_stars": {
@@ -24,10 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[16:52:21] [video_073] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[16:52:28] [video_073] Lecture de la vidéo (3s)...",
-    "[16:52:33] [video_073] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
-    "[16:52:34] [video_073] Preuve enregistrée : artifacts/audit_video_073_1798735953.png",
     "[16:52:36] [video_073] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[16:52:38] [video_073] Modal vidéo fermé et liste Videos vérifiée.",
     "[16:52:38] [video_073] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
@@ -183,6 +179,10 @@
     "[16:59:26] [video_092] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[16:59:32] [video_093] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[16:59:32] [video_093] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[16:59:36] [video_093] Modal non détecté — deuxième clic vignette (540, 600)..."
+    "[16:59:36] [video_093] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[16:59:46] [video_094] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[16:59:46] [video_094] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[16:59:49] [video_094] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[16:59:58] [video_095] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
