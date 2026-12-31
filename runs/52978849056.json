@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T14:10:44Z",
-  "updated_at": "2026-12-31T14:19:29Z",
-  "active_bot_sec": 525,
+  "updated_at": "2026-12-31T14:19:52Z",
+  "active_bot_sec": 548,
   "liked_confirmed": 5,
-  "already_liked": 12,
+  "already_liked": 13,
   "liked_unconfirmed": 0,
-  "processed": 18,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 38.6,
   "profile_stars": {
@@ -19,14 +19,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[14:11:15] Champ Email rempli (valeur masquée).",
-    "[14:11:20] Champ Password rempli (valeur masquée).",
-    "[14:11:20] Captcha détecté : '4 + 4 =' -> réponse calculée = 8",
-    "[14:11:25] Vérification captcha : valeur lue = '8' (attendu '8').",
-    "[14:11:25] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
-    "[14:11:26] Validation via 'Sign in'...",
-    "[14:11:33] Écran 'Terms of Service' détecté — acceptation automatique...",
-    "[14:11:46] Conditions acceptées ('Continue' validé).",
     "[14:11:46] Retour vers l'onglet Accueil ('Feed')...",
     "[14:11:53] Connexion et retour sur Accueil terminés.",
     "[14:12:06] [profile_stars] Capture profil (start) enregistrée — libellé Stars non détecté automatiquement.",
@@ -178,6 +170,14 @@
     "[14:19:17] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[14:19:23] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[14:19:23] [video_018] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[14:19:29] [video_018] Lecture de la vidéo (3s)..."
+    "[14:19:29] [video_018] Lecture de la vidéo (3s)...",
+    "[14:19:36] [video_018] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[14:19:37] [video_018] Preuve enregistrée : artifacts/audit_video_018_1798726776.png",
+    "[14:19:39] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[14:19:41] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
+    "[14:19:41] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[14:19:47] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[14:19:47] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[14:19:52] [video_019] Lecture de la vidéo (3s)..."
   ]
 }
