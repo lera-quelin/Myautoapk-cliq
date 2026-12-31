@@ -637,11 +637,16 @@ def is_pill_orange(image: Any, bounds: tuple[int, int, int, int]) -> tuple[bool,
 
 
 def is_videos_list_visible(xml_str: str) -> bool:
-    """Retourne True lorsque la liste Feed → Videos est affichée (barre Shorts/Videos/Channels visible)."""
+    """
+    Retourne True lorsque la liste Feed → Videos est affichée (barre Shorts/Videos/Channels visible).
+    IMPORTANT : ne JAMAIS rejeter sur 'likes •' car chaque vignette de la liste affiche
+    'Auteur • 611 likes • 0 comments' (Capture 1). Seul 'Add a public comment' (ou la
+    disparition de la barre d'onglets) caractérise le modal de lecture ouvert.
+    """
     if not xml_str:
         return False
     lower = xml_str.lower()
-    if "add a public comment" in lower or "likes •" in lower or "likes ·" in lower:
+    if "add a public comment" in lower or "public comment" in lower:
         return False
     try:
         root = ET.fromstring(xml_str)
@@ -662,9 +667,44 @@ def is_video_modal_open(xml_str: str) -> bool:
     if not xml_str:
         return False
     lower = xml_str.lower()
-    if "add a public comment" in lower or "likes •" in lower or "likes ·" in lower:
+    if "add a public comment" in lower or "public comment" in lower:
         return True
     return not is_videos_list_visible(xml_str)
+
+
+def is_videos_tab_active_visual(image: Any) -> bool:
+    """
+    Vérifie visuellement que le trait orange de l'onglet actif se trouve bien sous 'Videos'
+    (tiers central de l'écran, y ≈ 86.5%..89.5%) et non sous 'Shorts' (tiers gauche).
+    """
+    w = image.width
+    h = image.height
+    y_start = int(h * 0.865)
+    y_end = int(h * 0.895)
+    rgb = image.convert("RGB")
+
+    def count_orange(x1: int, x2: int) -> int:
+        cnt = 0
+        for y in range(max(0, y_start), min(h, y_end)):
+            for x in range(max(0, x1), min(w, x2), 4):
+                r, g, b = rgb.getpixel((x, y))[:3]
+                if r >= 180 and 50 <= g <= 185 and b <= 105 and (r - b) >= 85 and (r - g) >= 25:
+                    cnt += 1
+        return cnt
+
+    shorts_orange = count_orange(0, int(w * 0.333))
+    videos_orange = count_orange(int(w * 0.333), int(w * 0.666))
+    return videos_orange >= 40 and videos_orange > shorts_orange * 2
+
+
+def _save_debug_snapshot(device: u2.Device, tag: str, xml_str: str | None = None) -> None:
+    try:
+        ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
+        device.screenshot(str(ARTIFACTS_DIR / f"{tag}.png"))
+        if xml_str is not None:
+            (ARTIFACTS_DIR / f"{tag}.xml").write_text(xml_str, encoding="utf-8")
+    except Exception:
+        pass
 
 
 def _find_add_comment_y(root: ET.Element) -> int | None:
@@ -990,27 +1030,55 @@ def perform_video_modal_audit(
 
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    # 1) Garantir qu'on part bien de la liste Videos
+    is_first_debug = iteration_label in ("video_001", "video_002")
+
+    # 1) Garantir qu'on part bien de la liste Feed → Videos
     xml_before = device.dump_hierarchy()
     if not is_videos_list_visible(xml_before):
+        if is_first_debug:
+            _save_debug_snapshot(device, f"debug_{iteration_label}_not_list", xml_before)
         log(f"[{iteration_label}] Modal déjà ouvert en début d'itération — fermeture préalable via 'X'.")
         if not close_video_modal_mandatory(device, config, step, iteration_label):
             raise RuntimeError("Impossible de fermer le modal vidéo avant ouverture de la vidéo suivante.")
+        xml_before = device.dump_hierarchy()
+
+    # S'assurer visuellement que le sous-onglet actif est bien 'Videos' (et non 'Shorts')
+    try:
+        list_img = device.screenshot()
+        if not is_videos_tab_active_visual(list_img):
+            log(f"[{iteration_label}] Sous-onglet actif différent de 'Videos' — clic sur 'Videos' (540, 2145).")
+            tap_text_with_fallback(
+                device,
+                {"target_text": "Videos", "x": int(width * 0.5), "y": int(height * 0.894)},
+                width,
+                height,
+            )
+            time.sleep(2.5)
+            xml_before = device.dump_hierarchy()
+    except Exception:
+        pass
+
+    if is_first_debug:
+        _save_debug_snapshot(device, f"debug_{iteration_label}_list", xml_before)
 
     # 2) Ouvrir la vidéo en haut de la liste
     log(f"[{iteration_label}] Ouverture de la vidéo en haut de la liste ({card_x}, {card_y})...")
     run_adb(["shell", "input", "tap", str(card_x), str(card_y)])
-    time.sleep(2.5)
+    time.sleep(2.8)
     dismiss_system_dialogs(device)
 
     xml_modal = device.dump_hierarchy()
+    if is_first_debug:
+        _save_debug_snapshot(device, f"debug_{iteration_label}_after_tap", xml_modal)
     if not is_video_modal_open(xml_modal):
         alt_y = int(height * 0.25)
         log(f"[{iteration_label}] Modal non détecté — deuxième clic vignette ({card_x}, {alt_y})...")
         run_adb(["shell", "input", "tap", str(card_x), str(alt_y)])
-        time.sleep(2.5)
+        time.sleep(2.8)
         xml_modal = device.dump_hierarchy()
         if not is_video_modal_open(xml_modal):
+            if is_first_debug:
+                _save_debug_snapshot(device, f"debug_{iteration_label}_modal_missing", xml_modal)
             scroll_videos_list_one_card(width, height, device=device)
             time.sleep(scroll_wait_sec)
             return "modal_not_opened"

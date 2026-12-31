@@ -270,6 +270,7 @@ class TestVideosModalAudit(unittest.TestCase):
     def test_videos_list_vs_modal_open_detection(self) -> None:
         list_xml = """
         <hierarchy>
+          <node text="AtomicSamurai • 611 likes • 0 comments" bounds="[140,860][900,910]" />
           <node content-desc="Shorts" bounds="[0,2106][360,2185]" />
           <node content-desc="Videos" bounds="[360,2106][720,2185]" />
           <node content-desc="Channels" bounds="[720,2106][1080,2185]" />
@@ -286,6 +287,15 @@ class TestVideosModalAudit(unittest.TestCase):
         self.assertFalse(audit_bot.is_video_modal_open(list_xml))
         self.assertFalse(audit_bot.is_videos_list_visible(modal_xml))
         self.assertTrue(audit_bot.is_video_modal_open(modal_xml))
+
+        # Vérifie l'indicateur visuel de l'onglet actif (trait orange sous Shorts vs Videos)
+        shorts_img = _PixelFakeImage(1080, 2400, (255, 255, 255))
+        shorts_img.paint_rect((0, 2106, 360, 2112), (255, 122, 0))
+        self.assertFalse(audit_bot.is_videos_tab_active_visual(shorts_img))
+
+        videos_img = _PixelFakeImage(1080, 2400, (255, 255, 255))
+        videos_img.paint_rect((360, 2106, 720, 2112), (255, 122, 0))
+        self.assertTrue(audit_bot.is_videos_tab_active_visual(videos_img))
 
     def test_detects_close_x_node_and_visual_cross(self) -> None:
         xml = """
