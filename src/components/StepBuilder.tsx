@@ -182,7 +182,7 @@ export function StepBuilder({
               id="apk-loop-count"
               type="number"
               min={1}
-              max={500}
+              max={10000000}
               value={config.auditLoopCount}
               onChange={(e) =>
                 onUpdateConfig({
@@ -215,18 +215,9 @@ export function StepBuilder({
           </span>
         </div>
 
-        <label className="mt-3 flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-700 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={config.includeVideosTab !== false}
-            onChange={(e) => onUpdateConfig({ includeVideosTab: e.target.checked })}
-            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
-          />
-          <span>
-            Enchaîner automatiquement sur <span className="font-medium text-slate-900">Accueil → Videos</span> après{' '}
-            <span className="font-medium text-slate-900">Shorts</span> (lecture + J’aime dès que le cœur n’est plus grisé)
-          </span>
-        </label>
+        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-700">
+          Mode <span className="font-medium text-slate-900">Shorts uniquement</span> : vérifie si déjà liké (cœur orange), sinon clique J’aime, puis clique <span className="font-medium text-slate-900">Actualiser (haut droite)</span> et relance automatiquement toutes les 45 min.
+        </div>
 
         {config.steps.length === 0 ? (
           <div className="py-10 text-center">

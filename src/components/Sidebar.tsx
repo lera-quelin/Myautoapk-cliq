@@ -38,6 +38,12 @@ export function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const estimatedMin = Math.max(1, Math.round(computeEstimatedDurationSec(config) / 60));
+  const formattedDuration =
+    estimatedMin >= 1440
+      ? `~${Math.round(estimatedMin / 1440)} j`
+      : estimatedMin >= 120
+        ? `~${Math.round(estimatedMin / 60)} h`
+        : `~${estimatedMin} min`;
 
   const content = (
     <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 px-4 py-5">
@@ -104,11 +110,11 @@ export function Sidebar({
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-slate-500">Boucle vidéo</dt>
-              <dd className="font-mono tabular-nums text-slate-900">{config.auditLoopCount} / session</dd>
+              <dd className="font-mono tabular-nums text-slate-900">{config.auditLoopCount.toLocaleString('fr-FR')}</dd>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-slate-500">Durée estimée</dt>
-              <dd className="font-mono tabular-nums text-slate-900">~{estimatedMin} min</dd>
+              <dt className="text-slate-500">Durée totale</dt>
+              <dd className="font-mono tabular-nums text-slate-900">{formattedDuration}</dd>
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-slate-500">Validation</dt>

@@ -18,7 +18,8 @@ test('default config is valid and targets lera-quelin/Myautoapk-cliq', () => {
   const config = createDefaultConfig();
   assert.equal(config.repoOwner, 'lera-quelin');
   assert.equal(config.repoName, 'Myautoapk-cliq');
-  assert.equal(config.includeVideosTab, true);
+  assert.equal(config.includeVideosTab, false);
+  assert.equal(config.auditLoopCount, 1000000);
   assert.deepEqual(validateConfig(config), []);
 });
 
@@ -73,6 +74,13 @@ test('generateGithubWorkflowYaml includes emulator runner, schedule, discover mo
   assert.ok(yaml.includes('adb install -r -g --abi arm64-v8a app-patched.apk'));
   assert.ok(yaml.includes('AFREE_EMAIL: ${{ secrets.AFREE_EMAIL }}'));
   assert.ok(yaml.includes('AFREE_PASSWORD: ${{ secrets.AFREE_PASSWORD }}'));
+  assert.ok(yaml.includes('actions: write'));
+  assert.ok(yaml.includes('timeout-minutes: 55'));
+  assert.ok(yaml.includes('auto_restart:'));
+  assert.ok(yaml.includes('default: "1000000"'));
+  assert.ok(yaml.includes('--max-runtime-sec 2460'));
+  assert.ok(yaml.includes('needs_restart.flag'));
+  assert.ok(yaml.includes('apk-audit-bot.yml/dispatches'));
 
   config.apkSourceMode = 'secret_url';
   const secretYaml = generateGithubWorkflowYaml(config);
@@ -82,21 +90,25 @@ test('generateGithubWorkflowYaml includes emulator runner, schedule, discover mo
   assert.ok(files.some((f) => f.path === 'automation/record_actions.py'));
 });
 
-test('generateAutomationJson and generatePythonAuditScript include EULA, Shorts & Videos like_unliked flow', () => {
+test('generateAutomationJson and generatePythonAuditScript include EULA, Shorts Refresh (Retry), and auto-restart', () => {
   const config = createDefaultConfig();
   const jsonStr = generateAutomationJson(config);
   const parsed = JSON.parse(jsonStr);
   assert.equal(parsed.package_name, config.packageName);
-  assert.equal(parsed.audit_loop_count, config.auditLoopCount);
+  assert.equal(parsed.audit_loop_count, 1000000);
   assert.equal(parsed.setup_steps.length, 4);
-  assert.equal(parsed.loop_steps.length, 3);
-  assert.equal(parsed.videos_loop_steps.length, 3);
+  assert.equal(parsed.loop_steps.length, 4);
+  assert.equal(parsed.videos_loop_steps, undefined);
   assert.equal(parsed.setup_steps[2].type, 'login_afree');
   assert.equal(parsed.setup_steps[2].email_secret_name, 'AFREE_EMAIL');
   assert.equal(parsed.setup_steps[3].target_text, 'Shorts');
   assert.equal(parsed.loop_steps[0].type, 'like_unliked');
   assert.equal(parsed.loop_steps[0].resource_id, 'short-like');
-  assert.equal(parsed.videos_loop_steps[0].allow_open_card, true);
+  assert.equal(parsed.loop_steps[2].type, 'tap_text');
+  assert.equal(parsed.loop_steps[2].target_text, 'Retry');
+  assert.equal(parsed.loop_steps[2].x, 985);
+  assert.equal(parsed.loop_steps[2].y, 198);
+  assert.equal(parsed.loop_steps[3].type, 'wait');
 
   const py = generatePythonAuditScript(config);
   assert.ok(py.includes('import uiautomator2 as u2'));
@@ -109,7 +121,11 @@ test('generateAutomationJson and generatePythonAuditScript include EULA, Shorts 
   assert.ok(py.includes('def is_like_button_orange'));
   assert.ok(py.includes('def perform_like_if_unliked'));
   assert.ok(py.includes('def perform_login'));
-  assert.ok(py.includes('videos_loop_steps'));
+  assert.ok(py.includes('def tap_text_with_fallback'));
+  assert.ok(py.includes('def write_restart_flag'));
+  assert.ok(py.includes('max-runtime-sec'));
+  assert.ok(py.includes('needs_restart.flag'));
+  assert.ok(!py.includes('videos_loop_steps'));
   const codeWithoutDocstrings = py.replace(/"""[\s\S]*?"""/g, '');
   assert.ok(!/\beval\s*\(/.test(codeWithoutDocstrings));
 });

@@ -22,9 +22,9 @@ import {
 import { buildZipArchive } from './utils/zipBuilder';
 import type { AfreeUiElement } from './utils/afreeElements';
 
-const STORAGE_KEY = 'myautoapp_apk_config_v3';
-const PREV_STORAGE_KEY = 'myautoapp_apk_config_v2';
-const LEGACY_STORAGE_KEY = 'myautoapp_apk_config_v1';
+const STORAGE_KEY = 'myautoapp_apk_config_v4';
+const PREV_STORAGE_KEY = 'myautoapp_apk_config_v3';
+const LEGACY_STORAGE_KEY = 'myautoapp_apk_config_v2';
 
 function loadInitialConfig(): ApkAutomationConfig {
   try {
@@ -43,41 +43,17 @@ function loadInitialConfig(): ApkAutomationConfig {
       parsed.mainActivity = 'com.arround.afree.MainActivity';
     }
     if (parsed.packageName === 'com.arround.afree') {
-      const hasPlaceholderAudit = parsed.steps.some(
-        (s) => s.id === 'step-click-audit' || s.targetText === 'Auditer la vidéo'
-      );
-      const hasSmartLike = parsed.steps.some((s) => s.type === 'like_unliked');
-      if (hasPlaceholderAudit && !hasSmartLike) {
-        const defaults = createDefaultConfig();
+      const defaults = createDefaultConfig();
+      const hasV4 = Boolean(window.localStorage.getItem(STORAGE_KEY));
+      if (!hasV4) {
         return {
           ...parsed,
-          includeVideosTab: parsed.includeVideosTab ?? true,
+          auditLoopCount: parsed.auditLoopCount === 15 ? defaults.auditLoopCount : parsed.auditLoopCount,
+          includeVideosTab: false,
           steps: defaults.steps,
         };
       }
-      if (!parsed.steps.some((s) => s.type === 'login_afree')) {
-        const loginStep: AutomationStep = {
-          id: 'step-login-afree',
-          type: 'login_afree',
-          label: 'Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil)',
-          emailSecretName: 'AFREE_EMAIL',
-          passwordSecretName: 'AFREE_PASSWORD',
-          profileTabText: 'Profile',
-          signInButtonText: 'Sign in',
-          captchaHintText: 'Solve the sum',
-          inAuditLoop: false,
-        };
-        const bootIdx = parsed.steps.findIndex((s) => s.id === 'step-boot-wait');
-        const insertAt = bootIdx >= 0 ? bootIdx + 1 : Math.min(1, parsed.steps.length);
-        parsed.steps = [
-          ...parsed.steps.slice(0, insertAt),
-          loginStep,
-          ...parsed.steps.slice(insertAt),
-        ];
-      }
-      if (parsed.includeVideosTab === undefined) {
-        parsed.includeVideosTab = true;
-      }
+      parsed.includeVideosTab = false;
     }
     return parsed;
   } catch {
@@ -237,7 +213,13 @@ export default function App() {
           'action',
           `${prefix} u2(text="${currentStep.targetText ?? ''}").click()`
         );
-        setTapEffect({ xPct: 50, yPct: 76, key: Date.now() });
+        const tx = currentStep.x ?? (currentStep.targetText?.toLowerCase() === 'retry' ? 985 : undefined);
+        const ty = currentStep.y ?? (currentStep.targetText?.toLowerCase() === 'retry' ? 198 : undefined);
+        setTapEffect({
+          xPct: tx !== undefined ? (tx / config.screenWidth) * 100 : 50,
+          yPct: ty !== undefined ? (ty / config.screenHeight) * 100 : 76,
+          key: Date.now(),
+        });
       } else if (currentStep.type === 'tap_id') {
         appendLog(
           'action',
@@ -544,7 +526,7 @@ export default function App() {
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
                 <span>github.com/{config.repoOwner}/{config.repoName}</span>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{config.auditLoopCount} vidéos / exécution</span>
+                <span className="tabular-nums">{config.auditLoopCount.toLocaleString('fr-FR')} vidéos / exécution</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono">{config.cronExpression}</span>
               </div>
