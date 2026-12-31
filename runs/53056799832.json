@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T23:42:48Z",
-  "updated_at": "2026-12-31T23:51:06Z",
-  "active_bot_sec": 498,
+  "updated_at": "2026-12-31T23:51:30Z",
+  "active_bot_sec": 522,
   "liked_confirmed": 2,
-  "already_liked": 14,
+  "already_liked": 15,
   "liked_unconfirmed": 0,
-  "processed": 17,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 54.0,
   "profile_stars": {
@@ -24,7 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[23:42:48] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
     "[23:42:52] [init] Démarrer l'application AFree (launch_app)",
     "[23:42:57] [init] Attendre le chargement initial (wait)",
     "[23:43:02] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
@@ -176,6 +175,14 @@
     "[23:50:54] [video_017] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[23:50:55] [video_017] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[23:51:00] [video_017] Lecture de la vidéo (3s)...",
-    "[23:51:06] [video_017] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime."
+    "[23:51:06] [video_017] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
+    "[23:51:08] [video_017] Preuve enregistrée : artifacts/audit_video_017_1798761067.png",
+    "[23:51:10] [video_017] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[23:51:12] [video_017] Modal vidéo fermé et liste Videos vérifiée.",
+    "[23:51:12] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[23:51:18] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[23:51:18] [video_018] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[23:51:24] [video_018] Lecture de la vidéo (3s)...",
+    "[23:51:30] [video_018] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime."
   ]
 }
