@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T23:22:12Z",
-  "updated_at": "2026-12-31T23:26:03Z",
-  "active_bot_sec": 231,
+  "updated_at": "2026-12-31T23:26:24Z",
+  "active_bot_sec": 252,
   "liked_confirmed": 0,
-  "already_liked": 17,
+  "already_liked": 19,
   "liked_unconfirmed": 0,
-  "processed": 17,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -161,6 +161,20 @@
     "[23:26:00] [short_017] Capturer la preuve Shorts (screenshot)",
     "[23:26:01] Capture enregistrée : artifacts/audit_short_017_1798759560.png",
     "[23:26:01] [short_017] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[23:26:03] [short_017] Attendre le chargement du nouveau Short (wait)"
+    "[23:26:03] [short_017] Attendre le chargement du nouveau Short (wait)",
+    "[23:26:06] [short_018] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[23:26:06] [short_018] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[23:26:10] [short_018] Déjà liké (cœur orange=84%) — aucun clic, passage direct à la vidéo suivante.",
+    "[23:26:10] [short_018] Capturer la preuve Shorts (screenshot)",
+    "[23:26:11] Capture enregistrée : artifacts/audit_short_018_1798759570.png",
+    "[23:26:11] [short_018] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[23:26:14] [short_018] Attendre le chargement du nouveau Short (wait)",
+    "[23:26:16] [short_019] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[23:26:16] [short_019] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[23:26:20] [short_019] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[23:26:20] [short_019] Capturer la preuve Shorts (screenshot)",
+    "[23:26:21] Capture enregistrée : artifacts/audit_short_019_1798759580.png",
+    "[23:26:21] [short_019] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[23:26:24] [short_019] Attendre le chargement du nouveau Short (wait)"
   ]
 }
