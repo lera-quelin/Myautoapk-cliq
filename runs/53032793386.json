@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2026-12-31T20:26:05Z",
-  "updated_at": "2026-12-31T20:30:06Z",
-  "active_bot_sec": 241,
+  "updated_at": "2026-12-31T20:30:30Z",
+  "active_bot_sec": 265,
   "liked_confirmed": 0,
-  "already_liked": 9,
+  "already_liked": 11,
   "liked_unconfirmed": 1,
-  "processed": 11,
+  "processed": 12,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -114,6 +114,19 @@
     "[20:30:00] Capture enregistrée : artifacts/audit_short_010_1798748999.png",
     "[20:30:00] [short_010] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[20:30:04] [short_010] Attendre le chargement du nouveau Short (wait)",
-    "[20:30:06] [short_011] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
+    "[20:30:06] [short_011] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[20:30:07] [short_011] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[20:30:12] [short_011] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
+    "[20:30:12] [short_011] Capturer la preuve Shorts (screenshot)",
+    "[20:30:13] Capture enregistrée : artifacts/audit_short_011_1798749012.png",
+    "[20:30:13] [short_011] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[20:30:16] [short_011] Attendre le chargement du nouveau Short (wait)",
+    "[20:30:18] [short_012] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[20:30:18] [short_012] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[20:30:24] [short_012] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[20:30:24] [short_012] Capturer la preuve Shorts (screenshot)",
+    "[20:30:25] Capture enregistrée : artifacts/audit_short_012_1798749024.png",
+    "[20:30:25] [short_012] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[20:30:30] [short_012] Attendre le chargement du nouveau Short (wait)"
   ]
 }
