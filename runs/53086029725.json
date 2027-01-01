@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T04:07:05Z",
-  "updated_at": "2027-01-01T04:15:57Z",
-  "active_bot_sec": 532,
+  "updated_at": "2027-01-01T04:16:23Z",
+  "active_bot_sec": 558,
   "liked_confirmed": 3,
-  "already_liked": 18,
+  "already_liked": 19,
   "liked_unconfirmed": 0,
-  "processed": 23,
+  "processed": 25,
   "errors": 0,
   "avg_orange_pct": 35.7,
   "profile_stars": {
@@ -24,15 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[04:09:26] [video_003] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
-    "[04:09:28] [video_003] J'aime Videos confirmé (ovale orange=39%).",
-    "[04:09:29] [video_003] Preuve enregistrée : artifacts/audit_video_003_1798776568.png",
-    "[04:09:31] [video_003] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[04:09:33] [video_003] Modal vidéo fermé et liste Videos vérifiée.",
-    "[04:09:33] [video_003] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[04:09:38] [video_004] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[04:09:38] [video_004] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[04:09:48] [video_004] Lecture de la vidéo (3s)...",
     "[04:09:54] [video_004] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
     "[04:09:55] [video_004] Preuve enregistrée : artifacts/audit_video_004_1798776594.png",
     "[04:09:56] [video_004] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
@@ -183,6 +174,15 @@
     "[04:15:46] [video_022] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[04:15:51] [video_023] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[04:15:51] [video_023] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[04:15:57] [video_023] Lecture de la vidéo (3s)..."
+    "[04:15:57] [video_023] Lecture de la vidéo (3s)...",
+    "[04:16:03] [video_023] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[04:16:03] [video_023] Preuve enregistrée : artifacts/audit_video_023_1798776963.png",
+    "[04:16:05] [video_023] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[04:16:07] [video_023] Modal vidéo fermé et liste Videos vérifiée.",
+    "[04:16:07] [video_023] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[04:16:12] [video_024] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[04:16:12] [video_024] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[04:16:15] [video_024] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[04:16:23] [video_025] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
