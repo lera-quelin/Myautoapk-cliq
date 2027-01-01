@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T22:39:11Z",
-  "updated_at": "2027-01-01T22:39:45Z",
-  "active_bot_sec": 34,
+  "updated_at": "2027-01-01T22:40:18Z",
+  "active_bot_sec": 67,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -24,6 +24,9 @@
     "[22:39:19] [init] Attendre le chargement initial (wait)",
     "[22:39:24] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[22:39:27] Ouverture de l'onglet 'Profile'...",
-    "[22:39:45] Recherche du bouton 'Sign in'..."
+    "[22:39:45] Recherche du bouton 'Sign in'...",
+    "[22:39:58] Bouton 'Sign in' absent — l'application semble déjà connectée.",
+    "[22:40:05] Retour vers l'onglet Accueil ('Feed')...",
+    "[22:40:18] Connexion et retour sur Accueil terminés."
   ]
 }
