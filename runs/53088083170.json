@@ -3,10 +3,10 @@
   "run_number": 78,
   "workflow": "shorts",
   "name": "Daily APK Shorts Videos Audit",
-  "status": "in_progress",
+  "status": "success",
   "started_at": "2027-01-01T04:26:53Z",
-  "updated_at": "2027-01-01T05:08:02Z",
-  "active_bot_sec": 2469,
+  "updated_at": "2027-01-01T05:08:03Z",
+  "active_bot_sec": 2470,
   "liked_confirmed": 8,
   "already_liked": 186,
   "liked_unconfirmed": 5,
@@ -29,7 +29,6 @@
     "delta": 1.9
   },
   "recent_logs": [
-    "[05:03:43] Capture enregistrée : artifacts/audit_short_177_1798779823.png",
     "[05:03:43] [short_177] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[05:03:46] [short_177] Attendre le chargement du nouveau Short (wait)",
     "[05:03:48] [short_178] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
@@ -188,6 +187,7 @@
     "[05:07:51] [short_199] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[05:07:54] [short_199] Attendre le chargement du nouveau Short (wait)",
     "[05:07:56] Limite de durée atteinte (2460s) après short_199 — arrêt propre pour relance automatique.",
-    "[05:08:01] [profile_stars] Solde compte (end) : 364.6 stars (Stars Wallet, 364.6)."
+    "[05:08:01] [profile_stars] Solde compte (end) : 364.6 stars (Stars Wallet, 364.6).",
+    "[05:08:03] Pause automatique après ~45 min : 199/199 Shorts traités, 996213 restants (flag créé : artifacts/needs_restart.flag)."
   ]
 }
