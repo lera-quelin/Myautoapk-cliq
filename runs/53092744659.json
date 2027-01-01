@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T05:12:47Z",
-  "updated_at": "2027-01-01T05:14:56Z",
-  "active_bot_sec": 129,
+  "updated_at": "2027-01-01T05:15:17Z",
+  "active_bot_sec": 150,
   "liked_confirmed": 0,
-  "already_liked": 6,
+  "already_liked": 8,
   "liked_unconfirmed": 0,
-  "processed": 6,
+  "processed": 8,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -82,6 +82,20 @@
     "[05:14:51] [short_006] Lecture de la vidéo (3s) avant vérification J'aime...",
     "[05:14:55] [short_006] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
     "[05:14:55] [short_006] Capturer la preuve Shorts (screenshot)",
-    "[05:14:56] Capture enregistrée : artifacts/audit_short_006_1798780495.png"
+    "[05:14:56] Capture enregistrée : artifacts/audit_short_006_1798780495.png",
+    "[05:14:57] [short_006] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[05:15:00] [short_006] Attendre le chargement du nouveau Short (wait)",
+    "[05:15:02] [short_007] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[05:15:02] [short_007] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[05:15:06] [short_007] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[05:15:06] [short_007] Capturer la preuve Shorts (screenshot)",
+    "[05:15:07] Capture enregistrée : artifacts/audit_short_007_1798780506.png",
+    "[05:15:07] [short_007] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[05:15:09] [short_007] Attendre le chargement du nouveau Short (wait)",
+    "[05:15:11] [short_008] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[05:15:11] [short_008] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[05:15:16] [short_008] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[05:15:16] [short_008] Capturer la preuve Shorts (screenshot)",
+    "[05:15:17] Capture enregistrée : artifacts/audit_short_008_1798780516.png"
   ]
 }
