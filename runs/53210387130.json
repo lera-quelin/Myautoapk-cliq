@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T22:39:11Z",
-  "updated_at": "2027-01-01T23:16:45Z",
-  "active_bot_sec": 2254,
+  "updated_at": "2027-01-01T23:17:07Z",
+  "active_bot_sec": 2276,
   "liked_confirmed": 0,
   "already_liked": 0,
-  "liked_unconfirmed": 76,
-  "processed": 81,
+  "liked_unconfirmed": 77,
+  "processed": 82,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -19,13 +19,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[23:09:07] [video_064] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[23:09:08] [video_064] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[23:09:12] [video_064] Modal non détecté — deuxième clic vignette (540, 600)...",
-    "[23:09:15] [video_064] Lecture de la vidéo (3s)...",
-    "[23:09:21] [video_064] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
-    "[23:09:24] [video_064] Clic J'aime envoyé (orange mesuré=0%).",
-    "[23:09:25] [video_064] Preuve enregistrée : artifacts/audit_video_064_1798844964.png",
     "[23:09:26] [video_064] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[23:09:29] [video_064] Modal vidéo fermé et liste Videos vérifiée.",
     "[23:09:30] [video_064] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
@@ -178,6 +171,13 @@
     "[23:16:40] [video_081] Clic J'aime envoyé (orange mesuré=0%).",
     "[23:16:41] [video_081] Preuve enregistrée : artifacts/audit_video_081_1798845400.png",
     "[23:16:42] [video_081] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[23:16:45] [video_081] Modal vidéo fermé et liste Videos vérifiée."
+    "[23:16:45] [video_081] Modal vidéo fermé et liste Videos vérifiée.",
+    "[23:16:46] [video_081] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[23:16:52] [video_082] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[23:16:52] [video_082] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[23:16:56] [video_082] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[23:16:59] [video_082] Lecture de la vidéo (3s)...",
+    "[23:17:05] [video_082] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[23:17:07] [video_082] Clic J'aime envoyé (orange mesuré=0%)."
   ]
 }
