@@ -106,6 +106,8 @@ export function createDefaultConfig(): ApkAutomationConfig {
         type: 'tap_text',
         label: "Ouvrir l'onglet Shorts (Accueil)",
         targetText: 'Shorts',
+        x: 180,
+        y: 2145,
         inAuditLoop: false,
       },
       {
@@ -1039,9 +1041,9 @@ def perform_login(device: u2.Device, step: dict, config: dict) -> None:
         device.screenshot(str(ARTIFACTS_DIR / "login_after_submit.png"))
         accept_terms_if_present(device, timeout=6.0)
     log("Retour vers l'onglet Accueil ('Feed')...")
-    if not _click_label_button(device, "Feed", timeout=5.0):
+    if not _click_label_button(device, "Feed", timeout=10.0):
         run_adb(["shell", "input", "tap", str(int(width * 0.1)), str(int(height * 0.9446))])
-    time.sleep(2.5)
+    time.sleep(3.5)
     dismiss_system_dialogs(device)
     device.screenshot(str(ARTIFACTS_DIR / "post_login_feed.png"))
 
@@ -1081,19 +1083,24 @@ def _tap_text_candidates(target_text: str) -> list[str]:
 
 def tap_text_with_fallback(device: u2.Device, step: dict, width: int, height: int) -> bool:
     text = str(step.get("target_text", "")).strip()
-    for candidate in _tap_text_candidates(text):
-        for selector in (
-            device(text=candidate),
-            device(description=candidate),
-            device(textContains=candidate),
-            device(descriptionContains=candidate),
-        ):
-            try:
-                if selector.wait(timeout=1.5):
-                    selector.click()
-                    return True
-            except Exception:
-                continue
+    candidates = _tap_text_candidates(text)
+    for attempt in range(3):
+        if attempt > 0:
+            dismiss_system_dialogs(device)
+            time.sleep(2.0)
+        for candidate in candidates:
+            for selector in (
+                device(text=candidate),
+                device(description=candidate),
+                device(textContains=candidate),
+                device(descriptionContains=candidate),
+            ):
+                try:
+                    if selector.wait(timeout=1.8 if attempt == 0 else 2.2):
+                        selector.click()
+                        return True
+                except Exception:
+                    continue
     if step.get("x") is not None and step.get("y") is not None:
         fx = max(0, min(width - 1, int(step["x"])))
         fy = max(0, min(height - 1, int(step["y"])))

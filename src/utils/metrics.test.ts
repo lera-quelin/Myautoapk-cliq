@@ -9,6 +9,7 @@ import {
   buildDivergingHistogramData,
   clicksToStars,
   clicksToUsdt,
+  computeGoalBreakdown,
   computeNewLikeRatePct,
   computeTargetEstimate,
   filterLogLines,
@@ -283,3 +284,50 @@ test('buildDivergingHistogramData returns positive confirmed and negative alread
   assert.equal(bySlot1h[2].positive, 18);
   assert.equal(bySlot1h[2].negative, 227);
 });
+
+test('computeGoalBreakdown derives daily target from 50 USDT monthly goal and tracks progress', () => {
+  const sampleRuns = [
+    {
+      ...INITIAL_VERIFIED_RUNS[0],
+      id: 'dec-run',
+      startedAt: '2026-12-31T10:00:00Z',
+      likedConfirmed: 500,
+    },
+    {
+      ...INITIAL_VERIFIED_RUNS[0],
+      id: 'jan-run-1',
+      startedAt: '2027-01-01T08:00:00Z',
+      likedConfirmed: 151,
+    },
+  ];
+  const res = computeGoalBreakdown(sampleRuns, 50, new Date('2027-01-01T12:00:00Z'), 'UTC');
+  assert.equal(res.monthKey, '2027-01');
+  assert.equal(res.daysInMonth, 31);
+  assert.equal(res.dayOfMonth, 1);
+  assert.equal(res.daysRemainingInMonth, 31);
+  assert.equal(res.monthlyTargetUsdt, 50);
+  assert.equal(res.monthlyRequiredClicks, 500000);
+  assert.equal(Number(res.dailyTargetUsdt.toFixed(4)), Number((50 / 31).toFixed(4)));
+  assert.equal(res.monthEarnedClicks, 151); // excludes December run
+  assert.equal(res.todayEarnedClicks, 151);
+  assert.equal(res.todayEarnedUsdt, 0.0151);
+  assert.equal(res.monthPaceStatus, 'behind');
+  assert.equal(res.todayPaceStatus, 'behind');
+
+  // Achieving goal on a 30-day month
+  const bigRuns = [
+    {
+      ...INITIAL_VERIFIED_RUNS[0],
+      id: 'apr-run',
+      startedAt: '2027-04-10T08:00:00Z',
+      likedConfirmed: 20000,
+    },
+  ];
+  const apr = computeGoalBreakdown(bigRuns, 60, new Date('2027-04-10T12:00:00Z'), 'UTC');
+  assert.equal(apr.daysInMonth, 30);
+  assert.equal(apr.dailyTargetUsdt, 2);
+  assert.equal(apr.todayEarnedUsdt, 2);
+  assert.equal(apr.todayPaceStatus, 'achieved');
+  assert.equal(apr.monthEarnedUsdt, 2);
+});
+

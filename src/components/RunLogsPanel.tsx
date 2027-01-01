@@ -13,6 +13,8 @@ interface RunLogsPanelProps {
   livePolling: boolean;
   onToggleLivePolling: () => void;
   lastSyncedAt: string | null;
+  authToken: string;
+  onUnauthorized?: () => void;
 }
 
 interface LogsApiResponse {
@@ -49,6 +51,8 @@ export function RunLogsPanel({
   livePolling,
   onToggleLivePolling,
   lastSyncedAt,
+  authToken,
+  onUnauthorized,
 }: RunLogsPanelProps) {
   const [lines, setLines] = useState<string[]>([]);
   const [source, setSource] = useState<LogsApiResponse['source']>('unavailable');
@@ -85,7 +89,14 @@ export function RunLogsPanel({
       try {
         const resp = await fetch(`/api/github/runs/${encodeURIComponent(selectedRunIdValue)}/logs`, {
           cache: 'no-store',
+          headers: {
+            Authorization: `Bearer ${authToken}`,
+          },
         });
+        if (resp.status === 401) {
+          onUnauthorized?.();
+          return;
+        }
         if (!resp.ok) {
           throw new Error(`HTTP ${resp.status}`);
         }
@@ -121,7 +132,7 @@ export function RunLogsPanel({
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [selectedRunIdValue, livePolling, refreshTick]);
+  }, [selectedRunIdValue, livePolling, refreshTick, authToken, onUnauthorized]);
 
   const filteredLines = useMemo(
     () => filterLogLines(lines, filterMode, query),

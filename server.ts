@@ -3,9 +3,13 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { createPinAuthService, isValidPin } from './server/pinAuth.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const pinAuth = createPinAuthService({
+  storeFilePath: path.resolve(__dirname, '.data', 'pin-hash.json'),
+});
 
 const REPO_OWNER = 'lera-quelin';
 const REPO_NAME = 'Myautoapk-cliq';
@@ -456,9 +460,127 @@ function mapRunStatus(api: GitHubRunItem): 'success' | 'cancelled' | 'failure' |
 async function startServer() {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '128kb' }));
 
-  app.get('/api/github/runs', async (_req, res) => {
+  const getClientKey = (req: express.Request): string =>
+    (req.ip || req.socket.remoteAddress || 'unknown').trim();
+
+  const requireDashboardAuth: express.RequestHandler = (req, res, next) => {
+    if (!pinAuth.isAuthenticated(req.headers.authorization)) {
+      return res.status(401).json({
+        error: 'Accès verrouillé. Veuillez saisir votre code PIN à 6 chiffres.',
+      });
+    }
+    return next();
+  };
+
+  app.get('/api/auth/status', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json(pinAuth.getStatus(req.headers.authorization));
+  });
+
+  app.post('/api/auth/setup', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const clientKey = getClientKey(req);
+    const limit = pinAuth.checkRateLimit(clientKey);
+    if (!limit.allowed) {
+      return res.status(429).json({
+        error: `Trop de tentatives. Réessayez dans ${limit.retryAfterSec} s.`,
+        retryAfterSec: limit.retryAfterSec,
+      });
+    }
+
+    const pin = typeof req.body?.pin === 'string' ? req.body.pin.trim() : '';
+    const confirmPin =
+      typeof req.body?.confirmPin === 'string' ? req.body.confirmPin.trim() : pin;
+
+    if (!isValidPin(pin)) {
+      return res.status(400).json({
+        error: 'Le code PIN doit contenir exactement 6 chiffres.',
+      });
+    }
+    if (pin !== confirmPin) {
+      return res.status(400).json({
+        error: 'Les deux codes PIN ne correspondent pas.',
+      });
+    }
+
+    const result = pinAuth.setupFirstPin(pin);
+    if (!result.ok) {
+      if (result.reason === 'already_configured') {
+        return res.status(409).json({
+          error: 'Un code PIN est déjà configuré. Veuillez le saisir pour déverrouiller.',
+        });
+      }
+      return res.status(500).json({
+        error: "Impossible d'enregistrer le code PIN pour le moment.",
+      });
+    }
+
+    pinAuth.clearFailures(clientKey);
+    return res.status(201).json({
+      token: result.session.token,
+      expiresAt: result.session.expiresAt,
+      source: 'setup',
+    });
+  });
+
+  app.post('/api/auth/verify', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const clientKey = getClientKey(req);
+    const limit = pinAuth.checkRateLimit(clientKey);
+    if (!limit.allowed) {
+      return res.status(429).json({
+        error: `Trop de tentatives. Patientez ${limit.retryAfterSec} s avant de réessayer.`,
+        retryAfterSec: limit.retryAfterSec,
+      });
+    }
+
+    if (pinAuth.getPinSource() === 'none') {
+      return res.status(409).json({
+        error: "Aucun code PIN n'est encore défini. Créez-en un pour sécuriser le tableau de bord.",
+        setupRequired: true,
+      });
+    }
+
+    const pin = typeof req.body?.pin === 'string' ? req.body.pin.trim() : '';
+    if (!isValidPin(pin)) {
+      return res.status(400).json({
+        error: 'Saisissez un code PIN à 6 chiffres.',
+      });
+    }
+
+    if (!pinAuth.verifyPin(pin)) {
+      const fail = pinAuth.recordFailure(clientKey);
+      if (fail.locked) {
+        return res.status(429).json({
+          error: `Code PIN incorrect. Accès bloqué temporairement (${fail.retryAfterSec} s).`,
+          retryAfterSec: fail.retryAfterSec,
+        });
+      }
+      return res.status(401).json({
+        error: `Code PIN incorrect (${fail.remainingAttempts} essai${fail.remainingAttempts > 1 ? 's' : ''} restant${fail.remainingAttempts > 1 ? 's' : ''}).`,
+        remainingAttempts: fail.remainingAttempts,
+      });
+    }
+
+    pinAuth.clearFailures(clientKey);
+    const session = pinAuth.createSession();
+    return res.json({
+      token: session.token,
+      expiresAt: session.expiresAt,
+      source: pinAuth.getPinSource(),
+    });
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    pinAuth.revokeSession(req.headers.authorization);
+    return res.json({ ok: true });
+  });
+
+  app.get('/api/github/runs', requireDashboardAuth, async (_req, res) => {
     try {
       const { runs: allWorkflowRuns, quota, rateLimited, stale } = await fetchWorkflowRunsList();
       const relevant = allWorkflowRuns.filter(
@@ -578,7 +700,7 @@ async function startServer() {
     }
   });
 
-  app.get('/api/github/runs/:runId/logs', async (req, res) => {
+  app.get('/api/github/runs/:runId/logs', requireDashboardAuth, async (req, res) => {
     const runId = String(req.params.runId || '');
     if (!RUN_ID_RE.test(runId)) {
       return res.status(400).json({ error: 'Identifiant de run invalide.' });

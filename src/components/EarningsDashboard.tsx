@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  Calendar,
   CheckCircle2,
   Clock,
   Download,
@@ -13,9 +14,11 @@ import {
   RefreshCw,
   SlidersHorizontal,
   Sparkles,
+  Target,
   Terminal,
   TrendingUp,
   Video,
+  X,
   XCircle,
 } from 'lucide-react';
 import {
@@ -28,6 +31,7 @@ import {
   buildCsvExport,
   clicksToStars,
   clicksToUsdt,
+  computeGoalBreakdown,
   computeNewLikeRatePct,
   computeTargetEstimate,
   formatDateKeyLabel,
@@ -54,6 +58,8 @@ interface EarningsDashboardProps {
   livePolling: boolean;
   onToggleLivePolling: () => void;
   onDownloadZip: () => void;
+  authToken: string;
+  onUnauthorized?: () => void;
 }
 
 interface RunsApiResponse {
@@ -62,7 +68,20 @@ interface RunsApiResponse {
   runs: AuditRunRecord[];
 }
 
-const TARGET_PRESETS = [0.5, 1, 5, 10];
+const TARGET_PRESETS = [10, 25, 50, 100];
+const DEFAULT_MONTHLY_TARGET_USDT = 50;
+const TARGET_STORAGE_KEY = 'myautoapp_monthly_target_usdt_v2';
+
+function loadSavedTargetUsdt(): number {
+  try {
+    const raw = window.localStorage.getItem(TARGET_STORAGE_KEY);
+    if (!raw) return DEFAULT_MONTHLY_TARGET_USDT;
+    const parsed = Number.parseFloat(raw);
+    return Number.isFinite(parsed) && parsed >= 0.01 ? parsed : DEFAULT_MONTHLY_TARGET_USDT;
+  } catch {
+    return DEFAULT_MONTHLY_TARGET_USDT;
+  }
+}
 
 function statusMeta(status: AuditRunRecord['status']) {
   switch (status) {
@@ -140,10 +159,15 @@ export function EarningsDashboard({
   livePolling,
   onToggleLivePolling,
   onDownloadZip,
+  authToken,
+  onUnauthorized,
 }: EarningsDashboardProps) {
   const [filter, setFilter] = useState<WorkflowFilter>('all');
   const [chartMode, setChartMode] = useState<ChartMode>('volume');
-  const [targetUsdt, setTargetUsdt] = useState<number>(1);
+  const [targetUsdt, setTargetUsdt] = useState<number>(() => loadSavedTargetUsdt());
+  const [targetInputDraft, setTargetInputDraft] = useState<string>(() =>
+    String(loadSavedTargetUsdt()).replace('.', ',')
+  );
   const [customRateEnabled, setCustomRateEnabled] = useState(false);
   const [customRate, setCustomRate] = useState<number>(120);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -159,11 +183,46 @@ export function EarningsDashboard({
   const runsRef = React.useRef(runs);
   runsRef.current = runs;
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(TARGET_STORAGE_KEY, String(targetUsdt));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [targetUsdt]);
+
+  useEffect(() => {
+    if (!showSimulatorDrawer) return;
+    setTargetInputDraft(String(targetUsdt).replace('.', ','));
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowSimulatorDrawer(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showSimulatorDrawer]);
+
+  const applyTargetValue = useCallback((nextVal: number) => {
+    const safe = Math.max(0.01, Number.isFinite(nextVal) ? Number(nextVal.toFixed(4)) : 1);
+    setTargetUsdt(safe);
+    setTargetInputDraft(String(safe).replace('.', ','));
+  }, []);
+
   const syncFromServer = useCallback(async () => {
     setSyncing(true);
     setSyncError(null);
     try {
-      const resp = await fetch('/api/github/runs', { cache: 'no-store' });
+      const resp = await fetch('/api/github/runs', {
+        cache: 'no-store',
+        headers: {
+          Authorization: `Bearer ${authToken}`,
+        },
+      });
+      if (resp.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       if (!resp.ok) {
         throw new Error(`HTTP ${resp.status}`);
       }
@@ -196,7 +255,7 @@ export function EarningsDashboard({
     } finally {
       setSyncing(false);
     }
-  }, [onUpdateRuns]);
+  }, [onUpdateRuns, authToken, onUnauthorized]);
 
   useEffect(() => {
     void syncFromServer();
@@ -273,6 +332,42 @@ export function EarningsDashboard({
     () => computeTargetEstimate(targetUsdt, targetBaseClicks, effectiveRate),
     [targetUsdt, targetBaseClicks, effectiveRate]
   );
+
+  const goalBreakdown = useMemo(
+    () => computeGoalBreakdown(filteredRuns, targetUsdt, new Date()),
+    [filteredRuns, targetUsdt]
+  );
+
+  const paceBadge = (status: 'achieved' | 'on_track' | 'behind', context: 'month' | 'day') => {
+    if (status === 'achieved') {
+      return {
+        label: 'Objectif atteint',
+        className:
+          'bg-emerald-500/15 text-emerald-700 border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-400/25',
+      };
+    }
+    if (status === 'on_track') {
+      return {
+        label: context === 'month' ? 'Dans les temps' : 'En bonne voie',
+        className:
+          'bg-sky-500/15 text-sky-700 border-sky-500/25 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-400/25',
+      };
+    }
+    return {
+      label: context === 'month' ? 'À accélérer' : 'À rattraper',
+      className:
+        'bg-amber-500/15 text-amber-800 border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-400/25',
+    };
+  };
+
+  const dayBadge = paceBadge(goalBreakdown.todayPaceStatus, 'day');
+
+  const formatCompactUsdt = (val: number) =>
+    val >= 10 && Number.isInteger(Number(val.toFixed(2)))
+      ? String(Math.round(val))
+      : val >= 1
+        ? formatUsdt(val, 2)
+        : formatUsdt(val, 4);
 
   const handleViewLogs = (runId: string) => {
     setSelectedLogRunId(runId);
@@ -448,6 +543,128 @@ export function EarningsDashboard({
           {syncError}
         </div>
       )}
+
+      {/* Highlighted Monthly & Daily Goals Strip (strictly non-redundant) */}
+      <section
+        aria-label="Objectifs mensuel et journalier"
+        className="grid grid-cols-1 gap-3.5 md:grid-cols-2"
+      >
+        {/* Objectif Mensuel — Budget en USDT */}
+        <div className="rounded-[20px] border border-violet-500/20 bg-gradient-to-br from-violet-50/90 via-white to-indigo-50/60 p-4 shadow-[0_6px_26px_-8px_rgba(124,58,237,0.12)] dark:border-violet-400/25 dark:bg-[linear-gradient(145deg,#1C1D3A_0%,#15182C_65%,#221D42_100%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_32px_-10px_rgba(124,58,237,0.28)] min-w-0 flex flex-col justify-between">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-500/15 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300">
+                <Calendar className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-white truncate">
+                  Objectif mensuel
+                </h2>
+                <p className="text-[10.5px] text-zinc-500 dark:text-slate-400 truncate tabular-nums">
+                  {goalBreakdown.monthLabel} · Jour {goalBreakdown.dayOfMonth}/{goalBreakdown.daysInMonth}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowSimulatorDrawer(true)}
+              aria-label="Modifier l'objectif mensuel"
+              title="Modifier l'objectif mensuel"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/80 text-zinc-700 hover:bg-white dark:border dark:border-white/10 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20 transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-3.5 flex items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span className="font-mono text-2xl font-bold tracking-tight tabular-nums text-[#111113] dark:text-white">
+                {formatCompactUsdt(goalBreakdown.monthEarnedUsdt)} $
+              </span>
+              <span className="font-mono text-xs font-medium tabular-nums text-zinc-500 dark:text-slate-400">
+                / {formatCompactUsdt(goalBreakdown.monthlyTargetUsdt)} $
+              </span>
+            </div>
+            <span className="font-mono text-sm font-bold tabular-nums text-violet-700 dark:text-violet-300 shrink-0">
+              {goalBreakdown.monthProgressPct.toFixed(goalBreakdown.monthProgressPct < 10 ? 2 : 1).replace('.', ',')}%
+            </span>
+          </div>
+
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-violet-500/15 dark:bg-violet-950/60">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-indigo-400 dark:from-[#8B5CF6] dark:via-[#C084FC] dark:to-[#6366F1] shadow-[0_0_10px_rgba(139,92,246,0.4)] transition-all duration-300"
+              style={{
+                width: `${goalBreakdown.monthEarnedUsdt > 0 ? Math.max(2, goalBreakdown.monthProgressPct) : 0}%`,
+              }}
+            />
+          </div>
+
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-zinc-600 dark:text-slate-300">
+            <span className="truncate">
+              Reste {formatUsdt(goalBreakdown.monthRemainingUsdt, 2)} $
+            </span>
+            <span className="text-zinc-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+              {goalBreakdown.daysRemainingInMonth} j restants
+            </span>
+          </div>
+        </div>
+
+        {/* Objectif du jour — Effort quotidien en clics */}
+        <div className="rounded-[20px] border border-sky-500/20 bg-gradient-to-br from-sky-50/90 via-white to-cyan-50/60 p-4 shadow-[0_6px_26px_-8px_rgba(14,165,233,0.12)] dark:border-sky-400/25 dark:bg-[linear-gradient(145deg,#132238_0%,#14182B_65%,#14283A_100%)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_12px_32px_-10px_rgba(56,189,248,0.24)] min-w-0 flex flex-col justify-between">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300">
+                <Target className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-[13.5px] font-semibold tracking-tight text-[#111113] dark:text-white truncate">
+                  Objectif du jour
+                </h2>
+                <p className="text-[10.5px] text-zinc-500 dark:text-slate-400 truncate tabular-nums">
+                  {formatDateKeyLabel(goalBreakdown.todayKey)} · cible {formatUsdt(goalBreakdown.dailyTargetUsdt, 2)} $/j
+                </p>
+              </div>
+            </div>
+            <span
+              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap shrink-0 ${dayBadge.className}`}
+            >
+              {dayBadge.label}
+            </span>
+          </div>
+
+          <div className="mt-3.5 flex items-baseline justify-between gap-2">
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span className="font-mono text-2xl font-bold tracking-tight tabular-nums text-[#111113] dark:text-white">
+                {goalBreakdown.todayEarnedClicks.toLocaleString('fr-FR')}
+              </span>
+              <span className="font-mono text-xs font-medium tabular-nums text-zinc-500 dark:text-slate-400">
+                / {goalBreakdown.dailyRequiredClicks.toLocaleString('fr-FR')} clics
+              </span>
+            </div>
+            <span className="font-mono text-sm font-bold tabular-nums text-sky-700 dark:text-sky-300 shrink-0">
+              {goalBreakdown.todayProgressPct.toFixed(goalBreakdown.todayProgressPct < 10 ? 2 : 1).replace('.', ',')}%
+            </span>
+          </div>
+
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-sky-500/15 dark:bg-sky-950/60">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 dark:from-[#38BDF8] dark:via-[#22D3EE] dark:to-[#34D399] shadow-[0_0_10px_rgba(56,189,248,0.4)] transition-all duration-300"
+              style={{
+                width: `${goalBreakdown.todayEarnedClicks > 0 ? Math.max(2, goalBreakdown.todayProgressPct) : 0}%`,
+              }}
+            />
+          </div>
+
+          <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-zinc-600 dark:text-slate-300">
+            <span className="truncate">
+              Cadence {effectiveRate.toFixed(1).replace('.', ',')}/h
+            </span>
+            <span className="text-sky-700 dark:text-sky-300 font-medium whitespace-nowrap shrink-0">
+              requis {goalBreakdown.requiredClicksPerHourForDaily.toFixed(0)}/h
+            </span>
+          </div>
+        </div>
+      </section>
 
       {/* Signature 12-Column Asymmetric Bento Matrix */}
       <section
@@ -731,15 +948,21 @@ export function EarningsDashboard({
           {/* Card 2: Semi-Circular Arc Gauge */}
           <div className="bento-card p-4 md:col-span-1 lg:col-span-3 xl:col-span-3 flex flex-col justify-between min-w-0">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[14px] font-semibold tracking-tight text-[#111113] dark:text-white">
-                Objectif USDT
+              <h2 className="text-[14px] font-semibold tracking-tight text-[#111113] dark:text-white truncate">
+                Solde Profil vs {formatCompactUsdt(targetUsdt)} $
               </h2>
               <button
                 type="button"
                 onClick={() => setShowSimulatorDrawer((v) => !v)}
                 aria-label="Régler l'objectif USDT"
+                aria-expanded={showSimulatorDrawer}
+                aria-controls="target-settings-modal"
                 title="Régler l'objectif USDT"
-                className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F4F4F6] text-zinc-700 hover:bg-[#EBEBED] dark:border dark:border-white/10 dark:bg-[#1A1E30] dark:text-slate-300 dark:hover:bg-[#252B44] transition-colors"
+                className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                  showSimulatorDrawer
+                    ? 'bg-[#111113] text-white dark:bg-violet-600 dark:text-white ring-2 ring-violet-400/40'
+                    : 'bg-[#F4F4F6] text-zinc-700 hover:bg-[#EBEBED] dark:border dark:border-white/10 dark:bg-[#1A1E30] dark:text-slate-300 dark:hover:bg-[#252B44]'
+                }`}
               >
                 <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -790,7 +1013,7 @@ export function EarningsDashboard({
                   textAnchor="middle"
                   className="fill-zinc-500 dark:fill-slate-400 text-[9.5px] font-medium"
                 >
-                  Objectif {String(targetUsdt).replace('.', ',')} $ USDT
+                  Solde cumulé vérifié
                 </text>
               </svg>
             </div>
@@ -1038,7 +1261,14 @@ export function EarningsDashboard({
                   type="button"
                   onClick={() => setShowSimulatorDrawer((v) => !v)}
                   aria-label="Configurer simulateur"
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F4F4F6] text-zinc-700 hover:bg-[#EBEBED] dark:border dark:border-white/10 dark:bg-[#1A1E30] dark:text-slate-300 dark:hover:bg-[#252B44] transition-colors"
+                  aria-expanded={showSimulatorDrawer}
+                  aria-controls="target-settings-modal"
+                  title="Configurer simulateur"
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                    showSimulatorDrawer
+                      ? 'bg-[#111113] text-white dark:bg-violet-600 dark:text-white ring-2 ring-violet-400/40'
+                      : 'bg-[#F4F4F6] text-zinc-700 hover:bg-[#EBEBED] dark:border dark:border-white/10 dark:bg-[#1A1E30] dark:text-slate-300 dark:hover:bg-[#252B44]'
+                  }`}
                 >
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </button>
@@ -1052,8 +1282,8 @@ export function EarningsDashboard({
                   <button
                     key={preset}
                     type="button"
-                    onClick={() => setTargetUsdt(preset)}
-                    className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums transition-colors ${
+                    onClick={() => applyTargetValue(preset)}
+                    className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-medium tabular-nums transition-colors cursor-pointer ${
                       targetUsdt === preset
                         ? 'bg-[#111113] text-white dark:bg-violet-600 dark:text-white'
                         : 'bg-[#F4F4F6] text-zinc-600 hover:bg-[#E7E7EB] dark:bg-[#242942] dark:text-slate-300 dark:hover:bg-[#2F3555]'
@@ -1112,43 +1342,148 @@ export function EarningsDashboard({
         </div>
       </section>
 
-      {/* Expandable Simulator Controls */}
+      {/* Target Settings Modal (always visible in viewport on desktop, tablet & mobile) */}
       {showSimulatorDrawer && (
-        <section className="bento-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <label htmlFor="target-usdt" className="text-xs font-semibold text-[#111113] dark:text-white">
-                Objectif personnalisé (USDT) :
-              </label>
-              <input
-                id="target-usdt"
-                type="number"
-                min={0.01}
-                step={0.1}
-                value={targetUsdt}
-                onChange={(e) => {
-                  const val = Number.parseFloat(e.target.value);
-                  setTargetUsdt(Number.isFinite(val) && val > 0 ? val : 0.01);
-                }}
-                className="w-24 rounded-full border border-zinc-200 bg-[#F5F5F6] px-3 py-1.5 font-mono text-xs tabular-nums text-[#111113] focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#141727] dark:text-white dark:focus:bg-[#1E233B]"
-              />
-              <span className="font-mono text-xs text-zinc-600 dark:text-slate-300 tabular-nums">
-                {formatStars(targetEst.requiredStars)} stars requis · {targetEst.remainingClicks.toLocaleString('fr-FR')} clics restants · ETA {formatEtaHours(targetEst.etaHours)}
-              </span>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="target-modal-title"
+          id="target-settings-modal"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowSimulatorDrawer(false);
+            }
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-black/[0.08] bg-white p-5 shadow-2xl dark:border-white/12 dark:bg-[#16192B]">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3
+                  id="target-modal-title"
+                  className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-white"
+                >
+                  Paramétrage de l&apos;objectif mensuel
+                </h3>
+                <p className="mt-0.5 text-[11.5px] text-zinc-500 dark:text-slate-400">
+                  L&apos;objectif journalier est calculé automatiquement selon le mois.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSimulatorDrawer(false)}
+                aria-label="Fermer le paramétrage"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F4F4F6] text-zinc-600 hover:bg-[#E7E7EB] dark:border dark:border-white/10 dark:bg-[#222740] dark:text-slate-300 dark:hover:bg-[#2C3250] transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-slate-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={customRateEnabled}
-                  onChange={(e) => setCustomRateEnabled(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-zinc-300 text-[#111113] focus:ring-[#111113] dark:border-slate-600 dark:bg-[#141727] dark:accent-violet-500"
+            {/* Aperçu en direct */}
+            <div className="mt-4 rounded-xl border border-black/[0.06] bg-[#F8F8FA] p-3.5 dark:border-white/10 dark:bg-[#111424]">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-mono text-2xl font-bold tabular-nums text-[#111113] dark:text-white">
+                  {targetEst.progressPct.toFixed(1).replace('.', ',')}%
+                </span>
+                <span className="font-mono text-[11.5px] text-zinc-500 dark:text-slate-400 tabular-nums">
+                  {formatStars(targetEst.requiredStars)} stars / mois
+                </span>
+              </div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-[#242942]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#D97706] via-[#F3C644] to-[#FAE196] dark:from-[#FB7185] dark:via-[#8B5CF6] dark:to-[#38BDF8] transition-all duration-300"
+                  style={{ width: `${Math.min(100, Math.max(0, targetEst.progressPct))}%` }}
                 />
-                <span>Cadence simulée</span>
-              </label>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-zinc-600 dark:text-slate-300">
+                <span>Soit {formatUsdt(goalBreakdown.dailyTargetUsdt, 2)} $ / jour</span>
+                <span>{goalBreakdown.dailyRequiredClicks.toLocaleString('fr-FR')} clics/j</span>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono tabular-nums text-zinc-500 dark:text-slate-400">
+                <span>{targetEst.remainingClicks.toLocaleString('fr-FR')} clics restants</span>
+                <span>ETA {formatEtaHours(targetEst.etaHours)}</span>
+              </div>
+            </div>
+
+            {/* Saisie objectif personnalisé */}
+            <div className="mt-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <label
+                  htmlFor="target-usdt"
+                  className="text-xs font-semibold text-[#111113] dark:text-white"
+                >
+                  Objectif mensuel (USDT)
+                </label>
+                <div className="relative">
+                  <input
+                    id="target-usdt"
+                    type="text"
+                    inputMode="decimal"
+                    value={targetInputDraft}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      setTargetInputDraft(raw);
+                      const normalized = raw.replace(',', '.').trim();
+                      const val = Number.parseFloat(normalized);
+                      if (Number.isFinite(val) && val >= 0.01) {
+                        setTargetUsdt(Number(val.toFixed(4)));
+                      }
+                    }}
+                    onBlur={() => {
+                      const normalized = targetInputDraft.replace(',', '.').trim();
+                      const val = Number.parseFloat(normalized);
+                      applyTargetValue(Number.isFinite(val) && val >= 0.01 ? val : targetUsdt);
+                    }}
+                    className="w-28 rounded-full border border-zinc-200 bg-[#F5F5F6] px-3 py-1.5 pr-7 text-right font-mono text-xs font-semibold tabular-nums text-[#111113] focus:border-violet-500 focus:bg-white focus:outline-none dark:border-white/15 dark:bg-[#141727] dark:text-white dark:focus:border-violet-400 dark:focus:bg-[#1E233B]"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-zinc-400 dark:text-slate-400">
+                    $
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {TARGET_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => applyTargetValue(preset)}
+                    className={`rounded-full px-3 py-1 font-mono text-[11px] font-medium tabular-nums transition-colors cursor-pointer ${
+                      targetUsdt === preset
+                        ? 'bg-[#111113] text-white dark:bg-violet-600 dark:text-white'
+                        : 'bg-[#F4F4F6] text-zinc-600 hover:bg-[#E7E7EB] dark:bg-[#242942] dark:text-slate-300 dark:hover:bg-[#2F3555]'
+                    }`}
+                  >
+                    {String(preset).replace('.', ',')} $
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="my-4 border-t border-black/[0.06] dark:border-white/10" />
+
+            {/* Cadence simulée */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-slate-200 cursor-pointer min-w-0">
+                  <input
+                    type="checkbox"
+                    checked={customRateEnabled}
+                    onChange={(e) => setCustomRateEnabled(e.target.checked)}
+                    className="h-4 w-4 shrink-0 rounded border-zinc-300 accent-[#111113] dark:border-slate-600 dark:bg-[#141727] dark:accent-violet-500"
+                  />
+                  <span className="truncate">Cadence simulée</span>
+                </label>
+                <span className="font-mono text-[11px] text-zinc-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
+                  {customRateEnabled
+                    ? `${customRate} clics/h`
+                    : `${metrics.clicksPerHour.toFixed(1).replace('.', ',')} clics/h (réelle)`}
+                </span>
+              </div>
+
               {customRateEnabled && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3 pt-1">
+                  <span className="font-mono text-[10px] text-zinc-400 dark:text-slate-500">20</span>
                   <input
                     type="range"
                     min={20}
@@ -1157,16 +1492,42 @@ export function EarningsDashboard({
                     value={customRate}
                     aria-label="Cadence simulée en clics par heure"
                     onChange={(e) => setCustomRate(Number(e.target.value))}
-                    className="w-32 accent-[#111113] dark:accent-violet-500"
+                    className="w-full accent-[#111113] dark:accent-violet-500"
                   />
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[#111113] dark:text-white">
-                    {customRate} clics/h
-                  </span>
+                  <span className="font-mono text-[10px] text-zinc-400 dark:text-slate-500">600</span>
                 </div>
               )}
             </div>
+
+            {/* Actions */}
+            <div className="mt-5 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  applyTargetValue(DEFAULT_MONTHLY_TARGET_USDT);
+                  setCustomRateEnabled(false);
+                }}
+                className="rounded-full px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-[#F4F4F6] dark:text-slate-300 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                Réinitialiser ({DEFAULT_MONTHLY_TARGET_USDT} $)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const normalized = targetInputDraft.replace(',', '.').trim();
+                  const val = Number.parseFloat(normalized);
+                  if (Number.isFinite(val) && val >= 0.01) {
+                    applyTargetValue(val);
+                  }
+                  setShowSimulatorDrawer(false);
+                }}
+                className="rounded-full bg-[#111113] px-4 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800 dark:bg-violet-600 dark:hover:bg-violet-500 transition-colors cursor-pointer"
+              >
+                Valider
+              </button>
+            </div>
           </div>
-        </section>
+        </div>
       )}
 
       {/* Diverging Histogram Chart (Confirmed Likes + vs Already Liked -) */}
@@ -1388,6 +1749,8 @@ export function EarningsDashboard({
         livePolling={livePolling}
         onToggleLivePolling={onToggleLivePolling}
         lastSyncedAt={lastSyncedAt}
+        authToken={authToken}
+        onUnauthorized={onUnauthorized}
       />
     </div>
   );

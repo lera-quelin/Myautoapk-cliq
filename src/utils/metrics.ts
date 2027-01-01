@@ -356,6 +356,152 @@ export function computeTargetEstimate(
   };
 }
 
+export type GoalPaceStatus = 'achieved' | 'on_track' | 'behind';
+
+export interface MonthlyDailyGoalBreakdown {
+  monthKey: string;
+  monthLabel: string;
+  todayKey: string;
+  daysInMonth: number;
+  dayOfMonth: number;
+  daysRemainingInMonth: number;
+  monthlyTargetUsdt: number;
+  monthlyRequiredStars: number;
+  monthlyRequiredClicks: number;
+  monthEarnedClicks: number;
+  monthEarnedStars: number;
+  monthEarnedUsdt: number;
+  monthRemainingUsdt: number;
+  monthRemainingClicks: number;
+  monthProgressPct: number;
+  expectedMonthUsdtToDate: number;
+  monthPaceStatus: GoalPaceStatus;
+  dailyTargetUsdt: number;
+  dailyRequiredStars: number;
+  dailyRequiredClicks: number;
+  requiredDailyPaceUsdt: number;
+  requiredDailyPaceClicks: number;
+  todayEarnedClicks: number;
+  todayEarnedStars: number;
+  todayEarnedUsdt: number;
+  todayRemainingUsdt: number;
+  todayRemainingClicks: number;
+  todayProgressPct: number;
+  todayPaceStatus: GoalPaceStatus;
+  requiredClicksPerHourForDaily: number;
+}
+
+export function computeGoalBreakdown(
+  runs: AuditRunRecord[],
+  monthlyTargetUsdt: number,
+  referenceDate: Date = new Date(),
+  timeZone?: string
+): MonthlyDailyGoalBreakdown {
+  const safeMonthly = Math.max(0.01, Number.isFinite(monthlyTargetUsdt) ? monthlyTargetUsdt : 50);
+  const todayKey = getDateKey(referenceDate.toISOString(), timeZone);
+  const [yStr, mStr, dStr] = todayKey.split('-');
+  const year = Number.parseInt(yStr, 10) || referenceDate.getUTCFullYear();
+  const monthNum = Number.parseInt(mStr, 10) || referenceDate.getUTCMonth() + 1;
+  const dayOfMonth = Number.parseInt(dStr, 10) || referenceDate.getUTCDate();
+  const monthKey = `${year}-${String(monthNum).padStart(2, '0')}`;
+  const daysInMonth = new Date(Date.UTC(year, monthNum, 0)).getUTCDate();
+  const daysRemainingInMonth = Math.max(1, daysInMonth - dayOfMonth + 1);
+
+  const rawMonthLabel = new Date(Date.UTC(year, monthNum - 1, 15)).toLocaleDateString('fr-FR', {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  });
+  const monthLabel = rawMonthLabel.charAt(0).toUpperCase() + rawMonthLabel.slice(1);
+
+  let monthEarnedClicks = 0;
+  let todayEarnedClicks = 0;
+
+  for (const r of runs) {
+    if (!isMeasuredRun(r)) continue;
+    const key = getDateKey(r.startedAt, timeZone);
+    if (key.startsWith(monthKey)) {
+      monthEarnedClicks += Math.max(0, r.likedConfirmed);
+    }
+    if (key === todayKey) {
+      todayEarnedClicks += Math.max(0, r.likedConfirmed);
+    }
+  }
+
+  const monthlyRequiredStars = Number((safeMonthly * STARS_PER_USDT).toFixed(1));
+  const monthlyRequiredClicks = Math.ceil(safeMonthly * CLICKS_PER_USDT);
+  const monthEarnedStars = clicksToStars(monthEarnedClicks);
+  const monthEarnedUsdt = starsToUsdt(monthEarnedStars);
+  const monthRemainingUsdt = Math.max(0, safeMonthly - monthEarnedUsdt);
+  const monthRemainingClicks = Math.max(0, monthlyRequiredClicks - monthEarnedClicks);
+  const monthProgressPct = Math.min(100, Number(((monthEarnedUsdt / safeMonthly) * 100).toFixed(2)));
+  const expectedMonthUsdtToDate = (dayOfMonth / daysInMonth) * safeMonthly;
+
+  const monthPaceStatus: GoalPaceStatus =
+    monthEarnedUsdt >= safeMonthly
+      ? 'achieved'
+      : monthEarnedUsdt >= expectedMonthUsdtToDate * 0.9
+        ? 'on_track'
+        : 'behind';
+
+  const dailyTargetUsdt = safeMonthly / daysInMonth;
+  const dailyRequiredStars = Number((dailyTargetUsdt * STARS_PER_USDT).toFixed(1));
+  const dailyRequiredClicks = Math.ceil(dailyTargetUsdt * CLICKS_PER_USDT);
+  const requiredDailyPaceUsdt = monthRemainingUsdt / daysRemainingInMonth;
+  const requiredDailyPaceClicks = Math.ceil(requiredDailyPaceUsdt * CLICKS_PER_USDT);
+
+  const todayEarnedStars = clicksToStars(todayEarnedClicks);
+  const todayEarnedUsdt = starsToUsdt(todayEarnedStars);
+  const todayRemainingUsdt = Math.max(0, dailyTargetUsdt - todayEarnedUsdt);
+  const todayRemainingClicks = Math.max(0, dailyRequiredClicks - todayEarnedClicks);
+  const todayProgressPct =
+    dailyTargetUsdt > 0
+      ? Math.min(100, Number(((todayEarnedUsdt / dailyTargetUsdt) * 100).toFixed(2)))
+      : 0;
+
+  const todayPaceStatus: GoalPaceStatus =
+    todayEarnedUsdt >= dailyTargetUsdt
+      ? 'achieved'
+      : todayEarnedUsdt >= dailyTargetUsdt * 0.5
+        ? 'on_track'
+        : 'behind';
+
+  const requiredClicksPerHourForDaily = Number((dailyRequiredClicks / 24).toFixed(1));
+
+  return {
+    monthKey,
+    monthLabel,
+    todayKey,
+    daysInMonth,
+    dayOfMonth,
+    daysRemainingInMonth,
+    monthlyTargetUsdt: safeMonthly,
+    monthlyRequiredStars,
+    monthlyRequiredClicks,
+    monthEarnedClicks,
+    monthEarnedStars,
+    monthEarnedUsdt,
+    monthRemainingUsdt,
+    monthRemainingClicks,
+    monthProgressPct,
+    expectedMonthUsdtToDate,
+    monthPaceStatus,
+    dailyTargetUsdt,
+    dailyRequiredStars,
+    dailyRequiredClicks,
+    requiredDailyPaceUsdt,
+    requiredDailyPaceClicks,
+    todayEarnedClicks,
+    todayEarnedStars,
+    todayEarnedUsdt,
+    todayRemainingUsdt,
+    todayRemainingClicks,
+    todayProgressPct,
+    todayPaceStatus,
+    requiredClicksPerHourForDaily,
+  };
+}
+
 export interface ParsedAuditLog {
   workflow: WorkflowKind;
   likedConfirmed: number;

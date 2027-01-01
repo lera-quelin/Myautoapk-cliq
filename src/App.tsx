@@ -7,6 +7,7 @@ import {
   FileArchive,
   FolderCode,
   LayoutGrid,
+  Lock,
   Menu,
   Moon,
   Search,
@@ -16,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { AndroidSimulator } from './components/AndroidSimulator';
+import { CoverPinGate, type PinGateMode } from './components/CoverPinGate';
 import { EarningsDashboard } from './components/EarningsDashboard';
 import { RepoFilesViewer } from './components/RepoFilesViewer';
 import { ScheduleDeployView } from './components/ScheduleDeployView';
@@ -108,6 +110,11 @@ function loadInitialConfig(): ApkAutomationConfig {
         };
       }
       parsed.includeVideosTab = false;
+      parsed.steps = parsed.steps.map((s) =>
+        s.id === 'step-open-shorts' && (s.x === undefined || s.y === undefined)
+          ? { ...s, x: 180, y: 2145 }
+          : s
+      );
     }
     return parsed;
   } catch {
@@ -156,6 +163,58 @@ export default function App() {
   const [activeCoordPickStepId, setActiveCoordPickStepId] = useState<string | null>(null);
   const [recordingMode, setRecordingMode] = useState(false);
   const [uploadedScreenshotUrl, setUploadedScreenshotUrl] = useState<string | null>(null);
+  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [authMode, setAuthMode] = useState<PinGateMode>('loading');
+  const [authSource, setAuthSource] = useState<'env' | 'setup' | 'none'>('none');
+
+  const checkAuthStatus = useCallback(async () => {
+    setAuthMode('loading');
+    try {
+      const resp = await fetch('/api/auth/status', { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = (await resp.json()) as {
+        configured?: boolean;
+        source?: 'env' | 'setup' | 'none';
+      };
+      const nextSource = data.source ?? (data.configured ? 'setup' : 'none');
+      setAuthSource(nextSource);
+      setAuthMode(data.configured ? 'unlock' : 'setup');
+    } catch {
+      setAuthMode('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    void checkAuthStatus();
+  }, [checkAuthStatus]);
+
+  const handleUnlocked = useCallback((token: string, source: 'env' | 'setup') => {
+    setAuthSource(source);
+    setAuthToken(token);
+  }, []);
+
+  const handleUnauthorized = useCallback(() => {
+    setAuthToken(null);
+    void checkAuthStatus();
+  }, [checkAuthStatus]);
+
+  const handleLock = useCallback(async () => {
+    const token = authToken;
+    setAuthToken(null);
+    setMobileMenuOpen(false);
+    if (token) {
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        });
+      } catch {
+        // Ignore network failure during logout cleanup
+      }
+    }
+    void checkAuthStatus();
+  }, [authToken, checkAuthStatus]);
 
   useEffect(() => {
     const isDark = theme === 'dark';
@@ -582,6 +641,17 @@ export default function App() {
     (r) => r.status === 'in_progress' || r.status === 'queued'
   ).length;
 
+  if (!authToken) {
+    return (
+      <CoverPinGate
+        mode={authMode}
+        source={authSource}
+        onRetryStatus={() => void checkAuthStatus()}
+        onUnlocked={handleUnlocked}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F5F5F6] text-[#111113] dark:bg-transparent dark:text-slate-100 flex overflow-x-clip">
       {/* Desktop Left Circular Icon Rail */}
@@ -684,6 +754,15 @@ export default function App() {
                 ) : (
                   <Moon className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleLock()}
+                aria-label="Verrouiller le tableau de bord"
+                title="Verrouiller"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-zinc-700 shadow-xs dark:border dark:border-white/10 dark:bg-[#1E2235] dark:text-slate-200"
+              >
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -832,6 +911,16 @@ export default function App() {
                 )}
               </button>
 
+              <button
+                type="button"
+                onClick={() => void handleLock()}
+                title="Verrouiller le tableau de bord"
+                aria-label="Verrouiller le tableau de bord"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EBEBED]/90 text-zinc-700 hover:bg-white hover:text-[#111113] dark:border dark:border-white/10 dark:bg-[#1C2032] dark:text-slate-300 dark:hover:border-cyan-400/35 dark:hover:bg-[#252A42] dark:hover:text-cyan-300 transition-colors cursor-pointer"
+              >
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+
               <div
                 title={`${config.repoOwner}/${config.repoName}`}
                 className="flex h-9 w-9 items-center justify-center rounded-full bg-[#111113] font-mono text-[11px] font-semibold text-white select-none dark:bg-gradient-to-br dark:from-violet-600 dark:to-sky-500 dark:shadow-[0_4px_14px_rgba(56,189,248,0.3)]"
@@ -853,6 +942,8 @@ export default function App() {
                 livePolling={livePolling}
                 onToggleLivePolling={() => setLivePolling((v) => !v)}
                 onDownloadZip={handleDownloadZip}
+                authToken={authToken}
+                onUnauthorized={handleUnauthorized}
               />
             )}
 
