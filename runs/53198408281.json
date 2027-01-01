@@ -5,10 +5,10 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T20:58:36Z",
-  "updated_at": "2027-01-01T21:10:53Z",
-  "active_bot_sec": 737,
+  "updated_at": "2027-01-01T21:11:14Z",
+  "active_bot_sec": 758,
   "liked_confirmed": 2,
-  "already_liked": 22,
+  "already_liked": 23,
   "liked_unconfirmed": 0,
   "processed": 27,
   "errors": 0,
@@ -24,11 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[21:02:44] [video_006] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
-    "[21:02:45] [video_006] Preuve enregistrée : artifacts/audit_video_006_1798837364.png",
-    "[21:02:47] [video_006] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[21:02:49] [video_006] Modal vidéo fermé et liste Videos vérifiée.",
-    "[21:02:49] [video_006] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[21:02:55] [video_007] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[21:02:55] [video_007] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[21:03:02] [video_007] Lecture de la vidéo (3s)...",
@@ -183,6 +178,11 @@
     "[21:10:40] [video_026] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[21:10:40] [video_026] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[21:10:44] [video_026] Modal non détecté — deuxième clic vignette (540, 600)...",
-    "[21:10:53] [video_027] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[21:10:53] [video_027] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[21:10:55] [video_027] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[21:10:58] [video_027] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[21:11:02] [video_027] Lecture de la vidéo (3s)...",
+    "[21:11:12] [video_027] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[21:11:14] [video_027] Preuve enregistrée : artifacts/audit_video_027_1798837872.png"
   ]
 }
