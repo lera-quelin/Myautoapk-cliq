@@ -5,14 +5,14 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T18:02:44Z",
-  "updated_at": "2027-01-01T18:04:36Z",
-  "active_bot_sec": 112,
-  "liked_confirmed": 0,
+  "updated_at": "2027-01-01T18:05:23Z",
+  "active_bot_sec": 159,
+  "liked_confirmed": 2,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 1,
+  "processed": 2,
   "errors": 0,
-  "avg_orange_pct": 0.0,
+  "avg_orange_pct": 36.5,
   "profile_stars": {
     "start": {
       "value": 396.3,
@@ -46,6 +46,19 @@
     "[18:04:20] [init] Attendre le chargement de la liste Videos (wait)",
     "[18:04:23] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[18:04:24] [video_001] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[18:04:36] [video_001] Lecture de la vidéo (3s)..."
+    "[18:04:36] [video_001] Lecture de la vidéo (3s)...",
+    "[18:04:44] [video_001] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[18:04:47] [video_001] J'aime Videos confirmé (ovale orange=34%).",
+    "[18:04:48] [video_001] Preuve enregistrée : artifacts/audit_video_001_1798826687.png",
+    "[18:04:52] [video_001] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[18:04:54] [video_001] Modal vidéo fermé et liste Videos vérifiée.",
+    "[18:04:54] [video_001] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[18:05:01] [video_002] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[18:05:04] [video_002] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[18:05:12] [video_002] Lecture de la vidéo (3s)...",
+    "[18:05:17] [video_002] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[18:05:20] [video_002] J'aime Videos confirmé (ovale orange=39%).",
+    "[18:05:21] [video_002] Preuve enregistrée : artifacts/audit_video_002_1798826720.png",
+    "[18:05:23] [video_002] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225)."
   ]
 }
