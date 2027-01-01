@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T01:33:26Z",
-  "updated_at": "2027-01-01T02:14:15Z",
-  "active_bot_sec": 2449,
+  "updated_at": "2027-01-01T02:14:33Z",
+  "active_bot_sec": 2467,
   "liked_confirmed": 2,
-  "already_liked": 224,
+  "already_liked": 225,
   "liked_unconfirmed": 0,
-  "processed": 226,
+  "processed": 227,
   "errors": 0,
   "avg_orange_pct": 73.5,
   "profile_stars": {
@@ -20,19 +20,15 @@
       "source": "inline_label",
       "captured_at": "2027-01-01T01:34:29Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 360.7,
+      "raw_text": "Stars Wallet, 360.7",
+      "source": "inline_label",
+      "captured_at": "2027-01-01T02:14:33Z"
+    },
+    "delta": 0.6
   },
   "recent_logs": [
-    "[02:10:19] [short_204] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[02:10:24] [short_204] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
-    "[02:10:25] [short_204] Capturer la preuve Shorts (screenshot)",
-    "[02:10:25] Capture enregistrée : artifacts/audit_short_204_1798769425.png",
-    "[02:10:25] [short_204] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[02:10:28] [short_204] Attendre le chargement du nouveau Short (wait)",
-    "[02:10:30] [short_205] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
-    "[02:10:30] [short_205] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[02:10:34] [short_205] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
     "[02:10:34] [short_205] Capturer la preuve Shorts (screenshot)",
     "[02:10:35] Capture enregistrée : artifacts/audit_short_205_1798769434.png",
     "[02:10:35] [short_205] Actualiser les Shorts (bouton haut droite) (tap_text)",
@@ -183,6 +179,15 @@
     "[02:14:12] [short_226] Capturer la preuve Shorts (screenshot)",
     "[02:14:13] Capture enregistrée : artifacts/audit_short_226_1798769652.png",
     "[02:14:13] [short_226] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[02:14:15] [short_226] Attendre le chargement du nouveau Short (wait)"
+    "[02:14:15] [short_226] Attendre le chargement du nouveau Short (wait)",
+    "[02:14:18] [short_227] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[02:14:18] [short_227] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[02:14:23] [short_227] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[02:14:23] [short_227] Capturer la preuve Shorts (screenshot)",
+    "[02:14:23] Capture enregistrée : artifacts/audit_short_227_1798769663.png",
+    "[02:14:23] [short_227] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[02:14:26] [short_227] Attendre le chargement du nouveau Short (wait)",
+    "[02:14:28] Limite de durée atteinte (2460s) après short_227 — arrêt propre pour relance automatique.",
+    "[02:14:33] [profile_stars] Solde compte (end) : 360.7 stars (Stars Wallet, 360.7)."
   ]
 }
