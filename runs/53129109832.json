@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T11:04:07Z",
-  "updated_at": "2027-01-01T11:31:25Z",
-  "active_bot_sec": 1638,
+  "updated_at": "2027-01-01T11:31:50Z",
+  "active_bot_sec": 1663,
   "liked_confirmed": 0,
   "already_liked": 115,
   "liked_unconfirmed": 0,
@@ -24,8 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[11:27:15] [short_109] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
-    "[11:27:15] [short_109] Capturer la preuve Shorts (screenshot)",
     "[11:27:16] Capture enregistrée : artifacts/audit_short_109_1798802835.png",
     "[11:27:16] [short_109] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[11:27:18] [short_109] Attendre le chargement du nouveau Short (wait)",
@@ -183,6 +181,8 @@
     "[11:31:21] Capture enregistrée : artifacts/audit_short_131_1798803080.png",
     "[11:31:21] [short_131] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[11:31:23] [short_131] Attendre le chargement du nouveau Short (wait)",
-    "[11:31:25] [short_132] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
+    "[11:31:25] [short_132] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[11:31:26] [short_132] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[11:31:50] [short_132] Bouton J'aime resté grisé/désactivé — passage au suivant."
   ]
 }
