@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T04:29:14Z",
-  "updated_at": "2027-01-01T04:41:15Z",
-  "active_bot_sec": 721,
+  "updated_at": "2027-01-01T04:41:36Z",
+  "active_bot_sec": 742,
   "liked_confirmed": 8,
   "already_liked": 37,
   "liked_unconfirmed": 2,
-  "processed": 47,
+  "processed": 48,
   "errors": 0,
   "avg_orange_pct": 73.9,
   "profile_stars": {
@@ -24,11 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[04:36:45] [short_025] J'aime confirmé (cœur orange=76%).",
-    "[04:36:45] [short_025] Capturer la preuve Shorts (screenshot)",
-    "[04:36:45] Capture enregistrée : artifacts/audit_short_025_1798778205.png",
-    "[04:36:46] [short_025] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[04:36:49] [short_025] Attendre le chargement du nouveau Short (wait)",
     "[04:36:51] [short_026] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[04:36:51] [short_026] Lecture de la vidéo (3s) avant vérification J'aime...",
     "[04:36:57] [short_026] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
@@ -183,6 +178,11 @@
     "[04:41:06] [short_047] Lecture de la vidéo (3s) avant vérification J'aime...",
     "[04:41:13] [short_047] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
     "[04:41:13] [short_047] Capturer la preuve Shorts (screenshot)",
-    "[04:41:15] Capture enregistrée : artifacts/audit_short_047_1798778473.png"
+    "[04:41:15] Capture enregistrée : artifacts/audit_short_047_1798778473.png",
+    "[04:41:16] [short_047] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[04:41:21] [short_047] Attendre le chargement du nouveau Short (wait)",
+    "[04:41:23] [short_048] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[04:41:23] [short_048] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[04:41:36] [short_048] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360)."
   ]
 }
