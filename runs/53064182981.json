@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T00:46:52Z",
-  "updated_at": "2027-01-01T00:48:30Z",
-  "active_bot_sec": 98,
+  "updated_at": "2027-01-01T00:48:53Z",
+  "active_bot_sec": 121,
   "liked_confirmed": 0,
-  "already_liked": 1,
+  "already_liked": 3,
   "liked_unconfirmed": 0,
-  "processed": 2,
+  "processed": 3,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -50,6 +50,19 @@
     "[00:48:25] Capture enregistrée : artifacts/audit_short_001_1798764504.png",
     "[00:48:25] [short_001] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[00:48:28] [short_001] Attendre le chargement du nouveau Short (wait)",
-    "[00:48:30] [short_002] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
+    "[00:48:30] [short_002] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[00:48:31] [short_002] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[00:48:38] [short_002] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[00:48:38] [short_002] Capturer la preuve Shorts (screenshot)",
+    "[00:48:39] Capture enregistrée : artifacts/audit_short_002_1798764518.png",
+    "[00:48:39] [short_002] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[00:48:43] [short_002] Attendre le chargement du nouveau Short (wait)",
+    "[00:48:45] [short_003] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[00:48:45] [short_003] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[00:48:49] [short_003] Déjà liké (cœur orange=77%) — aucun clic, passage direct à la vidéo suivante.",
+    "[00:48:49] [short_003] Capturer la preuve Shorts (screenshot)",
+    "[00:48:50] Capture enregistrée : artifacts/audit_short_003_1798764529.png",
+    "[00:48:50] [short_003] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[00:48:53] [short_003] Attendre le chargement du nouveau Short (wait)"
   ]
 }
