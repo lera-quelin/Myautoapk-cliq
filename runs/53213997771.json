@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T23:10:33Z",
-  "updated_at": "2027-01-01T23:51:42Z",
-  "active_bot_sec": 2469,
+  "updated_at": "2027-01-01T23:51:48Z",
+  "active_bot_sec": 2475,
   "liked_confirmed": 4,
   "already_liked": 101,
   "liked_unconfirmed": 0,
@@ -20,11 +20,15 @@
       "source": "inline_label",
       "captured_at": "2027-01-01T23:11:46Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 408.4,
+      "raw_text": "Stars Wallet, 408.4",
+      "source": "inline_label",
+      "captured_at": "2027-01-01T23:51:48Z"
+    },
+    "delta": 0.9
   },
   "recent_logs": [
-    "[23:44:46] [video_093] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[23:44:48] [video_093] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[23:44:52] [video_093] Modal non détecté — deuxième clic vignette (540, 600)...",
     "[23:44:55] [video_093] Lecture de la vidéo (3s)...",
@@ -183,6 +187,7 @@
     "[23:51:34] [video_112] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[23:51:36] [video_112] Modal vidéo fermé et liste Videos vérifiée.",
     "[23:51:36] [video_112] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[23:51:42] Limite de durée atteinte (2460s) après video_112 — arrêt propre pour relance automatique."
+    "[23:51:42] Limite de durée atteinte (2460s) après video_112 — arrêt propre pour relance automatique.",
+    "[23:51:48] [profile_stars] Solde compte (end) : 408.4 stars (Stars Wallet, 408.4)."
   ]
 }
