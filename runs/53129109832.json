@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T11:04:07Z",
-  "updated_at": "2027-01-01T11:45:07Z",
-  "active_bot_sec": 2460,
+  "updated_at": "2027-01-01T11:45:15Z",
+  "active_bot_sec": 2468,
   "liked_confirmed": 0,
   "already_liked": 161,
   "liked_unconfirmed": 0,
@@ -20,12 +20,15 @@
       "source": "inline_label",
       "captured_at": "2027-01-01T11:05:20Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 378.8,
+      "raw_text": "Stars Wallet, 378.8",
+      "source": "inline_label",
+      "captured_at": "2027-01-01T11:45:15Z"
+    },
+    "delta": 0.0
   },
   "recent_logs": [
-    "[11:39:52] [short_167] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[11:40:16] [short_167] Bouton J'aime resté grisé/désactivé — passage au suivant.",
     "[11:40:17] [short_167] Capturer la preuve Shorts (screenshot)",
     "[11:40:18] Capture enregistrée : artifacts/audit_short_167_1798803617.png",
     "[11:40:18] [short_167] Actualiser les Shorts (bouton haut droite) (tap_text)",
@@ -183,6 +186,8 @@
     "[11:45:04] [short_189] Capturer la preuve Shorts (screenshot)",
     "[11:45:04] Capture enregistrée : artifacts/audit_short_189_1798803904.png",
     "[11:45:04] [short_189] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[11:45:07] [short_189] Attendre le chargement du nouveau Short (wait)"
+    "[11:45:07] [short_189] Attendre le chargement du nouveau Short (wait)",
+    "[11:45:10] Limite de durée atteinte (2460s) après short_189 — arrêt propre pour relance automatique.",
+    "[11:45:15] [profile_stars] Solde compte (end) : 378.8 stars (Stars Wallet, 378.8)."
   ]
 }
