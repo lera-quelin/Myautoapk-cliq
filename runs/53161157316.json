@@ -5,13 +5,13 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T15:50:55Z",
-  "updated_at": "2027-01-01T15:56:31Z",
-  "active_bot_sec": 336,
+  "updated_at": "2027-01-01T15:56:52Z",
+  "active_bot_sec": 357,
   "liked_confirmed": 2,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 10,
-  "errors": 8,
+  "processed": 11,
+  "errors": 9,
   "avg_orange_pct": 36.5,
   "profile_stars": {
     "start": {
@@ -121,6 +121,15 @@
     "[15:56:28] [video_009] Ultime tentative fermeture modal via bouton Retour Android.",
     "[15:56:30] [video_009] ALERTE : modal toujours ouvert après 4 tentatives — scroll ANNULÉ.",
     "[15:56:30] Erreur à l'itération video_009: Impossible de fermer le modal vidéo avant ouverture de la vidéo suivante.",
-    "[15:56:31] [video_010] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[15:56:31] [video_010] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[15:56:33] [video_010] Modal déjà ouvert en début d'itération — fermeture préalable via 'X'.",
+    "[15:56:36] [video_010] Fermeture modal via coordonnées 'X' (1005, 153).",
+    "[15:56:40] [video_010] Nouvelle tentative fermeture modal via 'X' (1005, 180).",
+    "[15:56:43] [video_010] Tentative fermeture modal via 'X' ajusté (1005, 211).",
+    "[15:56:46] [video_010] Ultime tentative fermeture modal via bouton Retour Android.",
+    "[15:56:48] [video_010] ALERTE : modal toujours ouvert après 4 tentatives — scroll ANNULÉ.",
+    "[15:56:48] Erreur à l'itération video_010: Impossible de fermer le modal vidéo avant ouverture de la vidéo suivante.",
+    "[15:56:51] [video_011] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[15:56:52] [video_011] Modal déjà ouvert en début d'itération — fermeture préalable via 'X'."
   ]
 }
