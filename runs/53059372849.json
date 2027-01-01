@@ -5,14 +5,14 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T00:06:22Z",
-  "updated_at": "2027-01-01T00:10:37Z",
-  "active_bot_sec": 255,
-  "liked_confirmed": 0,
-  "already_liked": 11,
+  "updated_at": "2027-01-01T00:10:57Z",
+  "active_bot_sec": 275,
+  "liked_confirmed": 1,
+  "already_liked": 12,
   "liked_unconfirmed": 0,
-  "processed": 12,
+  "processed": 13,
   "errors": 0,
-  "avg_orange_pct": 0.0,
+  "avg_orange_pct": 77.0,
   "profile_stars": {
     "start": {
       "value": 359.3,
@@ -120,6 +120,18 @@
     "[00:10:31] Capture enregistrée : artifacts/audit_short_011_1798762230.png",
     "[00:10:31] [short_011] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[00:10:35] [short_011] Attendre le chargement du nouveau Short (wait)",
-    "[00:10:37] [short_012] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
+    "[00:10:37] [short_012] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[00:10:38] [short_012] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[00:10:43] [short_012] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
+    "[00:10:43] [short_012] Capturer la preuve Shorts (screenshot)",
+    "[00:10:43] Capture enregistrée : artifacts/audit_short_012_1798762243.png",
+    "[00:10:43] [short_012] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[00:10:46] [short_012] Attendre le chargement du nouveau Short (wait)",
+    "[00:10:48] [short_013] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[00:10:48] [short_013] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[00:10:54] [short_013] Bouton J'aime actif (non grisé, orange=1%) — clic aux coordonnées (933, 1191, 1049, 1360).",
+    "[00:10:56] [short_013] J'aime confirmé (cœur orange=77%).",
+    "[00:10:56] [short_013] Capturer la preuve Shorts (screenshot)",
+    "[00:10:57] Capture enregistrée : artifacts/audit_short_013_1798762256.png"
   ]
 }
