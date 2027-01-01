@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T14:22:22Z",
-  "updated_at": "2027-01-01T14:32:10Z",
-  "active_bot_sec": 588,
+  "updated_at": "2027-01-01T14:32:31Z",
+  "active_bot_sec": 609,
   "liked_confirmed": 4,
-  "already_liked": 11,
+  "already_liked": 12,
   "liked_unconfirmed": 0,
-  "processed": 17,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 46.5,
   "profile_stars": {
@@ -24,7 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[14:22:22] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
     "[14:22:25] [init] Démarrer l'application AFree (launch_app)",
     "[14:22:31] [init] Attendre le chargement initial (wait)",
     "[14:22:36] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
@@ -178,6 +177,12 @@
     "[14:31:58] [video_016] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[14:32:05] [video_017] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[14:32:05] [video_017] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[14:32:10] [video_017] Lecture de la vidéo (3s)..."
+    "[14:32:10] [video_017] Lecture de la vidéo (3s)...",
+    "[14:32:18] [video_017] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[14:32:19] [video_017] Preuve enregistrée : artifacts/audit_video_017_1798813938.png",
+    "[14:32:22] [video_017] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[14:32:24] [video_017] Modal vidéo fermé et liste Videos vérifiée.",
+    "[14:32:24] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[14:32:31] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
