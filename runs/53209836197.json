@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T22:34:48Z",
-  "updated_at": "2027-01-01T23:15:42Z",
-  "active_bot_sec": 2454,
+  "updated_at": "2027-01-01T23:16:02Z",
+  "active_bot_sec": 2474,
   "liked_confirmed": 4,
-  "already_liked": 184,
+  "already_liked": 185,
   "liked_unconfirmed": 1,
-  "processed": 189,
+  "processed": 190,
   "errors": 0,
   "avg_orange_pct": 74.5,
   "profile_stars": {
@@ -24,15 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[23:11:00] [short_167] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[23:11:06] [short_167] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
-    "[23:11:07] [short_167] Capturer la preuve Shorts (screenshot)",
-    "[23:11:08] Capture enregistrée : artifacts/audit_short_167_1798845067.png",
-    "[23:11:08] [short_167] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[23:11:11] [short_167] Attendre le chargement du nouveau Short (wait)",
-    "[23:11:13] [short_168] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
-    "[23:11:13] [short_168] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[23:11:17] [short_168] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
     "[23:11:17] [short_168] Capturer la preuve Shorts (screenshot)",
     "[23:11:17] Capture enregistrée : artifacts/audit_short_168_1798845077.png",
     "[23:11:17] [short_168] Actualiser les Shorts (bouton haut droite) (tap_text)",
@@ -183,6 +174,15 @@
     "[23:15:36] [short_189] Capturer la preuve Shorts (screenshot)",
     "[23:15:38] Capture enregistrée : artifacts/audit_short_189_1798845336.png",
     "[23:15:38] [short_189] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[23:15:42] [short_189] Attendre le chargement du nouveau Short (wait)"
+    "[23:15:42] [short_189] Attendre le chargement du nouveau Short (wait)",
+    "[23:15:45] [short_190] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[23:15:45] [short_190] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[23:15:49] [short_190] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
+    "[23:15:49] [short_190] Capturer la preuve Shorts (screenshot)",
+    "[23:15:50] Capture enregistrée : artifacts/audit_short_190_1798845349.png",
+    "[23:15:50] [short_190] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[23:15:55] [short_190] Attendre le chargement du nouveau Short (wait)",
+    "[23:15:57] Limite de durée atteinte (2460s) après short_190 — arrêt propre pour relance automatique.",
+    "[23:16:02] [profile_stars] Solde compte (end) : 407.9 stars (Stars Wallet, 407.9)."
   ]
 }
