@@ -5,14 +5,14 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T10:19:48Z",
-  "updated_at": "2027-01-01T10:23:21Z",
-  "active_bot_sec": 213,
-  "liked_confirmed": 0,
+  "updated_at": "2027-01-01T10:23:44Z",
+  "active_bot_sec": 236,
+  "liked_confirmed": 1,
   "already_liked": 11,
   "liked_unconfirmed": 0,
-  "processed": 11,
+  "processed": 12,
   "errors": 0,
-  "avg_orange_pct": 0.0,
+  "avg_orange_pct": 73.0,
   "profile_stars": {
     "start": {
       "value": 376.4,
@@ -115,6 +115,18 @@
     "[10:23:13] [short_010] Attendre le chargement du nouveau Short (wait)",
     "[10:23:15] [short_011] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[10:23:15] [short_011] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[10:23:21] [short_011] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante."
+    "[10:23:21] [short_011] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
+    "[10:23:23] [short_011] Capturer la preuve Shorts (screenshot)",
+    "[10:23:24] Capture enregistrée : artifacts/audit_short_011_1798799003.png",
+    "[10:23:24] [short_011] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[10:23:28] [short_011] Attendre le chargement du nouveau Short (wait)",
+    "[10:23:30] [short_012] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[10:23:30] [short_012] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[10:23:36] [short_012] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360).",
+    "[10:23:38] [short_012] J'aime confirmé (cœur orange=73%).",
+    "[10:23:38] [short_012] Capturer la preuve Shorts (screenshot)",
+    "[10:23:41] Capture enregistrée : artifacts/audit_short_012_1798799018.png",
+    "[10:23:41] [short_012] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[10:23:44] [short_012] Attendre le chargement du nouveau Short (wait)"
   ]
 }
