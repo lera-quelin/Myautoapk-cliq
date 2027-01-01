@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T22:39:11Z",
-  "updated_at": "2027-01-01T22:49:14Z",
-  "active_bot_sec": 603,
+  "updated_at": "2027-01-01T22:49:35Z",
+  "active_bot_sec": 624,
   "liked_confirmed": 0,
   "already_liked": 0,
-  "liked_unconfirmed": 17,
-  "processed": 18,
+  "liked_unconfirmed": 18,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -19,12 +19,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[22:40:36] [init] Attendre le chargement de la liste Videos (wait)",
-    "[22:40:39] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[22:40:41] [video_001] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[22:40:52] [video_001] Lecture de la vidéo (3s)...",
-    "[22:40:59] [video_001] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
-    "[22:41:03] [video_001] Clic J'aime envoyé (orange mesuré=0%).",
     "[22:41:06] [video_001] Preuve enregistrée : artifacts/audit_video_001_1798843264.png",
     "[22:41:08] [video_001] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[22:41:10] [video_001] Modal vidéo fermé et liste Videos vérifiée.",
@@ -178,6 +172,12 @@
     "[22:49:09] [video_018] Clic J'aime envoyé (orange mesuré=0%).",
     "[22:49:10] [video_018] Preuve enregistrée : artifacts/audit_video_018_1798843749.png",
     "[22:49:12] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[22:49:14] [video_018] Modal vidéo fermé et liste Videos vérifiée."
+    "[22:49:14] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
+    "[22:49:15] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[22:49:21] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[22:49:21] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[22:49:26] [video_019] Lecture de la vidéo (3s)...",
+    "[22:49:32] [video_019] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[22:49:35] [video_019] Clic J'aime envoyé (orange mesuré=0%)."
   ]
 }
