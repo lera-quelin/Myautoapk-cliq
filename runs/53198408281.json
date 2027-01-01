@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T20:58:36Z",
-  "updated_at": "2027-01-01T21:39:03Z",
-  "active_bot_sec": 2427,
+  "updated_at": "2027-01-01T21:39:46Z",
+  "active_bot_sec": 2470,
   "liked_confirmed": 2,
-  "already_liked": 90,
+  "already_liked": 91,
   "liked_unconfirmed": 0,
-  "processed": 98,
+  "processed": 99,
   "errors": 0,
   "avg_orange_pct": 36.5,
   "profile_stars": {
@@ -20,24 +20,15 @@
       "source": "inline_label",
       "captured_at": "2027-01-01T20:59:54Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 405.7,
+      "raw_text": "Stars Wallet, 405.7",
+      "source": "inline_label",
+      "captured_at": "2027-01-01T21:39:45Z"
+    },
+    "delta": 1.0
   },
   "recent_logs": [
-    "[21:31:19] [video_078] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
-    "[21:31:21] [video_078] Preuve enregistrée : artifacts/audit_video_078_1798839080.png",
-    "[21:31:23] [video_078] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[21:31:25] [video_078] Modal vidéo fermé et liste Videos vérifiée.",
-    "[21:31:25] [video_078] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[21:31:31] [video_079] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[21:31:32] [video_079] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[21:31:38] [video_079] Lecture de la vidéo (3s)...",
-    "[21:31:44] [video_079] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
-    "[21:31:46] [video_079] Preuve enregistrée : artifacts/audit_video_079_1798839105.png",
-    "[21:31:48] [video_079] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[21:31:50] [video_079] Modal vidéo fermé et liste Videos vérifiée.",
-    "[21:31:50] [video_079] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[21:31:56] [video_080] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[21:31:56] [video_080] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[21:32:03] [video_080] Lecture de la vidéo (3s)...",
     "[21:32:08] [video_080] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
@@ -183,6 +174,20 @@
     "[21:38:52] [video_098] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[21:38:52] [video_098] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[21:38:57] [video_098] Lecture de la vidéo (3s)...",
-    "[21:39:03] [video_098] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime."
+    "[21:39:03] [video_098] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[21:39:05] [video_098] Preuve enregistrée : artifacts/audit_video_098_1798839544.png",
+    "[21:39:07] [video_098] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[21:39:09] [video_098] Modal vidéo fermé et liste Videos vérifiée.",
+    "[21:39:09] [video_098] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[21:39:15] [video_099] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[21:39:16] [video_099] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[21:39:21] [video_099] Lecture de la vidéo (3s)...",
+    "[21:39:28] [video_099] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[21:39:30] [video_099] Preuve enregistrée : artifacts/audit_video_099_1798839569.png",
+    "[21:39:32] [video_099] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[21:39:34] [video_099] Modal vidéo fermé et liste Videos vérifiée.",
+    "[21:39:34] [video_099] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[21:39:41] Limite de durée atteinte (2460s) après video_099 — arrêt propre pour relance automatique.",
+    "[21:39:45] [profile_stars] Solde compte (end) : 405.7 stars (Stars Wallet, 405.7)."
   ]
 }
