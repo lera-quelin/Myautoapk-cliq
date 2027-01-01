@@ -3,19 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Myautoapp-apk — Automatisation APK via GitHub Actions</title>
-    <meta name="description" content="Studio d'automatisation APK sur GitHub Actions pour lancer une application Android et auditer des vidéos automatiquement au quotidien." />
-    <meta property="og:title" content="Myautoapp-apk — Automatisation APK via GitHub Actions" />
-    <meta property="og:description" content="Studio d'automatisation APK sur GitHub Actions pour lancer une application Android et auditer des vidéos automatiquement au quotidien." />
+    <title>Myautoapk-cliq · Studio et Télémétrie APK</title>
+    <meta name="description" content="Console d'observabilité et d'automatisation APK sur GitHub Actions pour suivre les clics confirmés, le solde Stars et les journaux d'exécution en direct." />
+    <meta property="og:title" content="Myautoapk-cliq · Studio et Télémétrie APK" />
+    <meta property="og:description" content="Console d'observabilité et d'automatisation APK sur GitHub Actions pour suivre les clics confirmés, le solde Stars et les journaux d'exécution en direct." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      try {
+        var savedTheme = localStorage.getItem('myautoapp_theme_v1');
+        var isDark = savedTheme ? savedTheme === 'dark' : true;
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+  <body class="bg-[#F5F5F6] text-[#111113] dark:bg-[#131520] dark:text-slate-100 antialiased selection:bg-amber-100 selection:text-zinc-950 dark:selection:bg-violet-500/35 dark:selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

@@ -125,13 +125,13 @@ export function AndroidSimulator({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-slate-900">
-              {isUsingAfreeCapture ? 'Écran réel AFree (Run #15)' : 'Aperçu & Enregistreur Écran'}
+      <section className="bento-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-black/[0.05] dark:border-white/[0.07]">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-white">
+              {isUsingAfreeCapture ? 'Écran réel AFree (Run #15)' : 'Aperçu et enregistreur'}
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-slate-400">
               {activeCoordPickStepId
                 ? 'Mode ciblage : cliquez sur le bouton voulu pour enregistrer (X, Y).'
                 : recordingMode
@@ -145,10 +145,10 @@ export function AndroidSimulator({
             <button
               type="button"
               onClick={onToggleRecording}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 recordingMode
-                  ? 'border-red-600 bg-red-600 text-white hover:bg-red-700'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'bg-red-600 text-white hover:bg-red-700'
+                  : 'bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46]'
               }`}
             >
               <Circle className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
@@ -157,10 +157,10 @@ export function AndroidSimulator({
             <button
               type="button"
               onClick={onStartStop}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 ${
                 isRunning
                   ? 'bg-amber-600 hover:bg-amber-700'
-                  : 'bg-blue-600 hover:bg-blue-700'
+                  : 'bg-[#111113] dark:bg-[#8B5CF6] hover:bg-zinc-800 dark:hover:bg-[#7C3AED]'
               }`}
             >
               {isRunning ? (
@@ -179,7 +179,7 @@ export function AndroidSimulator({
               type="button"
               onClick={onReset}
               aria-label="Réinitialiser la simulation"
-              className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+              className="rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] p-1.5 text-zinc-600 dark:text-slate-300 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] hover:text-[#111113] dark:hover:text-white transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -200,9 +200,9 @@ export function AndroidSimulator({
             <button
               type="button"
               onClick={() => screenshotInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] px-3 py-1 text-xs font-medium text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] transition-colors whitespace-nowrap shrink-0"
             >
-              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+              <ImagePlus className="h-3.5 w-3.5 text-zinc-600 dark:text-slate-300" aria-hidden="true" />
               <span>{uploadedScreenshotUrl ? 'Changer la capture' : 'Autre capture'}</span>
             </button>
             {uploadedScreenshotUrl && (
@@ -210,7 +210,7 @@ export function AndroidSimulator({
                 type="button"
                 onClick={() => onUploadScreenshot(null)}
                 aria-label="Revenir à la capture AFree par défaut"
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 hover:text-red-600"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-zinc-500 dark:text-slate-400 hover:bg-[#F4F4F6] dark:hover:bg-white/10 hover:text-red-600 dark:hover:text-rose-400"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Revenir à AFree</span>
@@ -220,10 +220,10 @@ export function AndroidSimulator({
               <button
                 type="button"
                 onClick={() => setShowHotspots((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   showHotspots
-                    ? 'border-blue-200 bg-blue-50 text-blue-700'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    ? 'bg-[#F3C644] text-[#111113]'
+                    : 'bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] text-zinc-600 dark:text-slate-300 hover:bg-[#EBEBED] dark:hover:bg-[#262C46]'
                 }`}
               >
                 <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
@@ -236,21 +236,21 @@ export function AndroidSimulator({
               <button
                 type="button"
                 onClick={() => onRecordQuickAction('wait')}
-                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] px-2.5 py-1 text-xs font-medium text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] whitespace-nowrap"
               >
                 + Pause 3s
               </button>
               <button
                 type="button"
                 onClick={() => onRecordQuickAction('swipe')}
-                className="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] px-2.5 py-1 text-xs font-medium text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] whitespace-nowrap"
               >
                 + Swipe haut
               </button>
               <button
                 type="button"
                 onClick={() => onRecordQuickAction('screenshot')}
-                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1 rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] px-2.5 py-1 text-xs font-medium text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] whitespace-nowrap"
               >
                 <Camera className="h-3 w-3" aria-hidden="true" />
                 <span>+ Capture</span>
@@ -261,20 +261,18 @@ export function AndroidSimulator({
 
         {/* Android phone frame (exact 9:20 ratio for 1080x2400) */}
         <div className="mt-3 flex flex-col items-center">
-          <div className="w-[228px] rounded-[18px] border-[6px] border-slate-900 bg-slate-950 p-1 shadow-sm">
-            {/* Speaker notch */}
-            <div className="mx-auto mb-1 h-1 w-12 rounded-full bg-slate-800" />
+          <div className="w-[228px] rounded-[22px] border-[6px] border-[#111113] dark:border-[#2C3250] bg-[#0A0E17] p-1 shadow-[0_10px_28px_rgba(17,17,19,0.18)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.65)]">
+            <div className="mx-auto mb-1 h-1 w-12 rounded-full bg-zinc-800" />
 
-            {/* Screen viewport (216 x 480 = exact 1080 x 2400 ratio) */}
             <div
               ref={screenRef}
               data-testid="android-screen"
               onClick={handleScreenClick}
-              className={`relative h-[480px] w-[216px] overflow-hidden rounded-[8px] bg-slate-900 text-white select-none ${
+              className={`relative h-[480px] w-[216px] overflow-hidden rounded-[12px] bg-zinc-900 text-white select-none ${
                 recordingMode
                   ? 'cursor-crosshair ring-2 ring-red-500'
                   : activeCoordPickStepId
-                  ? 'cursor-crosshair ring-2 ring-blue-500'
+                  ? 'cursor-crosshair ring-2 ring-[#F3C644]'
                   : isScreenInteractive
                   ? 'cursor-pointer'
                   : ''
@@ -293,42 +291,40 @@ export function AndroidSimulator({
                 />
               ) : (
                 <>
-                  {/* Android status bar */}
-                  <div className="flex items-center justify-between px-3.5 pt-2 pb-1.5 text-[10px] font-mono text-slate-300">
+                  <div className="flex items-center justify-between px-3.5 pt-2 pb-1.5 text-[10px] font-mono text-zinc-300">
                     <span>08:00</span>
-                    <span className="truncate max-w-[130px] text-slate-400">{config.packageName}</span>
+                    <span className="truncate max-w-[130px] text-zinc-400">{config.packageName}</span>
                     <span>ADB</span>
                   </div>
 
-                  {/* Simulated APK UI */}
                   <div className="flex h-[calc(100%-28px)] flex-col justify-between p-3.5">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                      <div className="text-xs font-semibold text-slate-100">
+                    <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                      <div className="text-xs font-semibold text-zinc-100">
                         Audit Vidéo APK
                       </div>
-                      <div className="font-mono text-[11px] tabular-nums text-slate-400">
+                      <div className="font-mono text-[11px] tabular-nums text-zinc-400">
                         {isAppLaunched ? `Clip #${String(currentVideoIndex).padStart(2, '0')}` : 'Veille'}
                       </div>
                     </div>
 
-                    <div className="my-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-slate-800 bg-slate-950/90 p-4 text-center">
+                    <div className="my-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-zinc-800 bg-[#0A0E17] p-4 text-center">
                       <Video
                         className={`h-8 w-8 ${
-                          isAppLaunched ? 'text-blue-400' : 'text-slate-600'
+                          isAppLaunched ? 'text-[#F3C644]' : 'text-zinc-600'
                         }`}
                         aria-hidden="true"
                       />
-                      <div className="mt-2.5 text-xs font-medium text-slate-200">
+                      <div className="mt-2.5 text-xs font-medium text-zinc-200">
                         {isAppLaunched
                           ? `Vidéo en file d’audit #${currentVideoIndex}`
                           : 'Émulateur prêt (API ' + config.androidApiLevel + ')'}
                       </div>
-                      <div className="mt-1 font-mono text-[11px] text-slate-400">
+                      <div className="mt-1 font-mono text-[11px] text-zinc-400">
                         {activeStep ? activeStep.label : "En attente du lancement de l'APK"}
                       </div>
-                      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
                         <div
-                          className="h-full bg-blue-500 transition-all duration-300"
+                          className="h-full bg-[#F3C644] transition-all duration-300"
                           style={{
                             width: isAppLaunched
                               ? `${Math.min(100, Math.round((auditedCount / Math.max(1, config.auditLoopCount)) * 100))}%`
@@ -342,8 +338,8 @@ export function AndroidSimulator({
                       <div
                         className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold transition-transform ${
                           isAuditingTapNow
-                            ? 'bg-emerald-500 text-slate-950 scale-[0.97]'
-                            : 'bg-blue-600 text-white'
+                            ? 'bg-emerald-500 text-zinc-950 scale-[0.97]'
+                            : 'bg-[#F3C644] text-[#111113]'
                         }`}
                       >
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -353,7 +349,7 @@ export function AndroidSimulator({
                         className={`flex items-center justify-center rounded-lg border px-3 py-2 text-xs font-medium transition-transform ${
                           isConfirmTapNow
                             ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200 scale-[0.97]'
-                            : 'border-slate-700 bg-slate-800/80 text-slate-300'
+                            : 'border-zinc-700 bg-zinc-800/80 text-zinc-300'
                         }`}
                       >
                         Confirmer / Suivant
@@ -363,7 +359,6 @@ export function AndroidSimulator({
                 </>
               )}
 
-              {/* Interactive AFree UI hotspots from Run #15 */}
               {isUsingAfreeCapture &&
                 showHotspots &&
                 AFREE_ELEMENTS.map((el) => {
@@ -393,13 +388,12 @@ export function AndroidSimulator({
                           ? 'border-emerald-400 bg-emerald-400/25'
                           : recordingMode
                           ? 'border-red-400/75 bg-red-500/10 hover:border-emerald-400 hover:bg-emerald-400/25'
-                          : 'border-sky-300/60 bg-sky-400/10 hover:border-sky-300 hover:bg-sky-400/25'
+                          : 'border-amber-300/60 bg-amber-400/10 hover:border-amber-300 hover:bg-amber-400/25'
                       }`}
                     />
                   );
                 })}
 
-              {/* Saved tap coordinate markers */}
               {coordSteps.map((step, i) => {
                 const xPct = ((step.x ?? 540) / config.screenWidth) * 100;
                 const yPct = ((step.y ?? 1800) / config.screenHeight) * 100;
@@ -412,7 +406,7 @@ export function AndroidSimulator({
                     className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-full border font-mono text-[10px] font-bold ${
                       selected
                         ? 'border-white bg-blue-600 text-white ring-4 ring-blue-500/40'
-                        : 'border-amber-300 bg-amber-500/90 text-slate-950'
+                        : 'border-amber-300 bg-[#F3C644] text-[#111113]'
                     }`}
                   >
                     {i + 1}
@@ -420,7 +414,6 @@ export function AndroidSimulator({
                 );
               })}
 
-              {/* Tap ripple animation */}
               {tapEffect && (
                 <div
                   key={tapEffect.key}
@@ -431,8 +424,7 @@ export function AndroidSimulator({
             </div>
           </div>
 
-          {/* Live element readout below phone frame */}
-          <div className="mt-2 min-h-[18px] text-center font-mono text-[11px] text-slate-600">
+          <div className="mt-2 min-h-[18px] text-center font-mono text-[11px] text-zinc-600 dark:text-slate-300">
             {hoveredEl ? (
               <span>
                 {hoveredEl.label}
@@ -441,35 +433,35 @@ export function AndroidSimulator({
                 {` · (${hoveredEl.center.x}, ${hoveredEl.center.y})`}
               </span>
             ) : lastClickedLabel ? (
-              <span className="text-emerald-700">Dernier clic : {lastClickedLabel}</span>
+              <span className="text-emerald-700 dark:text-emerald-400">Dernier clic : {lastClickedLabel}</span>
             ) : isUsingAfreeCapture ? (
-              <span className="text-slate-400">
-                Capture Run #15 (1080×2400) — survolez ou cliquez un bouton
+              <span className="text-zinc-400 dark:text-slate-500">
+                Capture Run #15 (1080×2400) : survolez ou cliquez un bouton
               </span>
             ) : null}
           </div>
         </div>
 
         {/* Simulation metrics row */}
-        <div className="mt-3 grid grid-cols-3 divide-x divide-slate-200 rounded-lg border border-slate-200 bg-slate-50 py-2 text-center">
-          <div className="px-2">
-            <div className="text-[11px] text-slate-500">Vidéos auditées</div>
+        <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-xl bg-[#F8F8FA] dark:border dark:border-white/[0.07] dark:bg-[#141727] px-2 py-2">
+            <div className="text-[11px] text-zinc-500 dark:text-slate-400">Vidéos auditées</div>
             <div
               data-testid="audited-counter"
-              className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-900"
+              className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#111113] dark:text-white"
             >
               {auditedCount} / {config.auditLoopCount}
             </div>
           </div>
-          <div className="px-2">
-            <div className="text-[11px] text-slate-500">Vidéo active</div>
-            <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-slate-900">
+          <div className="rounded-xl bg-[#F8F8FA] dark:border dark:border-white/[0.07] dark:bg-[#141727] px-2 py-2">
+            <div className="text-[11px] text-zinc-500 dark:text-slate-400">Vidéo active</div>
+            <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#111113] dark:text-white">
               #{String(currentVideoIndex).padStart(2, '0')}
             </div>
           </div>
-          <div className="px-2">
-            <div className="text-[11px] text-slate-500">État</div>
-            <div className="mt-0.5 text-xs font-semibold text-slate-900">
+          <div className="rounded-xl bg-[#F8F8FA] dark:border dark:border-white/[0.07] dark:bg-[#141727] px-2 py-2">
+            <div className="text-[11px] text-zinc-500 dark:text-slate-400">État</div>
+            <div className="mt-0.5 text-xs font-semibold text-[#111113] dark:text-white">
               {recordingMode
                 ? 'Enregistrement'
                 : isRunning
@@ -482,37 +474,37 @@ export function AndroidSimulator({
         </div>
       </section>
 
-      {/* Live ADB / UIAutomator simulation logs */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="flex items-center justify-between pb-2.5 border-b border-slate-200">
-          <h3 className="text-xs font-semibold text-slate-700">
+      {/* Live ADB / UIAutomator simulation logs in obsidian frame */}
+      <section className="bento-card overflow-hidden !bg-[#0A0E17]">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#0F1523] px-5 py-2.5">
+          <h3 className="text-xs font-semibold text-zinc-200">
             Journal d’exécution ADB / UIAutomator2
           </h3>
-          <span className="font-mono text-[11px] tabular-nums text-slate-400">
+          <span className="font-mono text-[11px] tabular-nums text-zinc-400">
             {logs.length} entrée(s)
           </span>
         </div>
         <div
           data-testid="simulation-logs"
-          className="mt-2.5 max-h-44 overflow-y-auto space-y-1 font-mono text-xs"
+          className="terminal-scroll max-h-44 overflow-y-auto px-5 py-3 space-y-1 font-mono text-xs"
         >
           {logs.length === 0 ? (
-            <p className="py-3 text-slate-400">
+            <p className="py-2 text-zinc-400">
               Cliquez sur un bouton AFree ou sur « Simuler » pour tester votre séquence.
             </p>
           ) : (
             logs.map((entry) => (
               <div key={entry.id} className="flex items-start gap-2 leading-relaxed">
-                <span className="shrink-0 tabular-nums text-slate-400">{entry.timestamp}</span>
+                <span className="shrink-0 tabular-nums text-zinc-500">{entry.timestamp}</span>
                 <span
                   className={
                     entry.level === 'success'
-                      ? 'text-emerald-700'
+                      ? 'text-emerald-400'
                       : entry.level === 'action'
-                      ? 'text-blue-700'
+                      ? 'text-amber-300'
                       : entry.level === 'warn'
-                      ? 'text-amber-700'
-                      : 'text-slate-700'
+                      ? 'text-orange-300'
+                      : 'text-zinc-300'
                   }
                 >
                   {entry.message}

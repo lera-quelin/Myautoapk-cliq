@@ -94,14 +94,14 @@ export function StepBuilder({
   return (
     <div className="space-y-6">
       {/* Application Android cible */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
+      <section className="bento-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-white">
               Application Android cible
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
-              Importez votre <span className="font-mono text-xs">app.apk</span> pour détecter automatiquement son identifiant, ou saisissez-le ci-dessous.
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-slate-400">
+              Importez votre <span className="font-mono text-zinc-700 dark:text-slate-200">app.apk</span> pour détecter automatiquement son identifiant, ou saisissez-le ci-dessous.
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
@@ -116,9 +116,9 @@ export function StepBuilder({
             <button
               type="button"
               onClick={() => apkInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] px-3.5 py-2 text-xs font-medium text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] transition-colors whitespace-nowrap shrink-0"
             >
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              <Upload className="h-3.5 w-3.5 text-zinc-600 dark:text-slate-300" aria-hidden="true" />
               <span>Analyser app.apk</span>
             </button>
           </div>
@@ -127,9 +127,9 @@ export function StepBuilder({
         {apkStatus && (
           <div className="mt-3 text-xs">
             {apkStatus.error ? (
-              <p className="text-red-600">{apkStatus.fileName} · {apkStatus.error}</p>
+              <p className="text-red-600 dark:text-rose-400">{apkStatus.fileName} · {apkStatus.error}</p>
             ) : (
-              <p className="text-emerald-700">
+              <p className="text-emerald-700 dark:text-emerald-400">
                 {apkStatus.fileName} analysé · Package{' '}
                 <span className="font-mono">{apkStatus.meta?.packageName ?? 'inconnu'}</span> · Activité{' '}
                 <span className="font-mono">{apkStatus.meta?.mainActivity ?? 'inconnue'}</span>
@@ -141,7 +141,7 @@ export function StepBuilder({
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1.45fr_0.65fr]">
           <div>
-            <label htmlFor="apk-package-name" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="apk-package-name" className="block text-xs font-medium text-zinc-700 dark:text-slate-300">
               Package ID Android
             </label>
             <input
@@ -150,15 +150,15 @@ export function StepBuilder({
               value={config.packageName}
               onChange={(e) => onUpdateConfig({ packageName: e.target.value })}
               placeholder="com.exemple.videoaudit"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="mt-1.5 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-3 py-2 font-mono text-sm text-[#111113] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
             />
             {issueForField('packageName') && (
-              <p className="mt-1 text-xs text-red-600">{issueForField('packageName')}</p>
+              <p className="mt-1 text-xs text-red-600 dark:text-rose-400">{issueForField('packageName')}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="apk-main-activity" className="block text-xs font-medium text-slate-700">
+            <label htmlFor="apk-main-activity" className="block text-xs font-medium text-zinc-700 dark:text-slate-300">
               Activité principale
             </label>
             <input
@@ -167,16 +167,16 @@ export function StepBuilder({
               value={config.mainActivity}
               onChange={(e) => onUpdateConfig({ mainActivity: e.target.value })}
               placeholder=".MainActivity"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="mt-1.5 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-3 py-2 font-mono text-sm text-[#111113] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
             />
             {issueForField('mainActivity') && (
-              <p className="mt-1 text-xs text-red-600">{issueForField('mainActivity')}</p>
+              <p className="mt-1 text-xs text-red-600 dark:text-rose-400">{issueForField('mainActivity')}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="apk-loop-count" className="block text-xs font-medium text-slate-700">
-              Vidéos à auditer par session
+            <label htmlFor="apk-loop-count" className="block text-xs font-medium text-zinc-700 dark:text-slate-300">
+              Vidéos par session
             </label>
             <input
               id="apk-loop-count"
@@ -189,47 +189,57 @@ export function StepBuilder({
                   auditLoopCount: Math.max(1, Number.parseInt(e.target.value || '1', 10) || 1),
                 })
               }
-              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono tabular-nums text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="mt-1.5 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-3 py-2 font-mono tabular-nums text-sm text-[#111113] dark:text-white focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
             />
             {issueForField('auditLoopCount') && (
-              <p className="mt-1 text-xs text-red-600">{issueForField('auditLoopCount')}</p>
+              <p className="mt-1 text-xs text-red-600 dark:text-rose-400">{issueForField('auditLoopCount')}</p>
             )}
           </div>
         </div>
       </section>
 
       {/* Séquence d'actions automatisées */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
+      <section className="bento-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-black/[0.05] dark:border-white/[0.07]">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-white">
               Séquence d’actions automatiques
             </h2>
-            <p className="mt-0.5 text-sm text-slate-500">
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-slate-400">
               Définissez le démarrage initial puis les clics répétés pour chaque vidéo auditée.
             </p>
           </div>
-          <span className="text-xs text-slate-500 tabular-nums">
-            {config.steps.filter((s) => !s.inAuditLoop).length} init ·{' '}
-            {config.steps.filter((s) => s.inAuditLoop).length} boucle
-          </span>
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="text-xs text-zinc-500 dark:text-slate-400 font-mono tabular-nums">
+              {config.steps.filter((s) => !s.inAuditLoop).length} init ·{' '}
+              {config.steps.filter((s) => s.inAuditLoop).length} boucle
+            </span>
+            <button
+              type="button"
+              onClick={onRestorePreset}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] px-3 py-1.5 text-xs font-medium text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] transition-colors whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="h-3 w-3 text-zinc-600 dark:text-slate-300" aria-hidden="true" />
+              <span>Restaurer le modèle</span>
+            </button>
+          </div>
         </div>
 
-        <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs text-slate-700">
-          Mode <span className="font-medium text-slate-900">Shorts uniquement</span> : vérifie si déjà liké (cœur orange), sinon clique J’aime, puis clique <span className="font-medium text-slate-900">Actualiser (haut droite)</span> et relance automatiquement toutes les 45 min.
+        <div className="mt-3 rounded-2xl bg-[#F8F8FA] dark:border dark:border-white/[0.06] dark:bg-[#141727] px-4 py-2.5 text-xs text-zinc-600 dark:text-slate-300">
+          Mode <span className="font-semibold text-[#111113] dark:text-white">Shorts uniquement</span> : vérifie si déjà liké (cœur orange), sinon clique J’aime, puis clique <span className="font-semibold text-[#111113] dark:text-white">Actualiser (haut droite)</span> et relance automatiquement toutes les 45 min.
         </div>
 
         {config.steps.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-sm font-medium text-slate-900">Aucune étape configurée</p>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="text-sm font-medium text-[#111113] dark:text-white">Aucune étape configurée</p>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-slate-400">
               Ajoutez une action ci-dessous ou restaurez la séquence d’audit vidéo par défaut.
             </p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => onAddStep('launch_app')}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#111113] dark:bg-[#8B5CF6] px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 dark:hover:bg-[#7C3AED] transition-colors whitespace-nowrap shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Ajouter un lancement</span>
@@ -237,7 +247,7 @@ export function StepBuilder({
               <button
                 type="button"
                 onClick={onRestorePreset}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] px-4 py-2 text-xs font-medium text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] transition-colors whitespace-nowrap shrink-0"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Restaurer le modèle vidéo</span>
@@ -245,7 +255,7 @@ export function StepBuilder({
             </div>
           </div>
         ) : (
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
             {config.steps.map((step, index) => {
               const meta = STEP_TYPE_META[step.type];
               const stepIssue = issueForField(`step:${step.id}`);
@@ -257,23 +267,23 @@ export function StepBuilder({
                   key={step.id}
                   data-testid="step-row"
                   className={`py-4 transition-colors ${
-                    isSimActive ? 'bg-blue-50/60 -mx-5 px-5' : ''
+                    isSimActive ? 'bg-amber-50/50 dark:bg-violet-500/15 -mx-6 px-6' : ''
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-3">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-xs font-semibold tabular-nums text-slate-700">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F4F6] dark:bg-[#1E2338] dark:border dark:border-white/10 font-mono text-xs font-semibold tabular-nums text-[#111113] dark:text-slate-200">
                         {index + 1}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                          <span className="font-medium text-slate-700">{meta.shortLabel}</span>
+                        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-slate-400">
+                          <span className="font-medium text-zinc-700 dark:text-slate-300">{meta.shortLabel}</span>
                           <span aria-hidden="true">·</span>
                           <span>{step.inAuditLoop ? "Boucle d'audit vidéo" : 'Démarrage unique'}</span>
                           {isSimActive && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="font-medium text-blue-700">En cours</span>
+                              <span className="font-semibold text-amber-600 dark:text-[#F3C644]">En cours</span>
                             </>
                           )}
                         </div>
@@ -282,7 +292,7 @@ export function StepBuilder({
                           aria-label={`Libellé de l'étape ${index + 1}`}
                           value={step.label}
                           onChange={(e) => onUpdateStep(step.id, { label: e.target.value })}
-                          className="mt-1 w-full rounded-md border border-transparent bg-transparent px-1.5 py-0.5 -ml-1.5 text-sm font-medium text-slate-900 hover:border-slate-200 focus:border-blue-600 focus:bg-white focus:outline-none"
+                          className="mt-1 w-full rounded-lg border border-transparent bg-transparent px-1.5 py-0.5 -ml-1.5 text-sm font-medium text-[#111113] dark:text-white hover:border-black/[0.08] dark:hover:border-white/10 focus:bg-white dark:focus:bg-[#141727] focus:outline-none"
                         />
                       </div>
                     </div>
@@ -292,10 +302,10 @@ export function StepBuilder({
                         type="button"
                         onClick={() => onUpdateStep(step.id, { inAuditLoop: !step.inAuditLoop })}
                         aria-label={`Basculer mode boucle pour ${step.label}`}
-                        className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                        className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                           step.inAuditLoop
-                            ? 'border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                            ? 'bg-[#F3C644] text-[#111113] font-semibold'
+                            : 'bg-[#F4F4F6] dark:bg-[#1E2338] dark:border dark:border-white/10 text-zinc-700 dark:text-slate-300 hover:bg-[#EBEBED] dark:hover:bg-[#262C46]'
                         }`}
                       >
                         {step.inAuditLoop ? 'Dans la boucle' : 'Init unique'}
@@ -305,7 +315,7 @@ export function StepBuilder({
                         disabled={index === 0}
                         onClick={() => onMoveStep(index, -1)}
                         aria-label={`Monter l'étape ${step.label}`}
-                        className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 disabled:pointer-events-none"
+                        className="rounded-full p-1.5 text-zinc-500 dark:text-slate-400 hover:bg-[#F4F4F6] dark:hover:bg-white/10 hover:text-[#111113] dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none"
                       >
                         <ArrowUp className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -314,7 +324,7 @@ export function StepBuilder({
                         disabled={index === config.steps.length - 1}
                         onClick={() => onMoveStep(index, 1)}
                         aria-label={`Descendre l'étape ${step.label}`}
-                        className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 disabled:pointer-events-none"
+                        className="rounded-full p-1.5 text-zinc-500 dark:text-slate-400 hover:bg-[#F4F4F6] dark:hover:bg-white/10 hover:text-[#111113] dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none"
                       >
                         <ArrowDown className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -322,7 +332,7 @@ export function StepBuilder({
                         type="button"
                         onClick={() => onRemoveStep(step.id)}
                         aria-label={`Supprimer l'étape ${step.label}`}
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        className="rounded-full p-1.5 text-zinc-400 dark:text-slate-400 hover:bg-red-50 dark:hover:bg-rose-500/15 hover:text-red-600 dark:hover:text-rose-400"
                       >
                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -332,18 +342,18 @@ export function StepBuilder({
                   {/* Step specific parameters */}
                   <div className="mt-3 pl-10">
                     {step.type === 'login_afree' && (
-                      <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
-                        <p className="text-xs text-slate-600">
-                          Séquence : <span className="font-medium text-slate-900">{step.profileTabText ?? 'Profile'}</span> →{' '}
-                          <span className="font-medium text-slate-900">{step.signInButtonText ?? 'Sign in'}</span> → Email &amp; Mot de passe → calcul{' '}
-                          <span className="font-medium text-slate-900">« {step.captchaHintText ?? 'Solve the sum'} »</span> →{' '}
-                          <span className="font-medium text-slate-900">{step.signInButtonText ?? 'Sign in'}</span>.
+                      <div className="space-y-3 rounded-2xl bg-[#F8F8FA] dark:border dark:border-white/[0.06] dark:bg-[#141727] p-3.5">
+                        <p className="text-xs text-zinc-600 dark:text-slate-300">
+                          Séquence : <span className="font-medium text-[#111113] dark:text-white">{step.profileTabText ?? 'Profile'}</span> →{' '}
+                          <span className="font-medium text-[#111113] dark:text-white">{step.signInButtonText ?? 'Sign in'}</span> → Email et mot de passe → calcul{' '}
+                          <span className="font-medium text-[#111113] dark:text-white">« {step.captchaHintText ?? 'Solve the sum'} »</span> →{' '}
+                          <span className="font-medium text-[#111113] dark:text-white">{step.signInButtonText ?? 'Sign in'}</span>.
                         </p>
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                           <div>
                             <label
                               htmlFor={`email-secret-${step.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-600 dark:text-slate-400"
                             >
                               Secret GitHub (Email)
                             </label>
@@ -354,13 +364,13 @@ export function StepBuilder({
                               onChange={(e) =>
                                 onUpdateStep(step.id, { emailSecretName: e.target.value.toUpperCase() })
                               }
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1C2138] px-2.5 py-1.5 font-mono text-xs text-[#111113] dark:text-white focus:outline-none"
                             />
                           </div>
                           <div>
                             <label
                               htmlFor={`pw-secret-${step.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-600 dark:text-slate-400"
                             >
                               Secret GitHub (Mot de passe)
                             </label>
@@ -371,7 +381,7 @@ export function StepBuilder({
                               onChange={(e) =>
                                 onUpdateStep(step.id, { passwordSecretName: e.target.value.toUpperCase() })
                               }
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1C2138] px-2.5 py-1.5 font-mono text-xs text-[#111113] dark:text-white focus:outline-none"
                             />
                           </div>
                         </div>
@@ -379,7 +389,7 @@ export function StepBuilder({
                           <div>
                             <label
                               htmlFor={`profile-tab-${step.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-600 dark:text-slate-400"
                             >
                               Onglet initial
                             </label>
@@ -390,13 +400,13 @@ export function StepBuilder({
                               onChange={(e) =>
                                 onUpdateStep(step.id, { profileTabText: e.target.value })
                               }
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1C2138] px-2.5 py-1.5 text-xs text-[#111113] dark:text-white focus:outline-none"
                             />
                           </div>
                           <div>
                             <label
                               htmlFor={`signin-btn-${step.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-600 dark:text-slate-400"
                             >
                               Bouton connexion
                             </label>
@@ -407,13 +417,13 @@ export function StepBuilder({
                               onChange={(e) =>
                                 onUpdateStep(step.id, { signInButtonText: e.target.value })
                               }
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1C2138] px-2.5 py-1.5 text-xs text-[#111113] dark:text-white focus:outline-none"
                             />
                           </div>
                           <div>
                             <label
                               htmlFor={`captcha-hint-${step.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-600 dark:text-slate-400"
                             >
                               Libellé captcha
                             </label>
@@ -424,25 +434,25 @@ export function StepBuilder({
                               onChange={(e) =>
                                 onUpdateStep(step.id, { captchaHintText: e.target.value })
                               }
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1C2138] px-2.5 py-1.5 text-xs text-[#111113] dark:text-white focus:outline-none"
                             />
                           </div>
                         </div>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-zinc-500 dark:text-slate-400">
                           Vos identifiants ne sont jamais stockés ici ni dans le dépôt : ajoutez{' '}
-                          <span className="font-mono">{step.emailSecretName ?? 'AFREE_EMAIL'}</span> et{' '}
-                          <span className="font-mono">{step.passwordSecretName ?? 'AFREE_PASSWORD'}</span> dans GitHub → Settings → Secrets.
+                          <span className="font-mono text-zinc-700 dark:text-slate-200">{step.emailSecretName ?? 'AFREE_EMAIL'}</span> et{' '}
+                          <span className="font-mono text-zinc-700 dark:text-slate-200">{step.passwordSecretName ?? 'AFREE_PASSWORD'}</span> dans GitHub (Settings / Secrets).
                         </p>
                       </div>
                     )}
 
                     {step.type === 'like_unliked' && (
-                      <div className="space-y-2.5 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                      <div className="space-y-2.5 rounded-2xl bg-[#F8F8FA] dark:border dark:border-white/[0.06] dark:bg-[#141727] p-3.5">
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                           <div>
                             <label
                               htmlFor={`like-resid-${step.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-600 dark:text-slate-400"
                             >
                               Resource-ID cœur
                             </label>
@@ -454,13 +464,13 @@ export function StepBuilder({
                                 onUpdateStep(step.id, { resourceId: e.target.value })
                               }
                               placeholder="short-like"
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1C2138] px-2.5 py-1.5 font-mono text-xs text-[#111113] dark:text-white focus:outline-none"
                             />
                           </div>
                           <div>
                             <label
                               htmlFor={`like-watch-${step.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-600 dark:text-slate-400"
                             >
                               Lecture min (s)
                             </label>
@@ -475,13 +485,13 @@ export function StepBuilder({
                                   minWatchSec: Math.max(1, Number.parseInt(e.target.value || '1', 10) || 1),
                                 })
                               }
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono tabular-nums text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1C2138] px-2.5 py-1.5 font-mono tabular-nums text-xs text-[#111113] dark:text-white focus:outline-none"
                             />
                           </div>
                           <div>
                             <label
                               htmlFor={`like-wait-${step.id}`}
-                              className="block text-[11px] font-medium text-slate-600"
+                              className="block text-[11px] font-medium text-zinc-600 dark:text-slate-400"
                             >
                               Attente cœur actif (s)
                             </label>
@@ -496,11 +506,11 @@ export function StepBuilder({
                                   maxWaitSec: Math.max(5, Number.parseInt(e.target.value || '5', 10) || 5),
                                 })
                               }
-                              className="mt-1 w-full rounded-md border border-slate-300 bg-white px-2.5 py-1 font-mono tabular-nums text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-black/[0.08] dark:border-white/10 bg-white dark:bg-[#1C2138] px-2.5 py-1.5 font-mono tabular-nums text-xs text-[#111113] dark:text-white focus:outline-none"
                             />
                           </div>
                         </div>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-zinc-500 dark:text-slate-400">
                           Attend que le bouton J’aime soit non grisé, ignore si déjà en cœur blanc sur cercle orange, sinon clique.
                         </p>
                       </div>
@@ -510,7 +520,7 @@ export function StepBuilder({
                       <div className="flex flex-wrap items-center gap-3">
                         <label
                           htmlFor={`text-${step.id}`}
-                          className="text-xs font-medium text-slate-600"
+                          className="text-xs font-medium text-zinc-600 dark:text-slate-400"
                         >
                           Texte exact du bouton :
                         </label>
@@ -520,7 +530,7 @@ export function StepBuilder({
                           value={step.targetText ?? ''}
                           onChange={(e) => onUpdateStep(step.id, { targetText: e.target.value })}
                           placeholder="Auditer la vidéo"
-                          className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                          className="w-full max-w-xs rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-3 py-1.5 text-xs text-[#111113] dark:text-white focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
                         />
                       </div>
                     )}
@@ -529,7 +539,7 @@ export function StepBuilder({
                       <div className="flex flex-wrap items-center gap-3">
                         <label
                           htmlFor={`resid-${step.id}`}
-                          className="text-xs font-medium text-slate-600"
+                          className="text-xs font-medium text-zinc-600 dark:text-slate-400"
                         >
                           Resource-ID Android :
                         </label>
@@ -539,7 +549,7 @@ export function StepBuilder({
                           value={step.resourceId ?? ''}
                           onChange={(e) => onUpdateStep(step.id, { resourceId: e.target.value })}
                           placeholder="btn_audit_video"
-                          className="w-full max-w-xs rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                          className="w-full max-w-xs rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-3 py-1.5 font-mono text-xs text-[#111113] dark:text-white focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
                         />
                       </div>
                     )}
@@ -547,7 +557,7 @@ export function StepBuilder({
                     {step.type === 'tap_coords' && (
                       <div className="flex flex-wrap items-center gap-3">
                         <div className="flex items-center gap-1.5">
-                          <label htmlFor={`x-${step.id}`} className="text-xs text-slate-600">
+                          <label htmlFor={`x-${step.id}`} className="text-xs text-zinc-600 dark:text-slate-400">
                             X
                           </label>
                           <input
@@ -561,11 +571,11 @@ export function StepBuilder({
                                 x: Number.parseInt(e.target.value || '0', 10) || 0,
                               })
                             }
-                            className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono tabular-nums text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            className="w-20 rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-2.5 py-1.5 font-mono tabular-nums text-xs text-[#111113] dark:text-white focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
                           />
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <label htmlFor={`y-${step.id}`} className="text-xs text-slate-600">
+                          <label htmlFor={`y-${step.id}`} className="text-xs text-zinc-600 dark:text-slate-400">
                             Y
                           </label>
                           <input
@@ -579,16 +589,16 @@ export function StepBuilder({
                                 y: Number.parseInt(e.target.value || '0', 10) || 0,
                               })
                             }
-                            className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono tabular-nums text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                            className="w-20 rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-2.5 py-1.5 font-mono tabular-nums text-xs text-[#111113] dark:text-white focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
                           />
                         </div>
                         <button
                           type="button"
                           onClick={() => onTogglePickCoords(step.id)}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                             isPicking
-                              ? 'border-blue-600 bg-blue-600 text-white'
-                              : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                              ? 'bg-[#111113] dark:bg-[#8B5CF6] text-white'
+                              : 'bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46]'
                           }`}
                         >
                           <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
@@ -601,7 +611,7 @@ export function StepBuilder({
                       <div className="flex flex-wrap items-center gap-3">
                         <label
                           htmlFor={`wait-${step.id}`}
-                          className="text-xs font-medium text-slate-600"
+                          className="text-xs font-medium text-zinc-600 dark:text-slate-400"
                         >
                           Durée (secondes) :
                         </label>
@@ -616,7 +626,7 @@ export function StepBuilder({
                               durationSec: Math.max(1, Number.parseInt(e.target.value || '1', 10) || 1),
                             })
                           }
-                          className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono tabular-nums text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                          className="w-24 rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-2.5 py-1.5 font-mono tabular-nums text-xs text-[#111113] dark:text-white focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
                         />
                       </div>
                     )}
@@ -625,7 +635,7 @@ export function StepBuilder({
                       <div className="flex flex-wrap items-center gap-3">
                         <label
                           htmlFor={`swipe-${step.id}`}
-                          className="text-xs font-medium text-slate-600"
+                          className="text-xs font-medium text-zinc-600 dark:text-slate-400"
                         >
                           Direction :
                         </label>
@@ -637,7 +647,7 @@ export function StepBuilder({
                               swipeDirection: e.target.value as 'up' | 'down' | 'left' | 'right',
                             })
                           }
-                          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                          className="rounded-xl border border-black/[0.08] dark:border-white/10 bg-[#F8F8FA] dark:bg-[#141727] px-3 py-1.5 text-xs text-[#111113] dark:text-white focus:bg-white dark:focus:bg-[#1C2138] focus:outline-none"
                         >
                           <option value="up">Vers le haut (vidéo suivante)</option>
                           <option value="down">Vers le bas (vidéo précédente)</option>
@@ -647,7 +657,7 @@ export function StepBuilder({
                       </div>
                     )}
 
-                    {stepIssue && <p className="mt-1.5 text-xs text-red-600">{stepIssue}</p>}
+                    {stepIssue && <p className="mt-1.5 text-xs text-red-600 dark:text-rose-400">{stepIssue}</p>}
                   </div>
                 </div>
               );
@@ -656,17 +666,17 @@ export function StepBuilder({
         )}
 
         {/* Quick add toolbar */}
-        <div className="mt-4 border-t border-slate-200 pt-4">
-          <div className="text-xs font-medium text-slate-600 mb-2.5">Ajouter une étape :</div>
+        <div className="mt-4 border-t border-black/[0.05] dark:border-white/[0.07] pt-4">
+          <div className="text-xs font-medium text-zinc-600 dark:text-slate-300 mb-2.5">Ajouter une étape :</div>
           <div className="flex flex-wrap gap-2">
             {STEP_TYPES_ORDER.map((type) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => onAddStep(type)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F6] dark:border dark:border-white/10 dark:bg-[#1E2338] px-3.5 py-1.5 text-xs font-medium text-[#111113] dark:text-slate-200 hover:bg-[#EBEBED] dark:hover:bg-[#262C46] transition-colors whitespace-nowrap shrink-0"
               >
-                <Plus className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <Plus className="h-3.5 w-3.5 text-zinc-500 dark:text-slate-400" aria-hidden="true" />
                 <span>{STEP_TYPE_META[type].title}</span>
               </button>
             ))}

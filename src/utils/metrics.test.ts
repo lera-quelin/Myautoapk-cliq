@@ -2,13 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   INITIAL_VERIFIED_RUNS,
+  aggregateByDate,
+  aggregateByTimeSlot,
   aggregateMetrics,
   buildCsvExport,
+  buildDivergingHistogramData,
   clicksToStars,
   clicksToUsdt,
   computeNewLikeRatePct,
   computeTargetEstimate,
   filterLogLines,
+  formatRunSlotWindow,
+  getDateKey,
+  getHourOfDay,
   mergeGitHubRuns,
   parseAuditLogText,
   starsToUsdt,
@@ -161,4 +167,119 @@ test('filterLogLines filters by category and search query', () => {
   assert.equal(filterLogLines(sample, 'profile').length, 1);
   assert.equal(filterLogLines(sample, 'confirmed', 'ovale').length, 1);
   assert.equal(filterLogLines(sample, 'all', '124.5').length, 1);
+});
+
+test('aggregateByDate and aggregateByTimeSlot group confirmed likes accurately by date and slot', () => {
+  const sampleRuns = [
+    ...INITIAL_VERIFIED_RUNS,
+    {
+      id: '999001',
+      runNumber: 79,
+      workflow: 'shorts' as const,
+      name: 'Daily APK Shorts Videos Audit',
+      status: 'success' as const,
+      startedAt: '2027-01-01T04:29:14Z',
+      completedAt: '2027-01-01T05:10:27Z',
+      durationSec: 2473,
+      activeBotSec: 2400,
+      likedConfirmed: 18,
+      alreadyLiked: 177,
+      likedUnconfirmed: 0,
+      processed: 195,
+      proofCaptures: 195,
+      errors: 0,
+      avgOrangePct: 74,
+      url: 'https://github.com/lera-quelin/Myautoapk-cliq/actions/runs/999001',
+      source: 'live_telemetry' as const,
+    },
+    {
+      id: '999002',
+      runNumber: 24,
+      workflow: 'videos' as const,
+      name: 'Daily APK Feed Videos Audit',
+      status: 'success' as const,
+      startedAt: '2027-01-01T04:07:05Z',
+      completedAt: '2027-01-01T04:48:23Z',
+      durationSec: 2478,
+      activeBotSec: 2400,
+      likedConfirmed: 3,
+      alreadyLiked: 114,
+      likedUnconfirmed: 0,
+      processed: 117,
+      proofCaptures: 117,
+      errors: 0,
+      avgOrangePct: 58,
+      url: 'https://github.com/lera-quelin/Myautoapk-cliq/actions/runs/999002',
+      source: 'live_telemetry' as const,
+    },
+  ];
+
+  assert.equal(getDateKey('2027-01-01T04:29:14Z', 'UTC'), '2027-01-01');
+  assert.equal(getHourOfDay('2027-01-01T04:29:14Z', 'UTC'), 4);
+  assert.equal(
+    formatRunSlotWindow(
+      {
+        startedAt: '2027-01-01T04:29:14Z',
+        completedAt: '2027-01-01T05:10:27Z',
+        activeBotSec: 2400,
+        status: 'success',
+      },
+      'UTC'
+    ),
+    '04:29 - 05:10'
+  );
+
+  const byDate = aggregateByDate(sampleRuns, 'UTC');
+  assert.equal(byDate.length, 2);
+  assert.equal(byDate[0].dateKey, '2027-01-01');
+  assert.equal(byDate[0].likedConfirmed, 21);
+  assert.equal(byDate[0].shortsConfirmed, 18);
+  assert.equal(byDate[0].videosConfirmed, 3);
+  assert.equal(byDate[0].stars, 2.1);
+  assert.equal(byDate[0].usdt, 0.0021);
+  assert.equal(byDate[1].dateKey, '2026-12-31');
+  assert.equal(byDate[1].likedConfirmed, 176);
+
+  const slots1h = aggregateByTimeSlot(sampleRuns, 1, 'UTC');
+  assert.equal(slots1h.length, 24);
+  assert.equal(slots1h[4].label, '04h-05h');
+  assert.equal(slots1h[4].likedConfirmed, 21);
+  assert.equal(slots1h[4].shortsConfirmed, 18);
+  assert.equal(slots1h[4].videosConfirmed, 3);
+  assert.equal(slots1h[4].runCount, 2);
+
+  assert.equal(slots1h[10].label, '10h-11h');
+  assert.equal(slots1h[10].likedConfirmed, 62); // #36 (40) + #37 (22)
+
+  const slots2h = aggregateByTimeSlot(sampleRuns, 2, 'UTC');
+  assert.equal(slots2h.length, 12);
+  assert.equal(slots2h[5].label, '10h-12h');
+  assert.equal(slots2h[5].likedConfirmed, 80); // #36 (40) + #37 (22) + #38 (18) + #1 (0)
+});
+
+test('buildDivergingHistogramData returns positive confirmed and negative already-liked values by run and by slot', () => {
+  const byRun = buildDivergingHistogramData(INITIAL_VERIFIED_RUNS, 'by_run', { maxRuns: 10 });
+  // Excludes cancelled run #1 with 0/0, keeps 4 measured runs in chronological order (#35 -> #38)
+  assert.equal(byRun.length, 4);
+  assert.equal(byRun[0].label, '#35');
+  assert.equal(byRun[0].positive, 96);
+  assert.equal(byRun[0].negative, 136);
+  assert.equal(byRun[3].label, '#38');
+  assert.equal(byRun[3].positive, 18);
+  assert.equal(byRun[3].negative, 227);
+
+  const bySlot1h = buildDivergingHistogramData(INITIAL_VERIFIED_RUNS, 'by_slot', {
+    slotHours: 1,
+    timeZone: 'UTC',
+  });
+  assert.equal(bySlot1h.length, 3);
+  assert.equal(bySlot1h[0].label, '09h');
+  assert.equal(bySlot1h[0].positive, 96);
+  assert.equal(bySlot1h[0].negative, 136);
+  assert.equal(bySlot1h[1].label, '10h');
+  assert.equal(bySlot1h[1].positive, 62);
+  assert.equal(bySlot1h[1].negative, 325);
+  assert.equal(bySlot1h[2].label, '11h');
+  assert.equal(bySlot1h[2].positive, 18);
+  assert.equal(bySlot1h[2].negative, 227);
 });

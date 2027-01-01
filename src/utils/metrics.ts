@@ -209,7 +209,7 @@ export function formatDuration(seconds: number): string {
 }
 
 export function formatEtaHours(hours: number | null): string {
-  if (hours === null || !Number.isFinite(hours) || hours <= 0) return '—';
+  if (hours === null || !Number.isFinite(hours) || hours <= 0) return '--';
   if (hours < 1) return `~${Math.max(1, Math.round(hours * 60))} min`;
   if (hours < 48) return `~${hours.toFixed(1).replace('.', ',')} h`;
   const days = hours / 24;
@@ -616,3 +616,303 @@ export function filterLogLines(
     return true;
   });
 }
+
+export function isMeasuredRun(run: Pick<AuditRunRecord, 'source'>): boolean {
+  return (
+    run.source === 'verified_log' ||
+    run.source === 'live_telemetry' ||
+    run.source === 'imported_log'
+  );
+}
+
+export function getDateKey(iso: string, timeZone?: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 'unknown';
+  try {
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    return fmt.format(d);
+  } catch {
+    return d.toISOString().slice(0, 10);
+  }
+}
+
+export function formatDateKeyLabel(dateKey: string, includeWeekday = false): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return dateKey;
+  const d = new Date(`${dateKey}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return dateKey;
+  return d.toLocaleDateString('fr-FR', {
+    timeZone: 'UTC',
+    ...(includeWeekday ? { weekday: 'short' } : {}),
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+}
+
+export function getHourOfDay(iso: string, timeZone?: string): number {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return 0;
+  try {
+    const fmt = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      hourCycle: 'h23',
+    });
+    const parsed = Number.parseInt(fmt.format(d), 10);
+    return Number.isFinite(parsed) ? parsed % 24 : 0;
+  } catch {
+    return d.getUTCHours();
+  }
+}
+
+export function formatHourMinute(iso: string, timeZone?: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '--:--';
+  try {
+    return d.toLocaleTimeString('fr-FR', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+  } catch {
+    return d.toISOString().slice(11, 16);
+  }
+}
+
+export function formatRunSlotWindow(
+  run: Pick<AuditRunRecord, 'startedAt' | 'completedAt' | 'activeBotSec' | 'status'>,
+  timeZone?: string
+): string {
+  const startStr = formatHourMinute(run.startedAt, timeZone);
+  if (run.status === 'in_progress' || run.status === 'queued') {
+    return `${startStr} - en cours`;
+  }
+  if (run.completedAt) {
+    return `${startStr} - ${formatHourMinute(run.completedAt, timeZone)}`;
+  }
+  if (run.activeBotSec > 0) {
+    const endIso = new Date(Date.parse(run.startedAt) + run.activeBotSec * 1000).toISOString();
+    return `${startStr} - ${formatHourMinute(endIso, timeZone)}`;
+  }
+  return startStr;
+}
+
+export interface BreakdownMetricsBase {
+  runCount: number;
+  activeRunCount: number;
+  shortsRuns: number;
+  videosRuns: number;
+  likedConfirmed: number;
+  shortsConfirmed: number;
+  videosConfirmed: number;
+  alreadyLiked: number;
+  likedUnconfirmed: number;
+  processed: number;
+  activeBotSec: number;
+  stars: number;
+  usdt: number;
+  newLikeRatePct: number;
+  clicksPerHour: number;
+  runs: AuditRunRecord[];
+}
+
+function summarizeRunGroup(groupRuns: AuditRunRecord[]): BreakdownMetricsBase {
+  const sortedRuns = [...groupRuns].sort(
+    (a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt)
+  );
+  let shortsRuns = 0;
+  let videosRuns = 0;
+  let activeRunCount = 0;
+  let likedConfirmed = 0;
+  let shortsConfirmed = 0;
+  let videosConfirmed = 0;
+  let alreadyLiked = 0;
+  let likedUnconfirmed = 0;
+  let processed = 0;
+  let activeBotSec = 0;
+  let productiveActiveSec = 0;
+
+  for (const r of sortedRuns) {
+    if (r.workflow === 'videos') videosRuns += 1;
+    else shortsRuns += 1;
+    if (r.status === 'in_progress' || r.status === 'queued') activeRunCount += 1;
+
+    if (!isMeasuredRun(r)) continue;
+    const conf = Math.max(0, r.likedConfirmed);
+    const alr = Math.max(0, r.alreadyLiked);
+    const unconf = Math.max(0, r.likedUnconfirmed);
+    const proc = Math.max(0, r.processed);
+    const dur = Math.max(0, r.activeBotSec);
+
+    likedConfirmed += conf;
+    if (r.workflow === 'videos') videosConfirmed += conf;
+    else shortsConfirmed += conf;
+    alreadyLiked += alr;
+    likedUnconfirmed += unconf;
+    processed += proc;
+    activeBotSec += dur;
+    if (!(r.status === 'cancelled' && conf === 0 && alr === 0)) {
+      productiveActiveSec += dur;
+    }
+  }
+
+  const stars = clicksToStars(likedConfirmed);
+  const usdt = starsToUsdt(stars);
+  const seen = likedConfirmed + alreadyLiked;
+  const newLikeRatePct = seen > 0 ? Number(((likedConfirmed / seen) * 100).toFixed(1)) : 0;
+  const clicksPerHour =
+    productiveActiveSec > 0 ? Number((likedConfirmed / (productiveActiveSec / 3600)).toFixed(1)) : 0;
+
+  return {
+    runCount: sortedRuns.length,
+    activeRunCount,
+    shortsRuns,
+    videosRuns,
+    likedConfirmed,
+    shortsConfirmed,
+    videosConfirmed,
+    alreadyLiked,
+    likedUnconfirmed,
+    processed,
+    activeBotSec,
+    stars,
+    usdt,
+    newLikeRatePct,
+    clicksPerHour,
+    runs: sortedRuns,
+  };
+}
+
+export interface DailyBreakdownRow extends BreakdownMetricsBase {
+  dateKey: string;
+  dateLabel: string;
+  shortDateLabel: string;
+}
+
+export function aggregateByDate(runs: AuditRunRecord[], timeZone?: string): DailyBreakdownRow[] {
+  const byDate = new Map<string, AuditRunRecord[]>();
+  for (const r of runs) {
+    const key = getDateKey(r.startedAt, timeZone);
+    if (key === 'unknown') continue;
+    const list = byDate.get(key) ?? [];
+    list.push(r);
+    byDate.set(key, list);
+  }
+
+  return Array.from(byDate.entries())
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([dateKey, group]) => ({
+      dateKey,
+      dateLabel: formatDateKeyLabel(dateKey, true),
+      shortDateLabel: formatDateKeyLabel(dateKey, false),
+      ...summarizeRunGroup(group),
+    }));
+}
+
+export interface TimeSlotBreakdownRow extends BreakdownMetricsBase {
+  slotIndex: number;
+  startHour: number;
+  endHour: number;
+  label: string;
+  shortLabel: string;
+}
+
+export function aggregateByTimeSlot(
+  runs: AuditRunRecord[],
+  slotHours: 1 | 2 = 1,
+  timeZone?: string
+): TimeSlotBreakdownRow[] {
+  const step = slotHours === 2 ? 2 : 1;
+  const slotCount = Math.floor(24 / step);
+  const buckets: AuditRunRecord[][] = Array.from({ length: slotCount }, () => []);
+
+  for (const r of runs) {
+    const hour = getHourOfDay(r.startedAt, timeZone);
+    const idx = Math.min(slotCount - 1, Math.max(0, Math.floor(hour / step)));
+    buckets[idx].push(r);
+  }
+
+  return buckets.map((group, slotIndex) => {
+    const startHour = slotIndex * step;
+    const endHour = startHour + step;
+    const startStr = `${String(startHour).padStart(2, '0')}h`;
+    const endStr = `${String(endHour === 24 ? 0 : endHour).padStart(2, '0')}h`;
+    return {
+      slotIndex,
+      startHour,
+      endHour,
+      label: `${startStr}-${endStr}`,
+      shortLabel: step === 1 ? startStr : `${startStr}-${String(endHour).padStart(2, '0')}`,
+      ...summarizeRunGroup(group),
+    };
+  });
+}
+
+export type DivergingViewMode = 'by_run' | 'by_slot';
+
+export interface DivergingBarPoint {
+  key: string;
+  runId: string | null;
+  label: string;
+  subLabel: string;
+  fullLabel: string;
+  positive: number;
+  negative: number;
+  newRatePct: number;
+  workflow: WorkflowKind;
+}
+
+export function buildDivergingHistogramData(
+  runs: AuditRunRecord[],
+  mode: DivergingViewMode,
+  options?: {
+    slotHours?: 1 | 2;
+    maxRuns?: number;
+    timeZone?: string;
+  }
+): DivergingBarPoint[] {
+  const slotHours = options?.slotHours ?? 1;
+  const maxRuns = options?.maxRuns ?? 16;
+
+  if (mode === 'by_slot') {
+    const slots = aggregateByTimeSlot(runs, slotHours, options?.timeZone);
+    return slots
+      .filter((s) => s.runCount > 0 || s.likedConfirmed > 0 || s.alreadyLiked > 0)
+      .map((s) => ({
+        key: `slot-${s.slotIndex}`,
+        runId: s.runs[0]?.id ?? null,
+        label: s.shortLabel,
+        subLabel: `${s.runCount}r`,
+        fullLabel: `Créneau ${s.label}`,
+        positive: s.likedConfirmed,
+        negative: s.alreadyLiked,
+        newRatePct: s.newLikeRatePct,
+        workflow: s.videosRuns > 0 && s.shortsRuns === 0 ? 'videos' : 'shorts',
+      }));
+  }
+
+  return [...runs]
+    .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
+    .filter((r) => isMeasuredRun(r))
+    .filter((r) => r.likedConfirmed > 0 || r.alreadyLiked > 0)
+    .slice(0, maxRuns)
+    .reverse()
+    .map((r) => ({
+      key: r.id,
+      runId: r.id,
+      label: `#${r.runNumber || '?'}`,
+      subLabel: r.workflow === 'videos' ? 'Videos' : 'Shorts',
+      fullLabel: `${r.workflow === 'videos' ? 'Feed Videos' : 'Shorts'} #${r.runNumber || '?'}`,
+      positive: Math.max(0, r.likedConfirmed),
+      negative: Math.max(0, r.alreadyLiked),
+      newRatePct: computeNewLikeRatePct(r),
+      workflow: r.workflow,
+    }));
+}
+

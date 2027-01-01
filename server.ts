@@ -14,8 +14,10 @@ const RUN_ID_RE = /^\d{5,20}$/;
 
 const CACHE_TTL_LIST_AUTH_MS = 10_000;
 const CACHE_TTL_LIST_ANON_MS = 60_000;
-const CACHE_TTL_TELEMETRY_MS = 10_000;
-const CACHE_TTL_JOB_LOG_MS = 30_000;
+const CACHE_TTL_TELEMETRY_LIVE_MS = 10_000;
+const CACHE_TTL_TELEMETRY_DONE_MS = 1_800_000;
+const CACHE_TTL_JOB_LOG_DONE_MS = 1_800_000;
+const CACHE_TTL_JOB_STEPS_MS = 15_000;
 
 interface ProfileStarSnapshot {
   value: number;
@@ -47,6 +49,17 @@ interface TelemetryPayload {
   recent_logs?: string[];
 }
 
+interface ParsedJobLogData {
+  lines: string[];
+  likedConfirmed: number;
+  alreadyLiked: number;
+  likedUnconfirmed: number;
+  processed: number;
+  errors: number;
+  avgOrangePct: number;
+  activeBotSec: number;
+}
+
 interface GitHubRunItem {
   id: number;
   run_number: number;
@@ -70,7 +83,8 @@ interface RateLimitInfo {
 
 let cachedRunsList: CacheEntry<{ runs: GitHubRunItem[]; quota: RateLimitInfo }> | null = null;
 const cachedTelemetry = new Map<string, CacheEntry<TelemetryPayload | null>>();
-const cachedJobLogs = new Map<string, CacheEntry<string[]>>();
+const cachedJobLogs = new Map<string, CacheEntry<ParsedJobLogData | null>>();
+const cachedJobSteps = new Map<string, CacheEntry<{ updatedAt: string | null; lines: string[] }>>();
 
 function getGitHubToken(): string {
   return (process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '').trim();
@@ -119,6 +133,26 @@ function parseQuota(headers: Headers): RateLimitInfo {
   return { limit, remaining };
 }
 
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  worker: (item: T) => Promise<R>
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let nextIdx = 0;
+  const runWorker = async () => {
+    while (nextIdx < items.length) {
+      const i = nextIdx++;
+      results[i] = await worker(items[i]);
+    }
+  };
+  const workers = Array.from({ length: Math.min(Math.max(1, limit), items.length) }, () =>
+    runWorker()
+  );
+  await Promise.all(workers);
+  return results;
+}
+
 async function fetchWorkflowRunsList(): Promise<{
   runs: GitHubRunItem[];
   quota: RateLimitInfo;
@@ -140,14 +174,28 @@ async function fetchWorkflowRunsList(): Promise<{
 
   try {
     const listResp = await fetch(
-      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs?per_page=25`,
+      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs?per_page=100&page=1`,
       { headers: githubHeaders(), cache: 'no-store' }
     );
-    const quota = parseQuota(listResp.headers);
+    let quota = parseQuota(listResp.headers);
 
     if (listResp.ok) {
-      const listJson = (await listResp.json()) as { workflow_runs?: GitHubRunItem[] };
-      const all = listJson.workflow_runs || [];
+      const listJson = (await listResp.json()) as {
+        total_count?: number;
+        workflow_runs?: GitHubRunItem[];
+      };
+      let all = listJson.workflow_runs || [];
+      if (hasToken && (listJson.total_count ?? 0) > 100) {
+        const page2Resp = await fetch(
+          `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs?per_page=100&page=2`,
+          { headers: githubHeaders(), cache: 'no-store' }
+        );
+        if (page2Resp.ok) {
+          quota = parseQuota(page2Resp.headers);
+          const page2Json = (await page2Resp.json()) as { workflow_runs?: GitHubRunItem[] };
+          all = [...all, ...(page2Json.workflow_runs || [])];
+        }
+      }
       cachedRunsList = { value: { runs: all, quota }, expiresAt: now + ttlMs };
       return { runs: all, quota, rateLimited: false, stale: false };
     }
@@ -175,7 +223,10 @@ async function fetchWorkflowRunsList(): Promise<{
   }
 }
 
-async function fetchRunTelemetry(runId: string): Promise<TelemetryPayload | null> {
+async function fetchRunTelemetry(
+  runId: string,
+  isCompleted = false
+): Promise<TelemetryPayload | null> {
   if (!RUN_ID_RE.test(runId)) return null;
   const now = Date.now();
   const cached = cachedTelemetry.get(runId);
@@ -183,27 +234,107 @@ async function fetchRunTelemetry(runId: string): Promise<TelemetryPayload | null
     return cached.value;
   }
 
-  // Raw CDN endpoint avoids consuming api.github.com quota for telemetry/log reads.
-  const rawUrl = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${TELEMETRY_BRANCH}/runs/${runId}.json?ts=${Math.floor(now / 10_000)}`;
+  const token = getGitHubToken();
+  const successTtl = isCompleted ? CACHE_TTL_TELEMETRY_DONE_MS : CACHE_TTL_TELEMETRY_LIVE_MS;
+
   try {
-    const resp = await fetch(rawUrl, { headers: rawHeaders(), cache: 'no-store' });
+    // Use GitHub Contents API with raw media type when authenticated: zero Fastly 5-min CDN lag!
+    const url = token
+      ? `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/runs/${runId}.json?ref=${TELEMETRY_BRANCH}`
+      : `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${TELEMETRY_BRANCH}/runs/${runId}.json?ts=${now}`;
+    const headers: Record<string, string> = token
+      ? {
+          ...githubHeaders(),
+          Accept: 'application/vnd.github.raw+json',
+        }
+      : rawHeaders();
+
+    const resp = await fetch(url, { headers, cache: 'no-store' });
     if (resp.status === 404) {
-      // Negative-cache missing files briefly so in-progress pre-telemetry runs don't hammer GitHub.
-      cachedTelemetry.set(runId, { value: null, expiresAt: now + 30_000 });
+      cachedTelemetry.set(runId, {
+        value: null,
+        expiresAt: now + (isCompleted ? 60_000 : 10_000),
+      });
       return null;
     }
     if (!resp.ok) {
       return cached?.value ?? null;
     }
     const payload = (await resp.json()) as TelemetryPayload;
-    cachedTelemetry.set(runId, { value: payload, expiresAt: now + CACHE_TTL_TELEMETRY_MS });
+    const finalized =
+      isCompleted ||
+      payload.status === 'success' ||
+      payload.status === 'cancelled' ||
+      payload.status === 'failure';
+    cachedTelemetry.set(runId, {
+      value: payload,
+      expiresAt: now + (finalized ? CACHE_TTL_TELEMETRY_DONE_MS : successTtl),
+    });
     return payload;
   } catch {
     return cached?.value ?? null;
   }
 }
 
-async function fetchOfficialGitHubJobLogLines(runId: string): Promise<string[] | null> {
+function parseOfficialJobLogText(rawText: string): ParsedJobLogData {
+  const botLines: string[] = [];
+  const isoTimestamps: number[] = [];
+  const itemsSeen = new Set<string>();
+  let likedConfirmed = 0;
+  let alreadyLiked = 0;
+  let likedUnconfirmed = 0;
+  let errors = 0;
+  let orangeSum = 0;
+  let orangeCount = 0;
+
+  for (const raw of rawText.split(/\r?\n/)) {
+    const m = raw.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)\s+(\[\d{2}:\d{2}:\d{2}\].*)$/);
+    if (!m) continue;
+    const ts = Date.parse(m[1]);
+    if (Number.isFinite(ts)) isoTimestamps.push(ts);
+    const line = m[2];
+    botLines.push(line);
+
+    const itemMatch = line.match(/\[((?:short|video)_\d+)\]/);
+    if (itemMatch) itemsSeen.add(itemMatch[1]);
+
+    const shortConf = line.match(/J'aime confirmé\s*\(cœur orange=(\d+)%\)/i);
+    const videoConf = line.match(/J'aime Videos confirmé\s*\(ovale orange=(\d+)%\)/i);
+    if (shortConf || videoConf) {
+      likedConfirmed += 1;
+      orangeSum += Number((shortConf || videoConf)?.[1] || 0);
+      orangeCount += 1;
+    } else if (/Déjà liké/i.test(line)) {
+      alreadyLiked += 1;
+    } else if (/Clic J'aime envoyé\s*\(/i.test(line)) {
+      likedUnconfirmed += 1;
+    } else if (/ALERTE :|RuntimeError|Traceback/.test(line)) {
+      errors += 1;
+    }
+  }
+
+  const activeBotSec =
+    isoTimestamps.length >= 2
+      ? Math.max(0, Math.round((isoTimestamps[isoTimestamps.length - 1] - isoTimestamps[0]) / 1000))
+      : 0;
+
+  const lines = botLines.length > 0 ? botLines.slice(-400) : rawText.split(/\r?\n/).slice(-250);
+  const processed = Math.max(itemsSeen.size, likedConfirmed + alreadyLiked + likedUnconfirmed);
+  const avgOrangePct = orangeCount > 0 ? Number((orangeSum / orangeCount).toFixed(1)) : 0;
+
+  return {
+    lines,
+    likedConfirmed,
+    alreadyLiked,
+    likedUnconfirmed,
+    processed,
+    errors,
+    avgOrangePct,
+    activeBotSec,
+  };
+}
+
+async function fetchOfficialGitHubJobLogData(runId: string): Promise<ParsedJobLogData | null> {
   const token = getGitHubToken();
   if (!token || !RUN_ID_RE.test(runId)) return null;
   const now = Date.now();
@@ -211,30 +342,107 @@ async function fetchOfficialGitHubJobLogLines(runId: string): Promise<string[] |
   if (cached && now < cached.expiresAt) {
     return cached.value;
   }
-  const jobsData = await fetchJson<{ jobs?: Array<{ id: number }> }>(
+  const jobsData = await fetchJson<{ jobs?: Array<{ id: number; status?: string }> }>(
     `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs/${runId}/jobs`,
     githubHeaders()
   );
-  const jobId = jobsData?.jobs?.[0]?.id;
-  if (!jobId) return null;
+  const job = jobsData?.jobs?.[0];
+  if (!job?.id || job.status !== 'completed') return null;
   try {
     const resp = await fetch(
-      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/jobs/${jobId}/logs`,
+      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/jobs/${job.id}/logs`,
       { headers: githubHeaders(), redirect: 'follow', cache: 'no-store' }
     );
-    if (!resp.ok) return null;
-    const text = await resp.text();
-    const botLines: string[] = [];
-    for (const raw of text.split(/\r?\n/)) {
-      const m = raw.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+Z\s+(\[\d{2}:\d{2}:\d{2}\].*)$/);
-      if (m) botLines.push(m[1]);
+    if (!resp.ok) {
+      cachedJobLogs.set(runId, { value: null, expiresAt: now + 60_000 });
+      return null;
     }
-    const lines = botLines.length > 0 ? botLines.slice(-400) : text.split(/\r?\n/).slice(-250);
-    cachedJobLogs.set(runId, { value: lines, expiresAt: now + CACHE_TTL_JOB_LOG_MS });
-    return lines;
+    const text = await resp.text();
+    const parsed = parseOfficialJobLogText(text);
+    cachedJobLogs.set(runId, { value: parsed, expiresAt: now + CACHE_TTL_JOB_LOG_DONE_MS });
+    return parsed;
   } catch {
-    return null;
+    return cached?.value ?? null;
   }
+}
+
+async function fetchLiveJobStepLines(
+  runId: string
+): Promise<{ updatedAt: string | null; lines: string[] } | null> {
+  const token = getGitHubToken();
+  if (!token || !RUN_ID_RE.test(runId)) return null;
+  const now = Date.now();
+  const cached = cachedJobSteps.get(runId);
+  if (cached && now < cached.expiresAt) {
+    return cached.value;
+  }
+
+  const jobsData = await fetchJson<{
+    jobs?: Array<{
+      id: number;
+      name?: string;
+      status?: string;
+      started_at?: string;
+      runner_name?: string;
+      steps?: Array<{
+        number: number;
+        name: string;
+        status: string;
+        conclusion: string | null;
+        started_at: string | null;
+        completed_at: string | null;
+      }>;
+    }>;
+  }>(
+    `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/runs/${runId}/jobs`,
+    githubHeaders()
+  );
+
+  const job = jobsData?.jobs?.[0];
+  if (!job || !Array.isArray(job.steps)) return null;
+
+  const fmtTime = (iso: string | null) => {
+    if (!iso) return '--:--:--';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '--:--:--';
+    return d.toISOString().slice(11, 19);
+  };
+
+  const lines: string[] = [
+    `[${fmtTime(job.started_at ?? null)}] Job GitHub Actions (${job.runner_name || 'runner'}) : ${job.status || 'in_progress'}`,
+  ];
+
+  let latestIso = job.started_at ?? null;
+  for (const s of job.steps) {
+    if (s.started_at) latestIso = s.started_at;
+    if (s.completed_at) latestIso = s.completed_at;
+    if (s.status === 'completed') {
+      const icon = s.conclusion === 'success' ? '✓' : s.conclusion === 'skipped' ? '–' : '✕';
+      let dur = '';
+      if (s.started_at && s.completed_at) {
+        const sec = Math.max(0, Math.round((Date.parse(s.completed_at) - Date.parse(s.started_at)) / 1000));
+        dur = ` (${sec}s)`;
+      }
+      lines.push(`[${fmtTime(s.completed_at || s.started_at)}] ${icon} Étape ${s.number} : ${s.name}${dur}`);
+    } else if (s.status === 'in_progress') {
+      const elapsedMin = s.started_at
+        ? Math.max(0, Math.round((Date.now() - Date.parse(s.started_at)) / 60000))
+        : 0;
+      lines.push(
+        `[${fmtTime(s.started_at)}] ▶ Étape ${s.number} EN COURS : ${s.name} (depuis ${elapsedMin} min)`
+      );
+    } else {
+      lines.push(`[--:--:--] • Étape ${s.number} en attente : ${s.name}`);
+    }
+  }
+
+  lines.push(
+    `[info] La diffusion ligne par ligne ([short_XXX] / [video_XXX]) et le solde Stars Profil proviennent de live-telemetry dès le démarrage du nouveau script.`
+  );
+
+  const result = { updatedAt: latestIso || new Date().toISOString(), lines };
+  cachedJobSteps.set(runId, { value: result, expiresAt: now + CACHE_TTL_JOB_STEPS_MS });
+  return result;
 }
 
 function mapRunStatus(api: GitHubRunItem): 'success' | 'cancelled' | 'failure' | 'in_progress' | 'queued' {
@@ -260,14 +468,24 @@ async function startServer() {
           r.name === 'Daily APK Feed Videos Audit'
       );
 
-      // Fetch live telemetry JSON for each run in parallel (safe, non-failing)
-      const telemetryEntries = await Promise.all(
-        relevant.map(async (r) => {
-          const t = await fetchRunTelemetry(String(r.id));
-          return [String(r.id), t] as const;
-        })
-      );
+      // Fetch live telemetry JSON for each run with bounded concurrency
+      const telemetryEntries = await mapWithConcurrency(relevant, 12, async (r) => {
+        const isCompleted = r.status === 'completed';
+        const t = await fetchRunTelemetry(String(r.id), isCompleted);
+        return [String(r.id), t] as const;
+      });
       const telemetryMap = new Map<string, TelemetryPayload | null>(telemetryEntries);
+
+      // For completed runs missing live-telemetry, parse full official job log (bounded concurrency)
+      const jobLogEntries = await mapWithConcurrency(relevant, 8, async (r) => {
+        const id = String(r.id);
+        if (r.status !== 'completed' || telemetryMap.get(id)) {
+          return [id, null] as const;
+        }
+        const parsed = await fetchOfficialGitHubJobLogData(id);
+        return [id, parsed] as const;
+      });
+      const jobLogMap = new Map<string, ParsedJobLogData | null>(jobLogEntries);
 
       let latestProfileStars: {
         value: number;
@@ -284,6 +502,7 @@ async function startServer() {
       const runs = relevant.map((api) => {
         const id = String(api.id);
         const t = telemetryMap.get(id) ?? null;
+        const j = jobLogMap.get(id) ?? null;
         const workflow: 'shorts' | 'videos' = api.name.includes('Feed Videos')
           ? 'videos'
           : 'shorts';
@@ -328,17 +547,17 @@ async function startServer() {
           completedAt: api.status === 'completed' ? (t?.updated_at || api.updated_at) : null,
           updatedAt: t?.updated_at || api.updated_at,
           durationSec: wallDur,
-          activeBotSec: t?.active_bot_sec ?? 0,
-          likedConfirmed: t?.liked_confirmed ?? 0,
-          alreadyLiked: t?.already_liked ?? 0,
-          likedUnconfirmed: t?.liked_unconfirmed ?? 0,
-          processed: t?.processed ?? 0,
-          proofCaptures: t?.processed ?? 0,
-          errors: t?.errors ?? 0,
-          avgOrangePct: t?.avg_orange_pct ?? 0,
+          activeBotSec: t?.active_bot_sec ?? j?.activeBotSec ?? 0,
+          likedConfirmed: t?.liked_confirmed ?? j?.likedConfirmed ?? 0,
+          alreadyLiked: t?.already_liked ?? j?.alreadyLiked ?? 0,
+          likedUnconfirmed: t?.liked_unconfirmed ?? j?.likedUnconfirmed ?? 0,
+          processed: t?.processed ?? j?.processed ?? 0,
+          proofCaptures: t?.processed ?? j?.processed ?? 0,
+          errors: t?.errors ?? j?.errors ?? 0,
+          avgOrangePct: t?.avg_orange_pct ?? j?.avgOrangePct ?? 0,
           url: api.html_url,
-          source: t ? ('live_telemetry' as const) : ('github_live' as const),
-          hasLogs: Boolean(t?.recent_logs && t.recent_logs.length > 0),
+          source: t ? ('live_telemetry' as const) : j ? ('verified_log' as const) : ('github_live' as const),
+          hasLogs: Boolean((t?.recent_logs && t.recent_logs.length > 0) || (j?.lines && j.lines.length > 0)),
           profileStars: t?.profile_stars ?? null,
         };
       });
@@ -367,14 +586,24 @@ async function startServer() {
 
     const telemetry = await fetchRunTelemetry(runId);
     let lines: string[] = telemetry?.recent_logs ?? [];
-    let source: 'live_telemetry' | 'github_job_log' | 'unavailable' =
+    let source: 'live_telemetry' | 'github_job_log' | 'github_job_steps' | 'unavailable' =
       lines.length > 0 ? 'live_telemetry' : 'unavailable';
+    let updatedAt: string | null = telemetry?.updated_at ?? null;
 
     if (lines.length === 0) {
-      const official = await fetchOfficialGitHubJobLogLines(runId);
-      if (official && official.length > 0) {
-        lines = official;
+      const official = await fetchOfficialGitHubJobLogData(runId);
+      if (official && official.lines.length > 0) {
+        lines = official.lines;
         source = 'github_job_log';
+      }
+    }
+
+    if (lines.length === 0) {
+      const steps = await fetchLiveJobStepLines(runId);
+      if (steps && steps.lines.length > 0) {
+        lines = steps.lines;
+        updatedAt = steps.updatedAt;
+        source = 'github_job_steps';
       }
     }
 
@@ -382,7 +611,7 @@ async function startServer() {
     return res.json({
       runId,
       status: telemetry?.status ?? null,
-      updatedAt: telemetry?.updated_at ?? null,
+      updatedAt,
       source,
       likedConfirmed: telemetry?.liked_confirmed ?? null,
       alreadyLiked: telemetry?.already_liked ?? null,

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ExternalLink, RefreshCw, Search } from 'lucide-react';
+import { ExternalLink, RefreshCw, Search, Terminal } from 'lucide-react';
 import {
   type AuditRunRecord,
   type LogFilterMode,
@@ -19,7 +19,7 @@ interface LogsApiResponse {
   runId: string;
   status: string | null;
   updatedAt: string | null;
-  source: 'live_telemetry' | 'github_job_log' | 'unavailable';
+  source: 'live_telemetry' | 'github_job_log' | 'github_job_steps' | 'unavailable';
   likedConfirmed: number | null;
   alreadyLiked: number | null;
   lines: string[];
@@ -27,19 +27,19 @@ interface LogsApiResponse {
 
 function classifyLine(line: string): string {
   const low = line.toLowerCase();
-  if (low.includes("j'aime confirmé") || low.includes("j'aime videos confirmé")) {
-    return 'text-emerald-300';
+  if (low.includes("j'aime confirmé") || low.includes("j'aime videos confirmé") || line.includes('▶')) {
+    return 'text-emerald-400';
   }
-  if (/alerte|runtimeerror|traceback|erreur|impossible/i.test(line)) {
-    return 'text-red-300';
+  if (/alerte|runtimeerror|traceback|erreur|impossible/i.test(line) || line.includes('✕')) {
+    return 'text-red-400';
   }
-  if (low.includes('profile_stars')) {
+  if (low.includes('profile_stars') || line.includes('[info]')) {
     return 'text-amber-300';
   }
-  if (low.includes('déjà liké')) {
-    return 'text-slate-300';
+  if (low.includes('déjà liké') || line.includes('✓')) {
+    return 'text-zinc-300';
   }
-  return 'text-slate-400';
+  return 'text-zinc-400';
 }
 
 export function RunLogsPanel({
@@ -64,6 +64,14 @@ export function RunLogsPanel({
     () => runs.find((r) => r.id === selectedRunId) ?? runs[0] ?? null,
     [runs, selectedRunId]
   );
+
+  const visibleSelectorRuns = useMemo(() => {
+    const topRuns = runs.slice(0, 10);
+    if (selectedRun && !topRuns.some((r) => r.id === selectedRun.id)) {
+      return [selectedRun, ...topRuns.slice(0, 9)];
+    }
+    return topRuns;
+  }, [runs, selectedRun]);
 
   const selectedRunIdValue = selectedRun?.id ?? null;
 
@@ -107,7 +115,7 @@ export function RunLogsPanel({
 
     const timer = window.setInterval(() => {
       void loadLogs();
-    }, 15000);
+    }, 10000);
 
     return () => {
       cancelled = true;
@@ -144,49 +152,51 @@ export function RunLogsPanel({
     <section
       id="live-logs-panel"
       aria-label="Journaux en direct des runs"
-      className="rounded-xl border border-slate-200 bg-white"
+      className="bento-card overflow-hidden"
     >
-      <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 border-b border-black/[0.05] px-6 py-4 dark:border-white/[0.07] lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-[15px] font-semibold tracking-tight text-[#111113] dark:text-white">
             Logs en direct des runs (en cours et terminés)
           </h2>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-slate-400">
             <span>
               {source === 'live_telemetry'
                 ? 'Flux direct GitHub (sans import manuel)'
                 : source === 'github_job_log'
                   ? 'Journal archivé GitHub'
-                  : 'En attente de télémétrie'}
+                  : source === 'github_job_steps'
+                    ? 'Étapes GitHub Actions en direct'
+                    : 'En attente de télémétrie'}
             </span>
             {formattedUpdated && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">Mis à jour : {formattedUpdated}</span>
+                <span className="font-mono tabular-nums">Mis à jour : {formattedUpdated}</span>
               </>
             )}
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{filteredLines.length} ligne(s)</span>
+            <span className="font-mono tabular-nums">{filteredLines.length} ligne(s)</span>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer whitespace-nowrap mr-1">
+          <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-slate-300 cursor-pointer whitespace-nowrap mr-1">
             <input
               type="checkbox"
               checked={livePolling}
               onChange={onToggleLivePolling}
-              className="h-3.5 w-3.5 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+              className="h-3.5 w-3.5 rounded border-zinc-300 text-[#111113] focus:ring-[#111113] dark:border-slate-600 dark:bg-[#141727] dark:accent-violet-500"
             />
-            <span>Suivi live 15s</span>
+            <span>Suivi live 10s</span>
           </label>
 
           <button
             type="button"
             onClick={() => setRefreshTick((v) => v + 1)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F6] px-3.5 py-1.5 text-xs font-medium text-[#111113] hover:bg-[#EBEBED] dark:border dark:border-white/10 dark:bg-[#1E2338] dark:text-slate-200 dark:hover:bg-[#272D47] transition-colors whitespace-nowrap"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <RefreshCw className={`h-3.5 w-3.5 text-zinc-600 dark:text-sky-400 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>Actualiser le log</span>
           </button>
 
@@ -195,7 +205,7 @@ export function RunLogsPanel({
               href={selectedRun.url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#111113] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-violet-600 dark:hover:bg-violet-500 transition-colors whitespace-nowrap"
             >
               <span>Ouvrir sur GitHub</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -205,9 +215,9 @@ export function RunLogsPanel({
       </div>
 
       {/* Run selector & log filters */}
-      <div className="flex flex-col gap-2.5 border-b border-slate-200 bg-slate-50/70 px-5 py-3">
+      <div className="flex flex-col gap-2.5 border-b border-black/[0.05] bg-[#F8F8FA] px-6 py-3 dark:border-white/[0.07] dark:bg-[#141727]">
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
-          {runs.slice(0, 10).map((run) => {
+          {visibleSelectorRuns.map((run) => {
             const active = selectedRun?.id === run.id;
             const statusText =
               run.status === 'in_progress'
@@ -224,10 +234,10 @@ export function RunLogsPanel({
                 key={run.id}
                 type="button"
                 onClick={() => onSelectRun(run.id)}
-                className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 tabular-nums ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition-all whitespace-nowrap shrink-0 font-mono tabular-nums ${
                   active
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#111113] text-white shadow-xs dark:bg-violet-600 dark:text-white'
+                    : 'bg-white text-zinc-700 border border-black/[0.06] hover:bg-zinc-50 dark:border-white/10 dark:bg-[#1E2338] dark:text-slate-300 dark:hover:bg-[#272D47] dark:hover:text-white'
                 }`}
               >
                 {run.workflow === 'videos' ? 'Videos' : 'Shorts'} #{run.runNumber} · {statusText}
@@ -237,7 +247,7 @@ export function RunLogsPanel({
         </div>
 
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div className="inline-flex flex-wrap items-center gap-0.5 rounded-lg bg-slate-200/70 p-0.5 self-start">
+          <div className="inline-flex flex-wrap items-center gap-0.5 rounded-full bg-[#EBEBED]/80 p-0.5 self-start dark:border dark:border-white/10 dark:bg-[#1A1E30]">
             {(
               [
                 ['all', 'Tous'],
@@ -251,10 +261,10 @@ export function RunLogsPanel({
                 key={mode}
                 type="button"
                 onClick={() => setFilterMode(mode)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-all whitespace-nowrap ${
                   filterMode === mode
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#111113] shadow-xs dark:bg-[#2C3250] dark:text-white'
+                    : 'text-zinc-600 hover:text-[#111113] dark:text-slate-400 dark:hover:text-white'
                 }`}
               >
                 {label}
@@ -262,9 +272,9 @@ export function RunLogsPanel({
             ))}
           </div>
 
-          <div className="relative w-full sm:w-56">
+          <div className="relative w-full sm:w-64">
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400 dark:text-slate-400"
               aria-hidden="true"
             />
             <input
@@ -273,43 +283,62 @@ export function RunLogsPanel({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filtrer (ex. video_005)"
               aria-label="Filtrer les lignes du log"
-              className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+              className="w-full rounded-full border border-black/[0.06] bg-white py-1.5 pl-8 pr-3 text-xs text-[#111113] placeholder:text-zinc-400 focus:outline-none dark:border-white/10 dark:bg-[#1C2032] dark:text-white dark:placeholder:text-slate-400 dark:focus:border-violet-400/50"
             />
           </div>
         </div>
       </div>
 
-      {/* Console output */}
-      <div
-        ref={logBoxRef}
-        className="max-h-96 min-h-[220px] overflow-auto rounded-b-xl bg-slate-950 p-4 font-mono text-xs leading-relaxed"
-      >
-        {errorMsg ? (
-          <p className="text-red-300">{errorMsg}</p>
-        ) : filteredLines.length > 0 ? (
-          filteredLines.map((line, i) => (
-            <div key={`${i}-${line.slice(0, 16)}`} className={`whitespace-pre-wrap break-words ${classifyLine(line)}`}>
-              {line}
+      {/* Obsidian Developer Console Frame */}
+      <div className="bg-[#0A0E17] text-zinc-200">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#0F1523] px-6 py-2 text-[11px] font-mono text-zinc-400">
+          <span className="inline-flex items-center gap-2">
+            <Terminal className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
+            <span>
+              {selectedRun
+                ? `run-${selectedRun.runNumber || selectedRun.id}.log (${selectedRun.workflow === 'videos' ? 'Feed Videos' : 'Shorts'})`
+                : 'console.log'}
+            </span>
+          </span>
+          <span className="tabular-nums text-zinc-500">
+            UTF-8 · {filteredLines.length} ligne(s)
+          </span>
+        </div>
+
+        <div
+          ref={logBoxRef}
+          className="terminal-scroll max-h-96 min-h-[240px] overflow-auto px-6 py-4 font-mono text-xs leading-relaxed"
+        >
+          {errorMsg ? (
+            <p className="text-red-400">{errorMsg}</p>
+          ) : filteredLines.length > 0 ? (
+            filteredLines.map((line, i) => (
+              <div
+                key={`${i}-${line.slice(0, 16)}`}
+                className={`whitespace-pre-wrap break-words py-[1px] ${classifyLine(line)}`}
+              >
+                {line}
+              </div>
+            ))
+          ) : selectedRun?.status === 'in_progress' && source === 'unavailable' ? (
+            <div className="space-y-1.5 text-zinc-300">
+              <p className="font-medium text-white">
+                Le run {selectedRun.workflow === 'videos' ? 'Feed Videos' : 'Shorts'} #{selectedRun.runNumber} est actuellement en cours sur GitHub Actions.
+              </p>
+              <p className="text-zinc-400">
+                Il a été lancé avant l&apos;activation de la télémétrie en direct : son flux de logs en temps réel et la lecture du solde Stars dans Profil démarreront automatiquement dès le prochain cycle relancé.
+              </p>
             </div>
-          ))
-        ) : selectedRun?.status === 'in_progress' && source === 'unavailable' ? (
-          <div className="space-y-1.5 text-slate-300">
-            <p className="font-medium text-white">
-              Le run {selectedRun.workflow === 'videos' ? 'Feed Videos' : 'Shorts'} #{selectedRun.runNumber} est actuellement en cours sur GitHub Actions.
+          ) : (
+            <p className="text-zinc-400">
+              {loading
+                ? 'Chargement des logs en cours…'
+                : query || filterMode !== 'all'
+                  ? 'Aucune ligne ne correspond à ce filtre.'
+                  : 'Aucune ligne de journal disponible pour ce run.'}
             </p>
-            <p className="text-slate-400">
-              Il a été lancé avant l&apos;activation de la télémétrie en direct : son flux de logs en temps réel et la lecture du solde Stars dans Profil démarreront automatiquement dès le prochain cycle relancé.
-            </p>
-          </div>
-        ) : (
-          <p className="text-slate-400">
-            {loading
-              ? 'Chargement des logs en cours…'
-              : query || filterMode !== 'all'
-                ? 'Aucune ligne ne correspond à ce filtre.'
-                : 'Aucune ligne de journal disponible pour ce run.'}
-          </p>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );
