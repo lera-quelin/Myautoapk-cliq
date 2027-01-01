@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T22:39:11Z",
-  "updated_at": "2027-01-01T22:48:32Z",
-  "active_bot_sec": 561,
+  "updated_at": "2027-01-01T22:48:52Z",
+  "active_bot_sec": 581,
   "liked_confirmed": 0,
   "already_liked": 0,
-  "liked_unconfirmed": 15,
-  "processed": 17,
+  "liked_unconfirmed": 16,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -19,10 +19,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[22:39:11] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[22:39:14] [init] Démarrer l'application AFree (launch_app)",
-    "[22:39:19] [init] Attendre le chargement initial (wait)",
-    "[22:39:24] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[22:39:27] Ouverture de l'onglet 'Profile'...",
     "[22:39:45] Recherche du bouton 'Sign in'...",
     "[22:39:58] Bouton 'Sign in' absent — l'application semble déjà connectée.",
@@ -175,6 +171,13 @@
     "[22:48:18] [video_016] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[22:48:25] [video_017] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[22:48:25] [video_017] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[22:48:32] [video_017] Lecture de la vidéo (3s)..."
+    "[22:48:32] [video_017] Lecture de la vidéo (3s)...",
+    "[22:48:39] [video_017] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[22:48:42] [video_017] Clic J'aime envoyé (orange mesuré=0%).",
+    "[22:48:42] [video_017] Preuve enregistrée : artifacts/audit_video_017_1798843722.png",
+    "[22:48:44] [video_017] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[22:48:46] [video_017] Modal vidéo fermé et liste Videos vérifiée.",
+    "[22:48:46] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[22:48:52] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
