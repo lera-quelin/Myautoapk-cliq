@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T14:22:22Z",
-  "updated_at": "2027-01-01T14:32:51Z",
-  "active_bot_sec": 629,
+  "updated_at": "2027-01-01T14:33:18Z",
+  "active_bot_sec": 656,
   "liked_confirmed": 4,
-  "already_liked": 13,
+  "already_liked": 14,
   "liked_unconfirmed": 0,
-  "processed": 18,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 46.5,
   "profile_stars": {
@@ -24,11 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[14:23:18] Champ Email rempli (valeur masquée).",
-    "[14:23:23] Champ Password rempli (valeur masquée).",
-    "[14:23:23] Captcha détecté : '6 + 9 =' -> réponse calculée = 15",
-    "[14:23:29] Vérification captcha : valeur lue = '15' (attendu '15').",
-    "[14:23:30] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
     "[14:23:31] Validation via 'Sign in'...",
     "[14:23:38] Écran 'Terms of Service' détecté — acceptation automatique...",
     "[14:23:45] Conditions acceptées ('Continue' validé).",
@@ -183,6 +178,11 @@
     "[14:32:47] [video_018] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
     "[14:32:48] [video_018] Preuve enregistrée : artifacts/audit_video_018_1798813967.png",
     "[14:32:49] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[14:32:51] [video_018] Modal vidéo fermé et liste Videos vérifiée."
+    "[14:32:51] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
+    "[14:32:52] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[14:32:59] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[14:33:00] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[14:33:11] [video_019] Lecture de la vidéo (3s)...",
+    "[14:33:18] [video_019] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime."
   ]
 }
