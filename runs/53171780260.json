@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T17:18:30Z",
-  "updated_at": "2027-01-01T17:30:21Z",
-  "active_bot_sec": 711,
+  "updated_at": "2027-01-01T17:30:42Z",
+  "active_bot_sec": 732,
   "liked_confirmed": 0,
   "already_liked": 24,
   "liked_unconfirmed": 0,
-  "processed": 26,
+  "processed": 27,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -24,12 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[17:22:10] [video_005] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[17:22:16] [video_006] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[17:22:18] [video_006] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[17:22:24] [video_006] Lecture de la vidéo (3s)...",
-    "[17:22:30] [video_006] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime.",
-    "[17:22:30] [video_006] Preuve enregistrée : artifacts/audit_video_006_1798824150.png",
     "[17:22:32] [video_006] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[17:22:34] [video_006] Modal vidéo fermé et liste Videos vérifiée.",
     "[17:22:34] [video_006] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
@@ -183,6 +177,12 @@
     "[17:30:00] [video_026] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[17:30:13] [video_026] Lecture de la vidéo (3s)...",
     "[17:30:19] [video_026] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
-    "[17:30:21] [video_026] Preuve enregistrée : artifacts/audit_video_026_1798824619.png"
+    "[17:30:21] [video_026] Preuve enregistrée : artifacts/audit_video_026_1798824619.png",
+    "[17:30:25] [video_026] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[17:30:27] [video_026] Modal vidéo fermé et liste Videos vérifiée.",
+    "[17:30:27] [video_026] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[17:30:34] [video_027] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[17:30:35] [video_027] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[17:30:42] [video_027] Lecture de la vidéo (3s)..."
   ]
 }
