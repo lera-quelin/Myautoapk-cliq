@@ -5,11 +5,11 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T22:39:11Z",
-  "updated_at": "2027-01-01T22:52:58Z",
-  "active_bot_sec": 827,
+  "updated_at": "2027-01-01T22:53:21Z",
+  "active_bot_sec": 850,
   "liked_confirmed": 0,
   "already_liked": 0,
-  "liked_unconfirmed": 24,
+  "liked_unconfirmed": 25,
   "processed": 27,
   "errors": 0,
   "avg_orange_pct": 0.0,
@@ -19,11 +19,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[22:44:44] [video_009] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[22:44:48] [video_009] Modal non détecté — deuxième clic vignette (540, 600)...",
-    "[22:44:51] [video_009] Lecture de la vidéo (3s)...",
-    "[22:44:57] [video_009] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
-    "[22:45:00] [video_009] Clic J'aime envoyé (orange mesuré=0%).",
     "[22:45:00] [video_009] Preuve enregistrée : artifacts/audit_video_009_1798843500.png",
     "[22:45:01] [video_009] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[22:45:03] [video_009] Modal vidéo fermé et liste Videos vérifiée.",
@@ -178,6 +173,11 @@
     "[22:52:45] [video_026] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[22:52:45] [video_026] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[22:52:49] [video_026] Modal non détecté — deuxième clic vignette (540, 600)...",
-    "[22:52:58] [video_027] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[22:52:58] [video_027] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[22:52:59] [video_027] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[22:53:03] [video_027] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[22:53:07] [video_027] Lecture de la vidéo (3s)...",
+    "[22:53:16] [video_027] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[22:53:21] [video_027] Clic J'aime envoyé (orange mesuré=0%)."
   ]
 }
