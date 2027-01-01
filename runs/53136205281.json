@@ -5,14 +5,14 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T12:10:11Z",
-  "updated_at": "2027-01-01T12:12:41Z",
-  "active_bot_sec": 150,
-  "liked_confirmed": 3,
+  "updated_at": "2027-01-01T12:13:06Z",
+  "active_bot_sec": 175,
+  "liked_confirmed": 4,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 4,
+  "processed": 5,
   "errors": 0,
-  "avg_orange_pct": 49.0,
+  "avg_orange_pct": 46.5,
   "profile_stars": {
     "start": {
       "value": 379.1,
@@ -71,6 +71,15 @@
     "[12:12:33] [video_003] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[12:12:35] [video_003] Modal vidéo fermé et liste Videos vérifiée.",
     "[12:12:35] [video_003] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[12:12:41] [video_004] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[12:12:41] [video_004] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[12:12:42] [video_004] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[12:12:47] [video_004] Lecture de la vidéo (3s)...",
+    "[12:12:52] [video_004] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[12:12:55] [video_004] J'aime Videos confirmé (ovale orange=39%).",
+    "[12:12:55] [video_004] Preuve enregistrée : artifacts/audit_video_004_1798805575.png",
+    "[12:12:57] [video_004] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[12:12:59] [video_004] Modal vidéo fermé et liste Videos vérifiée.",
+    "[12:12:59] [video_004] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[12:13:06] [video_005] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
