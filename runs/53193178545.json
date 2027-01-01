@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T20:14:34Z",
-  "updated_at": "2027-01-01T20:22:00Z",
-  "active_bot_sec": 446,
+  "updated_at": "2027-01-01T20:22:22Z",
+  "active_bot_sec": 468,
   "liked_confirmed": 5,
-  "already_liked": 11,
+  "already_liked": 12,
   "liked_unconfirmed": 0,
-  "processed": 17,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 38.0,
   "profile_stars": {
@@ -24,10 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[20:14:34] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[20:14:38] [init] Démarrer l'application AFree (launch_app)",
-    "[20:14:42] [init] Attendre le chargement initial (wait)",
-    "[20:14:47] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[20:14:49] Ouverture de l'onglet 'Profile'...",
     "[20:14:56] Recherche du bouton 'Sign in'...",
     "[20:15:02] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
@@ -179,6 +175,14 @@
     "[20:21:51] [video_017] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[20:21:51] [video_017] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[20:21:55] [video_017] Lecture de la vidéo (3s)...",
-    "[20:22:00] [video_017] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime."
+    "[20:22:00] [video_017] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[20:22:03] [video_017] Preuve enregistrée : artifacts/audit_video_017_1798834921.png",
+    "[20:22:05] [video_017] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[20:22:07] [video_017] Modal vidéo fermé et liste Videos vérifiée.",
+    "[20:22:07] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[20:22:13] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[20:22:13] [video_018] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[20:22:17] [video_018] Lecture de la vidéo (3s)...",
+    "[20:22:22] [video_018] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime."
   ]
 }
