@@ -4,9 +4,9 @@
   "workflow": "shorts",
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
-  "started_at": "2027-01-01T11:48:12Z",
-  "updated_at": "2027-01-01T11:49:30Z",
-  "active_bot_sec": 78,
+  "started_at": "2027-01-01T12:20:16Z",
+  "updated_at": "2027-01-01T12:20:17Z",
+  "active_bot_sec": 1,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -19,23 +19,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[11:48:12] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[11:48:15] [init] Démarrer l'application AFree (launch_app)",
-    "[11:48:20] [init] Attendre le chargement initial (wait)",
-    "[11:48:25] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
-    "[11:48:26] Ouverture de l'onglet 'Profile'...",
-    "[11:48:32] Recherche du bouton 'Sign in'...",
-    "[11:48:38] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
-    "[11:48:40] Champ Email rempli (valeur masquée).",
-    "[11:48:45] Champ Password rempli (valeur masquée).",
-    "[11:48:45] Captcha détecté : '2 + 3 =' -> réponse calculée = 5",
-    "[11:48:50] Vérification captcha : valeur lue = '5' (attendu '5').",
-    "[11:48:50] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
-    "[11:48:50] Validation via 'Sign in'...",
-    "[11:49:03] Retour vers l'onglet Accueil ('Feed')...",
-    "[11:49:13] Connexion et retour sur Accueil terminés.",
-    "[11:49:20] Sélecteur 'Profile' absent — clic de secours aux coordonnées (972, 2246).",
-    "[11:49:23] [profile_stars] Capture profil (start) enregistrée — libellé Stars non détecté automatiquement.",
-    "[11:49:29] Sélecteur 'Feed' absent — clic de secours aux coordonnées (108, 2246)."
+    "[12:20:16] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree..."
   ]
 }
