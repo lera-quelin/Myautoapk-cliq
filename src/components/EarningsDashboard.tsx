@@ -823,70 +823,138 @@ export function EarningsDashboard({
             </div>
           </div>
 
-          {/* Card 3: Performance Bars with Hatched Diagonal Accent */}
+          {/* Card 3: Répartition des flux & Taux de performance */}
           <div className="bento-card p-4 md:col-span-1 lg:col-span-4 xl:col-span-3 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[14px] font-semibold tracking-tight text-[#111113] dark:text-white">
-                Répartition & Taux
-              </h2>
-              <span className="font-mono text-[10.5px] text-zinc-400 dark:text-slate-400 tabular-nums shrink-0">
-                {metrics.totalProcessed.toLocaleString('fr-FR')} traités
-              </span>
-            </div>
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-[14px] font-semibold tracking-tight text-[#111113] dark:text-white truncate">
+                    Répartition & Taux
+                  </h2>
+                  <p className="text-[10px] text-zinc-500 dark:text-slate-400 truncate">
+                    Flux validés et taux de conversion
+                  </p>
+                </div>
+                <span className="font-mono text-[10px] rounded-full bg-[#F4F4F6] dark:bg-white/10 px-2 py-0.5 text-zinc-600 dark:text-slate-300 tabular-nums shrink-0 font-medium">
+                  {metrics.totalConfirmed.toLocaleString('fr-FR')} validés
+                </span>
+              </div>
 
-            <div className="mt-2.5 space-y-2">
-              {[
-                {
-                  label: 'Shorts Validés',
-                  pctText: `${shortsSharePct}%`,
-                  widthPct: Math.max(8, shortsSharePct),
-                  dotClass: 'bg-violet-500 dark:bg-[#8B5CF6]',
-                  barClass: 'bg-gradient-to-r from-violet-600 to-indigo-500 dark:from-[#8B5CF6] dark:to-[#A78BFA] shadow-[0_0_8px_rgba(139,92,246,0.3)]',
-                  trackClass: 'bg-violet-500/10 dark:bg-violet-950/40',
-                },
-                {
-                  label: 'Feed Videos',
-                  pctText: `${videosSharePct}%`,
-                  widthPct: Math.max(10, videosSharePct),
-                  dotClass: 'bg-sky-500 dark:bg-[#38BDF8]',
-                  barClass: 'bg-gradient-to-r from-sky-500 to-cyan-400 dark:from-[#38BDF8] dark:to-[#06B6D4] shadow-[0_0_8px_rgba(56,189,248,0.3)]',
-                  trackClass: 'bg-sky-500/10 dark:bg-sky-950/40',
-                },
-                {
-                  label: 'Confirmation',
-                  pctText: `${metrics.confirmationRatePct.toFixed(0)}%`,
-                  widthPct: Math.min(100, Math.max(10, metrics.confirmationRatePct)),
-                  dotClass: 'bg-emerald-500 dark:bg-[#34D399]',
-                  barClass: 'bg-gradient-to-r from-emerald-500 to-teal-400 dark:from-[#34D399] dark:to-[#10B981] shadow-[0_0_8px_rgba(52,211,153,0.3)]',
-                  trackClass: 'bg-emerald-500/10 dark:bg-emerald-950/40',
-                },
-                {
-                  label: 'Taux neuf',
-                  pctText: `${metrics.newLikeRatePct.toFixed(1).replace('.', ',')}%`,
-                  widthPct: Math.min(100, Math.max(8, metrics.newLikeRatePct * 4)),
-                  dotClass: 'bg-amber-500 dark:bg-[#F3C644]',
-                  barClass: 'bg-gradient-to-r from-amber-500 to-yellow-400 dark:from-[#F3C644] dark:to-[#FBBF24] shadow-[0_0_8px_rgba(243,198,68,0.3)]',
-                  trackClass: 'bg-amber-500/10 dark:bg-amber-950/40',
-                },
-              ].map((row) => (
-                <div key={row.label} className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${row.dotClass}`} aria-hidden="true" />
-                      <span className="font-medium text-zinc-600 dark:text-slate-300 truncate">{row.label}</span>
+              {/* Sous-section 1 : Répartition des likes validés (Shorts vs Feed) */}
+              <div className="mt-3">
+                <div className="flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-slate-400 mb-1.5">
+                  <span>Part des likes validés</span>
+                  <span className="font-mono tabular-nums">100% total</span>
+                </div>
+
+                <div className="space-y-2">
+                  {/* Shorts validés */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500 dark:bg-[#8B5CF6]" aria-hidden="true" />
+                        <span className="font-medium text-zinc-700 dark:text-slate-200 truncate">Shorts validés</span>
+                        <span className="text-[10px] text-zinc-600 dark:text-slate-300 font-mono">
+                          ({workflowCounts.shorts.toLocaleString('fr-FR')})
+                        </span>
+                      </div>
+                      <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-white">
+                        {shortsSharePct}%
+                      </span>
                     </div>
-                    <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-white">
-                      {row.pctText}
-                    </span>
+                    <div className="h-2 w-full overflow-hidden rounded-md bg-violet-500/10 dark:bg-violet-950/40">
+                      <div
+                        className="h-full rounded-md bg-gradient-to-r from-violet-600 to-indigo-500 dark:from-[#8B5CF6] dark:to-[#A78BFA] shadow-[0_0_8px_rgba(139,92,246,0.3)] transition-all duration-300"
+                        style={{ width: `${Math.max(4, shortsSharePct)}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className={`h-2.5 w-full overflow-hidden rounded-md ${row.trackClass}`}>
-                    <div
-                      className={`h-full rounded-md transition-all duration-300 ${row.barClass}`}
-                      style={{ width: `${row.widthPct}%` }}
-                    />
+
+                  {/* Feed vidéos validés */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500 dark:bg-[#38BDF8]" aria-hidden="true" />
+                        <span className="font-medium text-zinc-700 dark:text-slate-200 truncate">Feed vidéos validés</span>
+                        <span className="text-[10px] text-zinc-600 dark:text-slate-300 font-mono">
+                          ({workflowCounts.videos.toLocaleString('fr-FR')})
+                        </span>
+                      </div>
+                      <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-white">
+                        {videosSharePct}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-md bg-sky-500/10 dark:bg-sky-950/40">
+                      <div
+                        className="h-full rounded-md bg-gradient-to-r from-sky-500 to-cyan-400 dark:from-[#38BDF8] dark:to-[#06B6D4] shadow-[0_0_8px_rgba(56,189,248,0.3)] transition-all duration-300"
+                        style={{ width: `${Math.max(4, videosSharePct)}%` }}
+                      />
+                    </div>
                   </div>
                 </div>
-              ))}
+              </div>
+
+              {/* Séparateur subtil */}
+              <div className="my-2.5 border-t border-black/[0.05] dark:border-white/[0.08]" />
+
+              {/* Sous-section 2 : Taux de performance globale */}
+              <div>
+                <div className="flex items-center justify-between text-[9.5px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-slate-400 mb-1.5">
+                  <span>Taux de performance</span>
+                  <span className="font-mono tabular-nums text-[9px]">Global</span>
+                </div>
+
+                <div className="space-y-2">
+                  {/* Confirmation clics (Shorts & Feed) */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 dark:bg-[#34D399]" aria-hidden="true" />
+                        <span className="font-medium text-zinc-700 dark:text-slate-200 truncate">Confirmation clics</span>
+                        <span className="text-[9.5px] text-emerald-600 dark:text-emerald-400 font-medium shrink-0">
+                          (Shorts & Feed)
+                        </span>
+                      </div>
+                      <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-white">
+                        {metrics.confirmationRatePct.toFixed(0)}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-md bg-emerald-500/10 dark:bg-emerald-950/40">
+                      <div
+                        className="h-full rounded-md bg-gradient-to-r from-emerald-500 to-teal-400 dark:from-[#34D399] dark:to-[#10B981] shadow-[0_0_8px_rgba(52,211,153,0.3)] transition-all duration-300"
+                        style={{ width: `${Math.min(100, Math.max(6, metrics.confirmationRatePct))}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Taux de nouveau like - Bleu saphir */}
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500 dark:bg-[#60A5FA]" aria-hidden="true" />
+                        <span className="font-medium text-zinc-700 dark:text-slate-200 truncate">Taux de nouveau like</span>
+                      </div>
+                      <span className="font-mono font-semibold tabular-nums text-[#111113] dark:text-white">
+                        {metrics.newLikeRatePct.toFixed(1).replace('.', ',')}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-md bg-blue-500/10 dark:bg-blue-950/40">
+                      <div
+                        className="h-full rounded-md bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-[#60A5FA] dark:to-[#3B82F6] shadow-[0_0_8px_rgba(96,165,250,0.3)] transition-all duration-300"
+                        style={{ width: `${Math.min(100, Math.max(6, metrics.newLikeRatePct))}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Pied de carte avec total traité vs validé */}
+            <div className="mt-2.5 pt-2 border-t border-black/[0.04] dark:border-white/[0.06] flex items-center justify-between text-[10px] text-zinc-500 dark:text-slate-400">
+              <span className="font-mono tabular-nums">{metrics.totalProcessed.toLocaleString('fr-FR')} observées</span>
+              <span className="font-mono text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">
+                +{metrics.totalConfirmed.toLocaleString('fr-FR')} confirmées
+              </span>
             </div>
           </div>
 
