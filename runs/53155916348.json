@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T15:06:32Z",
-  "updated_at": "2027-01-01T15:47:53Z",
-  "active_bot_sec": 2481,
+  "updated_at": "2027-01-01T15:48:00Z",
+  "active_bot_sec": 2488,
   "liked_confirmed": 2,
   "already_liked": 97,
   "liked_unconfirmed": 0,
@@ -20,11 +20,15 @@
       "source": "inline_label",
       "captured_at": "2027-01-01T15:07:50Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 390.2,
+      "raw_text": "Stars Wallet, 390.2",
+      "source": "inline_label",
+      "captured_at": "2027-01-01T15:48:00Z"
+    },
+    "delta": 1.7
   },
   "recent_logs": [
-    "[15:40:38] [video_087] Preuve enregistrée : artifacts/audit_video_087_1798818037.png",
     "[15:40:39] [video_087] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[15:40:41] [video_087] Modal vidéo fermé et liste Videos vérifiée.",
     "[15:40:41] [video_087] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
@@ -183,6 +187,7 @@
     "[15:47:45] [video_106] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[15:47:47] [video_106] Modal vidéo fermé et liste Videos vérifiée.",
     "[15:47:47] [video_106] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[15:47:53] Limite de durée atteinte (2460s) après video_106 — arrêt propre pour relance automatique."
+    "[15:47:53] Limite de durée atteinte (2460s) après video_106 — arrêt propre pour relance automatique.",
+    "[15:48:00] [profile_stars] Solde compte (end) : 390.2 stars (Stars Wallet, 390.2)."
   ]
 }
