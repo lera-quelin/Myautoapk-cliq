@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T07:24:28Z",
-  "updated_at": "2027-01-01T07:28:19Z",
-  "active_bot_sec": 231,
+  "updated_at": "2027-01-01T07:28:40Z",
+  "active_bot_sec": 252,
   "liked_confirmed": 2,
-  "already_liked": 14,
+  "already_liked": 16,
   "liked_unconfirmed": 0,
-  "processed": 16,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 74.5,
   "profile_stars": {
@@ -154,6 +154,20 @@
     "[07:28:14] [short_016] Lecture de la vidéo (3s) avant vérification J'aime...",
     "[07:28:19] [short_016] Déjà liké (cœur orange=75%) — aucun clic, passage direct à la vidéo suivante.",
     "[07:28:19] [short_016] Capturer la preuve Shorts (screenshot)",
-    "[07:28:19] Capture enregistrée : artifacts/audit_short_016_1798788499.png"
+    "[07:28:19] Capture enregistrée : artifacts/audit_short_016_1798788499.png",
+    "[07:28:21] [short_016] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[07:28:23] [short_016] Attendre le chargement du nouveau Short (wait)",
+    "[07:28:25] [short_017] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[07:28:25] [short_017] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[07:28:30] [short_017] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
+    "[07:28:30] [short_017] Capturer la preuve Shorts (screenshot)",
+    "[07:28:30] Capture enregistrée : artifacts/audit_short_017_1798788510.png",
+    "[07:28:30] [short_017] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[07:28:33] [short_017] Attendre le chargement du nouveau Short (wait)",
+    "[07:28:35] [short_018] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[07:28:35] [short_018] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[07:28:39] [short_018] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[07:28:39] [short_018] Capturer la preuve Shorts (screenshot)",
+    "[07:28:40] Capture enregistrée : artifacts/audit_short_018_1798788519.png"
   ]
 }
