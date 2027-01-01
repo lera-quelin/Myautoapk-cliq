@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T04:07:05Z",
-  "updated_at": "2027-01-01T04:14:27Z",
-  "active_bot_sec": 442,
+  "updated_at": "2027-01-01T04:14:48Z",
+  "active_bot_sec": 463,
   "liked_confirmed": 3,
-  "already_liked": 14,
+  "already_liked": 15,
   "liked_unconfirmed": 0,
-  "processed": 18,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 35.7,
   "profile_stars": {
@@ -24,17 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[04:07:11] [init] Attendre le chargement initial (wait)",
-    "[04:07:16] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
-    "[04:07:17] Ouverture de l'onglet 'Profile'...",
-    "[04:07:21] Recherche du bouton 'Sign in'...",
-    "[04:07:26] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
-    "[04:07:30] Champ Email rempli (valeur masquée).",
-    "[04:07:35] Champ Password rempli (valeur masquée).",
-    "[04:07:35] Captcha détecté : '2 + 4 =' -> réponse calculée = 6",
-    "[04:07:41] Vérification captcha : valeur lue = '6' (attendu '6').",
-    "[04:07:41] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
-    "[04:07:42] Validation via 'Sign in'...",
     "[04:07:49] Écran 'Terms of Service' détecté — acceptation automatique...",
     "[04:07:58] Conditions acceptées ('Continue' validé).",
     "[04:07:58] Retour vers l'onglet Accueil ('Feed')...",
@@ -183,6 +172,17 @@
     "[04:14:17] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[04:14:17] [video_018] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[04:14:22] [video_018] Lecture de la vidéo (3s)...",
-    "[04:14:27] [video_018] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime."
+    "[04:14:27] [video_018] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[04:14:28] [video_018] Preuve enregistrée : artifacts/audit_video_018_1798776868.png",
+    "[04:14:29] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[04:14:31] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
+    "[04:14:31] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[04:14:36] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[04:14:36] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[04:14:40] [video_019] Lecture de la vidéo (3s)...",
+    "[04:14:44] [video_019] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[04:14:45] [video_019] Preuve enregistrée : artifacts/audit_video_019_1798776884.png",
+    "[04:14:46] [video_019] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[04:14:48] [video_019] Modal vidéo fermé et liste Videos vérifiée."
   ]
 }
