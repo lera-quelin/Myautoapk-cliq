@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-01T01:11:14Z",
-  "updated_at": "2027-01-01T01:24:01Z",
-  "active_bot_sec": 767,
+  "updated_at": "2027-01-01T01:24:22Z",
+  "active_bot_sec": 788,
   "liked_confirmed": 0,
   "already_liked": 26,
   "liked_unconfirmed": 0,
-  "processed": 28,
+  "processed": 29,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -24,13 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[01:16:09] [video_008] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[01:16:11] [video_008] Modal vidéo fermé et liste Videos vérifiée.",
-    "[01:16:11] [video_008] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[01:16:17] [video_009] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[01:16:17] [video_009] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[01:16:21] [video_009] Modal non détecté — deuxième clic vignette (540, 600)...",
-    "[01:16:25] [video_009] Lecture de la vidéo (3s)...",
     "[01:16:31] [video_009] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
     "[01:16:33] [video_009] Preuve enregistrée : artifacts/audit_video_009_1798766192.png",
     "[01:16:35] [video_009] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
@@ -183,6 +176,13 @@
     "[01:23:47] [video_028] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[01:23:48] [video_028] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[01:23:55] [video_028] Lecture de la vidéo (3s)...",
-    "[01:24:01] [video_028] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime."
+    "[01:24:01] [video_028] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
+    "[01:24:04] [video_028] Preuve enregistrée : artifacts/audit_video_028_1798766643.png",
+    "[01:24:06] [video_028] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[01:24:10] [video_028] Modal vidéo fermé et liste Videos vérifiée.",
+    "[01:24:10] [video_028] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[01:24:16] [video_029] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[01:24:16] [video_029] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[01:24:22] [video_029] Lecture de la vidéo (3s)..."
   ]
 }
