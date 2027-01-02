@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T11:03:50Z",
-  "updated_at": "2027-01-02T11:11:02Z",
-  "active_bot_sec": 432,
+  "updated_at": "2027-01-02T11:11:22Z",
+  "active_bot_sec": 452,
   "liked_confirmed": 1,
-  "already_liked": 17,
+  "already_liked": 18,
   "liked_unconfirmed": 0,
-  "processed": 19,
+  "processed": 20,
   "errors": 0,
   "avg_orange_pct": 39.0,
   "profile_stars": {
@@ -24,14 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[11:04:18] Champ Password rempli (valeur masquée).",
-    "[11:04:18] Captcha détecté : '4 + 8 =' -> réponse calculée = 12",
-    "[11:04:21] Vérification captcha : valeur lue = '12' (attendu '12').",
-    "[11:04:22] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
-    "[11:04:22] Validation via 'Sign in'...",
-    "[11:04:29] Écran 'Terms of Service' détecté — acceptation automatique...",
-    "[11:04:37] Conditions acceptées ('Continue' validé).",
-    "[11:04:38] Retour vers l'onglet Accueil ('Feed')...",
     "[11:04:44] Connexion et retour sur Accueil terminés.",
     "[11:04:50] [profile_stars] Solde compte (start) : 439.1 stars (Stars Wallet, 439.1).",
     "[11:04:54] [init] Ouvrir l'onglet Videos (Feed) (tap_text)",
@@ -183,6 +175,14 @@
     "[11:10:52] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[11:10:52] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[11:10:57] [video_019] Lecture de la vidéo (3s)...",
-    "[11:11:02] [video_019] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime."
+    "[11:11:02] [video_019] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime.",
+    "[11:11:04] [video_019] Preuve enregistrée : artifacts/audit_video_019_1798888263.png",
+    "[11:11:05] [video_019] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[11:11:07] [video_019] Modal vidéo fermé et liste Videos vérifiée.",
+    "[11:11:07] [video_019] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[11:11:12] [video_020] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[11:11:12] [video_020] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[11:11:17] [video_020] Lecture de la vidéo (3s)...",
+    "[11:11:22] [video_020] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime."
   ]
 }
