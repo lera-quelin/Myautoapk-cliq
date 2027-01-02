@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T01:34:01Z",
-  "updated_at": "2027-01-02T01:56:30Z",
-  "active_bot_sec": 1349,
+  "updated_at": "2027-01-02T01:56:52Z",
+  "active_bot_sec": 1371,
   "liked_confirmed": 0,
   "already_liked": 57,
   "liked_unconfirmed": 0,
-  "processed": 61,
+  "processed": 63,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -24,10 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[01:49:44] [video_040] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[01:49:46] [video_040] Modal vidéo fermé et liste Videos vérifiée.",
-    "[01:49:46] [video_040] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[01:49:51] [video_041] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[01:49:52] [video_041] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[01:49:56] [video_041] Lecture de la vidéo (3s)...",
     "[01:50:02] [video_041] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
@@ -183,6 +179,10 @@
     "[01:56:18] [video_060] Modal non détecté — deuxième clic vignette (540, 600)...",
     "[01:56:27] [video_061] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[01:56:27] [video_061] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[01:56:30] [video_061] Modal non détecté — deuxième clic vignette (540, 600)..."
+    "[01:56:30] [video_061] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[01:56:40] [video_062] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[01:56:40] [video_062] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[01:56:43] [video_062] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[01:56:52] [video_063] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
