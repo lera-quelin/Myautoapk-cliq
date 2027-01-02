@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T09:36:55Z",
-  "updated_at": "2027-01-02T09:37:42Z",
-  "active_bot_sec": 47,
+  "updated_at": "2027-01-02T09:38:11Z",
+  "active_bot_sec": 76,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -14,7 +14,12 @@
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
-    "start": null,
+    "start": {
+      "value": 433.9,
+      "raw_text": "Stars Wallet, 433.9",
+      "source": "inline_label",
+      "captured_at": "2027-01-02T09:38:10Z"
+    },
     "end": null,
     "delta": null
   },
@@ -32,6 +37,10 @@
     "[09:37:34] Vérification captcha : valeur lue = '9' (attendu '9').",
     "[09:37:34] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
     "[09:37:34] Validation via 'Sign in'...",
-    "[09:37:42] Écran 'Terms of Service' détecté — acceptation automatique..."
+    "[09:37:42] Écran 'Terms of Service' détecté — acceptation automatique...",
+    "[09:37:53] Conditions acceptées ('Continue' validé).",
+    "[09:37:53] Retour vers l'onglet Accueil ('Feed')...",
+    "[09:38:02] Connexion et retour sur Accueil terminés.",
+    "[09:38:10] [profile_stars] Solde compte (start) : 433.9 stars (Stars Wallet, 433.9)."
   ]
 }
