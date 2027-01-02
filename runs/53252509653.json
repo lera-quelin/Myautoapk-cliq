@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T05:13:24Z",
-  "updated_at": "2027-01-02T05:13:24Z",
-  "active_bot_sec": 0,
+  "updated_at": "2027-01-02T05:14:12Z",
+  "active_bot_sec": 48,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -19,6 +19,20 @@
     "delta": null
   },
   "recent_logs": [
-    "[05:13:24] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree..."
+    "[05:13:24] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
+    "[05:13:27] [init] Démarrer l'application AFree (launch_app)",
+    "[05:13:30] [init] Attendre le chargement initial (wait)",
+    "[05:13:35] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
+    "[05:13:36] Ouverture de l'onglet 'Profile'...",
+    "[05:13:41] Recherche du bouton 'Sign in'...",
+    "[05:13:45] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
+    "[05:13:48] Champ Email rempli (valeur masquée).",
+    "[05:13:51] Champ Password rempli (valeur masquée).",
+    "[05:13:51] Captcha détecté : '2 + 1 =' -> réponse calculée = 3",
+    "[05:13:56] Vérification captcha : valeur lue = '3' (attendu '3').",
+    "[05:13:56] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[05:13:56] Validation via 'Sign in'...",
+    "[05:14:04] Écran 'Terms of Service' détecté — acceptation automatique...",
+    "[05:14:12] Conditions acceptées ('Continue' validé)."
   ]
 }
