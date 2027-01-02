@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T03:44:59Z",
-  "updated_at": "2027-01-02T03:45:19Z",
-  "active_bot_sec": 20,
+  "updated_at": "2027-01-02T03:46:10Z",
+  "active_bot_sec": 71,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -24,6 +24,18 @@
     "[03:45:07] [init] Attendre le chargement initial (wait)",
     "[03:45:12] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[03:45:13] Ouverture de l'onglet 'Profile'...",
-    "[03:45:19] Recherche du bouton 'Sign in'..."
+    "[03:45:19] Recherche du bouton 'Sign in'...",
+    "[03:45:25] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
+    "[03:45:27] Champ Email rempli (valeur masquée).",
+    "[03:45:32] Champ Password rempli (valeur masquée).",
+    "[03:45:32] Captcha détecté : '5 + 8 =' -> réponse calculée = 13",
+    "[03:45:38] Vérification captcha : valeur lue = '13' (attendu '13').",
+    "[03:45:38] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[03:45:39] Validation via 'Sign in'...",
+    "[03:45:46] Écran 'Terms of Service' détecté — acceptation automatique...",
+    "[03:45:56] Conditions acceptées ('Continue' validé).",
+    "[03:45:56] Retour vers l'onglet Accueil ('Feed')...",
+    "[03:46:03] Connexion et retour sur Accueil terminés.",
+    "[03:46:10] [profile_stars] Solde compte (start) : 412.0 stars (Stars Wallet, 412)."
   ]
 }
