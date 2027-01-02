@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T07:44:47Z",
-  "updated_at": "2027-01-02T07:49:38Z",
-  "active_bot_sec": 291,
+  "updated_at": "2027-01-02T07:49:59Z",
+  "active_bot_sec": 312,
   "liked_confirmed": 3,
-  "already_liked": 15,
+  "already_liked": 17,
   "liked_unconfirmed": 0,
-  "processed": 18,
+  "processed": 20,
   "errors": 0,
   "avg_orange_pct": 73.7,
   "profile_stars": {
@@ -171,6 +171,18 @@
     "[07:49:34] [short_018] Capturer la preuve Shorts (screenshot)",
     "[07:49:34] Capture enregistrée : artifacts/audit_short_018_1798876174.png",
     "[07:49:34] [short_018] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[07:49:38] [short_018] Attendre le chargement du nouveau Short (wait)"
+    "[07:49:38] [short_018] Attendre le chargement du nouveau Short (wait)",
+    "[07:49:41] [short_019] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[07:49:41] [short_019] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[07:49:46] [short_019] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[07:49:46] [short_019] Capturer la preuve Shorts (screenshot)",
+    "[07:49:47] Capture enregistrée : artifacts/audit_short_019_1798876186.png",
+    "[07:49:47] [short_019] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[07:49:50] [short_019] Attendre le chargement du nouveau Short (wait)",
+    "[07:49:52] [short_020] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[07:49:52] [short_020] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[07:49:57] [short_020] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
+    "[07:49:57] [short_020] Capturer la preuve Shorts (screenshot)",
+    "[07:49:59] Capture enregistrée : artifacts/audit_short_020_1798876197.png"
   ]
 }
