@@ -5,14 +5,14 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T06:31:07Z",
-  "updated_at": "2027-01-02T06:32:30Z",
-  "active_bot_sec": 83,
-  "liked_confirmed": 0,
+  "updated_at": "2027-01-02T06:33:43Z",
+  "active_bot_sec": 156,
+  "liked_confirmed": 1,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 0,
+  "processed": 2,
   "errors": 0,
-  "avg_orange_pct": 0.0,
+  "avg_orange_pct": 34.0,
   "profile_stars": {
     "start": {
       "value": 420.2,
@@ -41,6 +41,21 @@
     "[06:32:14] Conditions acceptées ('Continue' validé).",
     "[06:32:15] Retour vers l'onglet Accueil ('Feed')...",
     "[06:32:22] Connexion et retour sur Accueil terminés.",
-    "[06:32:30] [profile_stars] Solde compte (start) : 420.2 stars (Stars Wallet, 420.2)."
+    "[06:32:30] [profile_stars] Solde compte (start) : 420.2 stars (Stars Wallet, 420.2).",
+    "[06:32:35] [init] Ouvrir l'onglet Videos (Feed) (tap_text)",
+    "[06:32:37] [init] Attendre le chargement de la liste Videos (wait)",
+    "[06:32:40] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[06:32:41] [video_001] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[06:32:55] [video_001] Lecture de la vidéo (3s)...",
+    "[06:33:04] [video_001] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[06:33:06] [video_001] J'aime Videos confirmé (ovale orange=34%).",
+    "[06:33:07] [video_001] Preuve enregistrée : artifacts/audit_video_001_1798871586.png",
+    "[06:33:11] [video_001] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[06:33:14] [video_001] Modal vidéo fermé et liste Videos vérifiée.",
+    "[06:33:14] [video_001] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[06:33:21] [video_002] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[06:33:23] [video_002] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[06:33:37] [video_002] Lecture de la vidéo (3s)...",
+    "[06:33:43] [video_002] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418)."
   ]
 }
