@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T05:33:12Z",
-  "updated_at": "2027-01-02T05:35:23Z",
-  "active_bot_sec": 131,
+  "updated_at": "2027-01-02T05:35:43Z",
+  "active_bot_sec": 151,
   "liked_confirmed": 0,
   "already_liked": 4,
-  "liked_unconfirmed": 0,
-  "processed": 4,
+  "liked_unconfirmed": 1,
+  "processed": 6,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -66,6 +66,19 @@
     "[05:35:14] [short_003] Attendre le chargement du nouveau Short (wait)",
     "[05:35:16] [short_004] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[05:35:16] [short_004] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[05:35:23] [short_004] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante."
+    "[05:35:23] [short_004] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
+    "[05:35:24] [short_004] Capturer la preuve Shorts (screenshot)",
+    "[05:35:25] Capture enregistrée : artifacts/audit_short_004_1798868124.png",
+    "[05:35:25] [short_004] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[05:35:28] [short_004] Attendre le chargement du nouveau Short (wait)",
+    "[05:35:30] [short_005] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[05:35:30] [short_005] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[05:35:35] [short_005] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360).",
+    "[05:35:37] [short_005] Clic J'aime envoyé (orange mesuré=0%).",
+    "[05:35:37] [short_005] Capturer la preuve Shorts (screenshot)",
+    "[05:35:38] Capture enregistrée : artifacts/audit_short_005_1798868137.png",
+    "[05:35:38] [short_005] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[05:35:41] [short_005] Attendre le chargement du nouveau Short (wait)",
+    "[05:35:43] [short_006] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
   ]
 }
