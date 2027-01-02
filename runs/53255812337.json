@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T05:46:55Z",
-  "updated_at": "2027-01-02T06:14:36Z",
-  "active_bot_sec": 1661,
+  "updated_at": "2027-01-02T06:14:57Z",
+  "active_bot_sec": 1682,
   "liked_confirmed": 4,
-  "already_liked": 54,
+  "already_liked": 55,
   "liked_unconfirmed": 0,
-  "processed": 63,
+  "processed": 64,
   "errors": 0,
   "avg_orange_pct": 36.5,
   "profile_stars": {
@@ -24,11 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[06:06:40] [video_043] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
-    "[06:06:41] [video_043] Preuve enregistrée : artifacts/audit_video_043_1798870000.png",
-    "[06:06:43] [video_043] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[06:06:45] [video_043] Modal vidéo fermé et liste Videos vérifiée.",
-    "[06:06:45] [video_043] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[06:06:51] [video_044] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[06:06:52] [video_044] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[06:06:55] [video_044] Modal non détecté — deuxième clic vignette (540, 600)...",
@@ -183,6 +178,11 @@
     "[06:14:31] [video_063] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
     "[06:14:33] [video_063] Preuve enregistrée : artifacts/audit_video_063_1798870471.png",
     "[06:14:34] [video_063] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[06:14:36] [video_063] Modal vidéo fermé et liste Videos vérifiée."
+    "[06:14:36] [video_063] Modal vidéo fermé et liste Videos vérifiée.",
+    "[06:14:37] [video_063] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[06:14:44] [video_064] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[06:14:44] [video_064] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[06:14:50] [video_064] Lecture de la vidéo (3s)...",
+    "[06:14:57] [video_064] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime."
   ]
 }
