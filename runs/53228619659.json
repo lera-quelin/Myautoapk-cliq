@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T01:22:01Z",
-  "updated_at": "2027-01-02T01:47:09Z",
-  "active_bot_sec": 1508,
+  "updated_at": "2027-01-02T01:47:32Z",
+  "active_bot_sec": 1531,
   "liked_confirmed": 2,
   "already_liked": 54,
   "liked_unconfirmed": 0,
-  "processed": 60,
+  "processed": 62,
   "errors": 0,
   "avg_orange_pct": 34.0,
   "profile_stars": {
@@ -24,10 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[01:39:39] [video_040] Lecture de la vidéo (3s)...",
-    "[01:39:44] [video_040] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
-    "[01:39:45] [video_040] Preuve enregistrée : artifacts/audit_video_040_1798853984.png",
-    "[01:39:46] [video_040] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[01:39:48] [video_040] Modal vidéo fermé et liste Videos vérifiée.",
     "[01:39:48] [video_040] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[01:39:55] [video_041] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
@@ -183,6 +179,10 @@
     "[01:46:58] [video_059] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[01:47:05] [video_060] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[01:47:05] [video_060] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[01:47:08] [video_060] Modal non détecté — deuxième clic vignette (540, 600)..."
+    "[01:47:08] [video_060] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[01:47:19] [video_061] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[01:47:19] [video_061] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[01:47:22] [video_061] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[01:47:32] [video_062] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
