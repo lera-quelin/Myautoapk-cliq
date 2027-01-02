@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T02:17:51Z",
-  "updated_at": "2027-01-02T02:26:32Z",
-  "active_bot_sec": 521,
+  "updated_at": "2027-01-02T02:26:53Z",
+  "active_bot_sec": 542,
   "liked_confirmed": 0,
-  "already_liked": 17,
+  "already_liked": 18,
   "liked_unconfirmed": 0,
-  "processed": 19,
+  "processed": 20,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -24,14 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[02:18:05] Ouverture de l'onglet 'Profile'...",
-    "[02:18:11] Recherche du bouton 'Sign in'...",
-    "[02:18:16] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
-    "[02:18:19] Champ Email rempli (valeur masquée).",
-    "[02:18:24] Champ Password rempli (valeur masquée).",
-    "[02:18:24] Captcha détecté : '5 + 3 =' -> réponse calculée = 8",
-    "[02:18:30] Vérification captcha : valeur lue = '8' (attendu '8').",
-    "[02:18:31] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
     "[02:18:31] Validation via 'Sign in'...",
     "[02:18:38] Écran 'Terms of Service' détecté — acceptation automatique...",
     "[02:18:50] Conditions acceptées ('Continue' validé).",
@@ -183,6 +175,14 @@
     "[02:26:24] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[02:26:26] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
     "[02:26:26] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[02:26:32] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[02:26:32] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[02:26:33] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[02:26:38] [video_019] Lecture de la vidéo (3s)...",
+    "[02:26:43] [video_019] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[02:26:44] [video_019] Preuve enregistrée : artifacts/audit_video_019_1798856803.png",
+    "[02:26:45] [video_019] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[02:26:47] [video_019] Modal vidéo fermé et liste Videos vérifiée.",
+    "[02:26:47] [video_019] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[02:26:53] [video_020] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
