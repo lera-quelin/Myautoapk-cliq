@@ -5,14 +5,14 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T08:28:53Z",
-  "updated_at": "2027-01-02T09:01:48Z",
-  "active_bot_sec": 1975,
-  "liked_confirmed": 10,
+  "updated_at": "2027-01-02T09:02:10Z",
+  "active_bot_sec": 1997,
+  "liked_confirmed": 11,
   "already_liked": 134,
   "liked_unconfirmed": 1,
-  "processed": 145,
+  "processed": 146,
   "errors": 0,
-  "avg_orange_pct": 75.2,
+  "avg_orange_pct": 75.0,
   "profile_stars": {
     "start": {
       "value": 429.0,
@@ -24,18 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[08:57:06] [short_122] Attendre le chargement du nouveau Short (wait)",
-    "[08:57:08] [short_123] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
-    "[08:57:08] [short_123] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[08:57:13] [short_123] Déjà liké (cœur orange=83%) — aucun clic, passage direct à la vidéo suivante.",
-    "[08:57:13] [short_123] Capturer la preuve Shorts (screenshot)",
-    "[08:57:14] Capture enregistrée : artifacts/audit_short_123_1798880233.png",
-    "[08:57:14] [short_123] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[08:57:18] [short_123] Attendre le chargement du nouveau Short (wait)",
-    "[08:57:20] [short_124] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
-    "[08:57:20] [short_124] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[08:57:25] [short_124] Déjà liké (cœur orange=74%) — aucun clic, passage direct à la vidéo suivante.",
-    "[08:57:27] [short_124] Capturer la preuve Shorts (screenshot)",
     "[08:57:28] Capture enregistrée : artifacts/audit_short_124_1798880247.png",
     "[08:57:28] [short_124] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[08:57:31] [short_124] Attendre le chargement du nouveau Short (wait)",
@@ -183,6 +171,18 @@
     "[09:01:40] [short_145] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[09:01:40] [short_145] Lecture de la vidéo (3s) avant vérification J'aime...",
     "[09:01:45] [short_145] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360).",
-    "[09:01:47] [short_145] J'aime confirmé (cœur orange=74%)."
+    "[09:01:47] [short_145] J'aime confirmé (cœur orange=74%).",
+    "[09:01:49] [short_145] Capturer la preuve Shorts (screenshot)",
+    "[09:01:50] Capture enregistrée : artifacts/audit_short_145_1798880509.png",
+    "[09:01:50] [short_145] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[09:01:55] [short_145] Attendre le chargement du nouveau Short (wait)",
+    "[09:01:57] [short_146] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[09:01:57] [short_146] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[09:02:02] [short_146] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360).",
+    "[09:02:05] [short_146] J'aime confirmé (cœur orange=73%).",
+    "[09:02:05] [short_146] Capturer la preuve Shorts (screenshot)",
+    "[09:02:06] Capture enregistrée : artifacts/audit_short_146_1798880525.png",
+    "[09:02:06] [short_146] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[09:02:10] [short_146] Attendre le chargement du nouveau Short (wait)"
   ]
 }
