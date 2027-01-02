@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T15:18:45Z",
-  "updated_at": "2027-01-02T15:28:00Z",
-  "active_bot_sec": 555,
+  "updated_at": "2027-01-02T15:28:26Z",
+  "active_bot_sec": 581,
   "liked_confirmed": 5,
-  "already_liked": 11,
+  "already_liked": 12,
   "liked_unconfirmed": 0,
-  "processed": 18,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 38.8,
   "profile_stars": {
@@ -24,14 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[15:18:45] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[15:18:48] [init] Démarrer l'application AFree (launch_app)",
-    "[15:18:53] [init] Attendre le chargement initial (wait)",
-    "[15:18:58] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
-    "[15:19:01] Ouverture de l'onglet 'Profile'...",
-    "[15:19:08] Recherche du bouton 'Sign in'...",
-    "[15:19:14] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
-    "[15:19:17] Champ Email rempli (valeur masquée).",
     "[15:19:22] Champ Password rempli (valeur masquée).",
     "[15:19:22] Captcha détecté : '1 + 6 =' -> réponse calculée = 7",
     "[15:19:29] Vérification captcha : valeur lue = '7' (attendu '7').",
@@ -183,6 +175,14 @@
     "[15:27:51] [video_017] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[15:27:54] [video_017] Modal vidéo fermé et liste Videos vérifiée.",
     "[15:27:54] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[15:28:00] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[15:28:00] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[15:28:01] [video_018] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[15:28:08] [video_018] Lecture de la vidéo (3s)...",
+    "[15:28:14] [video_018] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime.",
+    "[15:28:15] [video_018] Preuve enregistrée : artifacts/audit_video_018_1798903694.png",
+    "[15:28:17] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[15:28:19] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
+    "[15:28:19] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[15:28:26] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
   ]
 }
