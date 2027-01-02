@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T10:55:13Z",
-  "updated_at": "2027-01-02T11:04:08Z",
-  "active_bot_sec": 535,
+  "updated_at": "2027-01-02T11:04:28Z",
+  "active_bot_sec": 555,
   "liked_confirmed": 1,
   "already_liked": 16,
   "liked_unconfirmed": 0,
-  "processed": 17,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 70.0,
   "profile_stars": {
@@ -24,10 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[10:55:13] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[10:55:16] [init] Démarrer l'application AFree (launch_app)",
-    "[10:55:21] [init] Attendre le chargement initial (wait)",
-    "[10:55:26] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[10:55:34] Ouverture de l'onglet 'Profile'...",
     "[10:55:47] Recherche du bouton 'Sign in'...",
     "[10:55:52] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
@@ -180,6 +176,13 @@
     "[11:03:58] [video_017] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[11:03:58] [video_017] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[11:04:03] [video_017] Lecture de la vidéo (3s)...",
-    "[11:04:08] [video_017] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime."
+    "[11:04:08] [video_017] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime.",
+    "[11:04:11] [video_017] Preuve enregistrée : artifacts/audit_video_017_1798887850.png",
+    "[11:04:12] [video_017] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[11:04:15] [video_017] Modal vidéo fermé et liste Videos vérifiée.",
+    "[11:04:15] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[11:04:21] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[11:04:21] [video_018] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[11:04:28] [video_018] Lecture de la vidéo (3s)..."
   ]
 }
