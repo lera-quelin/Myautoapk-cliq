@@ -5,16 +5,21 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T08:08:53Z",
-  "updated_at": "2027-01-02T08:09:58Z",
-  "active_bot_sec": 65,
+  "updated_at": "2027-01-02T08:10:23Z",
+  "active_bot_sec": 90,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 0,
+  "processed": 1,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
-    "start": null,
+    "start": {
+      "value": 427.1,
+      "raw_text": "Stars Wallet, 427.1",
+      "source": "inline_label",
+      "captured_at": "2027-01-02T08:09:59Z"
+    },
     "end": null,
     "delta": null
   },
@@ -36,6 +41,12 @@
     "[08:09:47] Conditions acceptées ('Continue' validé).",
     "[08:09:47] Retour vers l'onglet Accueil ('Feed')...",
     "[08:09:53] Connexion et retour sur Accueil terminés.",
-    "[08:09:58] [profile_stars] Solde compte (start) : 427.1 stars (Stars Wallet, 427.1)."
+    "[08:09:58] [profile_stars] Solde compte (start) : 427.1 stars (Stars Wallet, 427.1).",
+    "[08:10:04] [init] Ouvrir l'onglet Videos (Feed) (tap_text)",
+    "[08:10:06] [init] Attendre le chargement de la liste Videos (wait)",
+    "[08:10:09] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[08:10:10] [video_001] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[08:10:18] [video_001] Lecture de la vidéo (3s)...",
+    "[08:10:23] [video_001] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418)."
   ]
 }
