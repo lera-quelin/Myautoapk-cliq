@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T10:20:16Z",
-  "updated_at": "2027-01-02T10:28:57Z",
-  "active_bot_sec": 521,
+  "updated_at": "2027-01-02T10:29:19Z",
+  "active_bot_sec": 543,
   "liked_confirmed": 1,
-  "already_liked": 14,
+  "already_liked": 15,
   "liked_unconfirmed": 0,
-  "processed": 18,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 39.0,
   "profile_stars": {
@@ -24,7 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[10:20:16] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
     "[10:20:19] [init] Démarrer l'application AFree (launch_app)",
     "[10:20:24] [init] Attendre le chargement initial (wait)",
     "[10:20:29] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
@@ -176,6 +175,14 @@
     "[10:28:44] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[10:28:51] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[10:28:51] [video_018] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[10:28:57] [video_018] Lecture de la vidéo (3s)..."
+    "[10:28:57] [video_018] Lecture de la vidéo (3s)...",
+    "[10:29:03] [video_018] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[10:29:04] [video_018] Preuve enregistrée : artifacts/audit_video_018_1798885743.png",
+    "[10:29:06] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[10:29:08] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
+    "[10:29:08] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[10:29:15] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[10:29:15] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[10:29:19] [video_019] Lecture de la vidéo (3s)..."
   ]
 }
