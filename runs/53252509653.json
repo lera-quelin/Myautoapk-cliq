@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T05:13:24Z",
-  "updated_at": "2027-01-02T05:54:26Z",
-  "active_bot_sec": 2462,
+  "updated_at": "2027-01-02T05:54:37Z",
+  "active_bot_sec": 2473,
   "liked_confirmed": 1,
   "already_liked": 121,
   "liked_unconfirmed": 0,
@@ -20,13 +20,15 @@
       "source": "inline_label",
       "captured_at": "2027-01-02T05:14:25Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 419.0,
+      "raw_text": "Stars Wallet, 419",
+      "source": "inline_label",
+      "captured_at": "2027-01-02T05:54:37Z"
+    },
+    "delta": 2.2
   },
   "recent_logs": [
-    "[05:48:17] [video_109] Modal vidéo fermé et liste Videos vérifiée.",
-    "[05:48:17] [video_109] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[05:48:22] [video_110] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[05:48:22] [video_110] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[05:48:26] [video_110] Lecture de la vidéo (3s)...",
     "[05:48:31] [video_110] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
@@ -183,6 +185,9 @@
     "[05:54:23] [video_129] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
     "[05:54:23] [video_129] Preuve enregistrée : artifacts/audit_video_129_1798869263.png",
     "[05:54:24] [video_129] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[05:54:26] [video_129] Modal vidéo fermé et liste Videos vérifiée."
+    "[05:54:26] [video_129] Modal vidéo fermé et liste Videos vérifiée.",
+    "[05:54:27] [video_129] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[05:54:32] Limite de durée atteinte (2460s) après video_129 — arrêt propre pour relance automatique.",
+    "[05:54:37] [profile_stars] Solde compte (end) : 419.0 stars (Stars Wallet, 419)."
   ]
 }
