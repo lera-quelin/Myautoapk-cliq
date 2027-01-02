@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T08:52:35Z",
-  "updated_at": "2027-01-02T09:01:51Z",
-  "active_bot_sec": 556,
+  "updated_at": "2027-01-02T09:02:12Z",
+  "active_bot_sec": 577,
   "liked_confirmed": 2,
-  "already_liked": 19,
+  "already_liked": 20,
   "liked_unconfirmed": 0,
-  "processed": 23,
+  "processed": 24,
   "errors": 0,
   "avg_orange_pct": 51.5,
   "profile_stars": {
@@ -24,11 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[08:54:52] [video_003] Lecture de la vidéo (3s)...",
-    "[08:55:00] [video_003] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
-    "[08:55:00] [video_003] Preuve enregistrée : artifacts/audit_video_003_1798880100.png",
-    "[08:55:03] [video_003] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[08:55:05] [video_003] Modal vidéo fermé et liste Videos vérifiée.",
     "[08:55:05] [video_003] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[08:55:11] [video_004] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[08:55:11] [video_004] Ouverture de la vidéo en haut de la liste (540, 444)...",
@@ -183,6 +178,11 @@
     "[09:01:42] [video_022] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[09:01:47] [video_023] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[09:01:47] [video_023] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[09:01:51] [video_023] Modal non détecté — deuxième clic vignette (540, 600)..."
+    "[09:01:51] [video_023] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[09:02:00] [video_024] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[09:02:00] [video_024] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[09:02:04] [video_024] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[09:02:07] [video_024] Lecture de la vidéo (3s)...",
+    "[09:02:12] [video_024] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime."
   ]
 }
