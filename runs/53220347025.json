@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T00:06:49Z",
-  "updated_at": "2027-01-02T00:07:10Z",
-  "active_bot_sec": 21,
+  "updated_at": "2027-01-02T00:07:33Z",
+  "active_bot_sec": 44,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -23,6 +23,8 @@
     "[00:06:52] [init] Démarrer l'application AFree (launch_app)",
     "[00:06:57] [init] Attendre le chargement initial (wait)",
     "[00:07:02] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
-    "[00:07:10] Ouverture de l'onglet 'Profile'..."
+    "[00:07:10] Ouverture de l'onglet 'Profile'...",
+    "[00:07:28] Recherche du bouton 'Sign in'...",
+    "[00:07:33] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok."
   ]
 }
