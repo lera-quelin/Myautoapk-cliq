@@ -5,10 +5,10 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T03:46:06Z",
-  "updated_at": "2027-01-02T04:01:27Z",
-  "active_bot_sec": 921,
+  "updated_at": "2027-01-02T04:01:47Z",
+  "active_bot_sec": 941,
   "liked_confirmed": 0,
-  "already_liked": 29,
+  "already_liked": 30,
   "liked_unconfirmed": 0,
   "processed": 33,
   "errors": 0,
@@ -24,11 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[03:52:59] [video_013] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[03:53:00] [video_013] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[03:53:06] [video_013] Lecture de la vidéo (3s)...",
-    "[03:53:12] [video_013] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
-    "[03:53:14] [video_013] Preuve enregistrée : artifacts/audit_video_013_1798861993.png",
     "[03:53:15] [video_013] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[03:53:17] [video_013] Modal vidéo fermé et liste Videos vérifiée.",
     "[03:53:17] [video_013] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
@@ -183,6 +178,11 @@
     "[04:01:20] [video_032] Modal vidéo fermé et liste Videos vérifiée.",
     "[04:01:20] [video_032] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[04:01:27] [video_033] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[04:01:27] [video_033] Ouverture de la vidéo en haut de la liste (540, 444)..."
+    "[04:01:27] [video_033] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[04:01:37] [video_033] Lecture de la vidéo (3s)...",
+    "[04:01:42] [video_033] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime.",
+    "[04:01:43] [video_033] Preuve enregistrée : artifacts/audit_video_033_1798862502.png",
+    "[04:01:45] [video_033] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[04:01:47] [video_033] Modal vidéo fermé et liste Videos vérifiée."
   ]
 }
