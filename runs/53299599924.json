@@ -1,0 +1,37 @@
+{
+  "id": "53299599924",
+  "run_number": 153,
+  "workflow": "shorts",
+  "name": "Daily APK Shorts Videos Audit",
+  "status": "in_progress",
+  "started_at": "2027-01-02T12:51:22Z",
+  "updated_at": "2027-01-02T12:52:10Z",
+  "active_bot_sec": 48,
+  "liked_confirmed": 0,
+  "already_liked": 0,
+  "liked_unconfirmed": 0,
+  "processed": 0,
+  "errors": 0,
+  "avg_orange_pct": 0.0,
+  "profile_stars": {
+    "start": null,
+    "end": null,
+    "delta": null
+  },
+  "recent_logs": [
+    "[12:51:22] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
+    "[12:51:26] [init] Démarrer l'application AFree (launch_app)",
+    "[12:51:30] [init] Attendre le chargement initial (wait)",
+    "[12:51:35] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
+    "[12:51:36] Ouverture de l'onglet 'Profile'...",
+    "[12:51:43] Recherche du bouton 'Sign in'...",
+    "[12:51:49] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
+    "[12:51:52] Champ Email rempli (valeur masquée).",
+    "[12:51:56] Champ Password rempli (valeur masquée).",
+    "[12:51:56] Captcha détecté : '5 + 4 =' -> réponse calculée = 9",
+    "[12:52:01] Vérification captcha : valeur lue = '9' (attendu '9').",
+    "[12:52:02] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[12:52:02] Validation via 'Sign in'...",
+    "[12:52:09] Écran 'Terms of Service' détecté — acceptation automatique..."
+  ]
+}
