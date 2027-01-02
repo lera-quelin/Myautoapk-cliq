@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T06:40:21Z",
-  "updated_at": "2027-01-02T06:45:20Z",
-  "active_bot_sec": 299,
+  "updated_at": "2027-01-02T06:45:44Z",
+  "active_bot_sec": 323,
   "liked_confirmed": 1,
-  "already_liked": 18,
+  "already_liked": 20,
   "liked_unconfirmed": 0,
-  "processed": 19,
+  "processed": 21,
   "errors": 0,
   "avg_orange_pct": 74.0,
   "profile_stars": {
@@ -24,9 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[06:40:21] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[06:40:23] [init] Démarrer l'application AFree (launch_app)",
-    "[06:40:27] [init] Attendre le chargement initial (wait)",
     "[06:40:32] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[06:40:33] Ouverture de l'onglet 'Profile'...",
     "[06:40:39] Recherche du bouton 'Sign in'...",
@@ -172,6 +169,20 @@
     "[06:45:13] [short_018] Attendre le chargement du nouveau Short (wait)",
     "[06:45:15] [short_019] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[06:45:15] [short_019] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[06:45:20] [short_019] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante."
+    "[06:45:20] [short_019] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[06:45:21] [short_019] Capturer la preuve Shorts (screenshot)",
+    "[06:45:22] Capture enregistrée : artifacts/audit_short_019_1798872321.png",
+    "[06:45:22] [short_019] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[06:45:25] [short_019] Attendre le chargement du nouveau Short (wait)",
+    "[06:45:27] [short_020] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[06:45:27] [short_020] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[06:45:33] [short_020] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[06:45:33] [short_020] Capturer la preuve Shorts (screenshot)",
+    "[06:45:34] Capture enregistrée : artifacts/audit_short_020_1798872333.png",
+    "[06:45:34] [short_020] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[06:45:37] [short_020] Attendre le chargement du nouveau Short (wait)",
+    "[06:45:39] [short_021] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[06:45:39] [short_021] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[06:45:44] [short_021] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante."
   ]
 }
