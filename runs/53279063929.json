@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T09:36:55Z",
-  "updated_at": "2027-01-02T09:37:16Z",
-  "active_bot_sec": 21,
+  "updated_at": "2027-01-02T09:37:42Z",
+  "active_bot_sec": 47,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -24,6 +24,14 @@
     "[09:37:04] [init] Attendre le chargement initial (wait)",
     "[09:37:09] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[09:37:11] Ouverture de l'onglet 'Profile'...",
-    "[09:37:16] Recherche du bouton 'Sign in'..."
+    "[09:37:16] Recherche du bouton 'Sign in'...",
+    "[09:37:22] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
+    "[09:37:24] Champ Email rempli (valeur masquée).",
+    "[09:37:29] Champ Password rempli (valeur masquée).",
+    "[09:37:29] Captcha détecté : '8 + 1 =' -> réponse calculée = 9",
+    "[09:37:34] Vérification captcha : valeur lue = '9' (attendu '9').",
+    "[09:37:34] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[09:37:34] Validation via 'Sign in'...",
+    "[09:37:42] Écran 'Terms of Service' détecté — acceptation automatique..."
   ]
 }
