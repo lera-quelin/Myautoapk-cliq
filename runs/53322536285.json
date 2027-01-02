@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T16:12:58Z",
-  "updated_at": "2027-01-02T16:13:19Z",
-  "active_bot_sec": 21,
+  "updated_at": "2027-01-02T16:14:27Z",
+  "active_bot_sec": 89,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 0,
+  "processed": 1,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -24,6 +24,20 @@
     "[16:13:06] [init] Attendre le chargement initial (wait)",
     "[16:13:11] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[16:13:12] Ouverture de l'onglet 'Profile'...",
-    "[16:13:19] Recherche du bouton 'Sign in'..."
+    "[16:13:19] Recherche du bouton 'Sign in'...",
+    "[16:13:25] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
+    "[16:13:27] Champ Email rempli (valeur masquée).",
+    "[16:13:32] Champ Password rempli (valeur masquée).",
+    "[16:13:32] Captcha détecté : '8 + 7 =' -> réponse calculée = 15",
+    "[16:13:37] Vérification captcha : valeur lue = '15' (attendu '15').",
+    "[16:13:38] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[16:13:38] Validation via 'Sign in'...",
+    "[16:13:46] Écran 'Terms of Service' détecté — acceptation automatique...",
+    "[16:13:58] Conditions acceptées ('Continue' validé).",
+    "[16:13:58] Retour vers l'onglet Accueil ('Feed')...",
+    "[16:14:06] Connexion et retour sur Accueil terminés.",
+    "[16:14:19] [profile_stars] Capture profil (start) enregistrée — libellé Stars non détecté automatiquement.",
+    "[16:14:24] [init] Ouvrir l'onglet Shorts (Accueil) (tap_text)",
+    "[16:14:27] [short_001] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
   ]
 }
