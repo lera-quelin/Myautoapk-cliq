@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T10:20:54Z",
-  "updated_at": "2027-01-02T10:25:24Z",
-  "active_bot_sec": 270,
+  "updated_at": "2027-01-02T10:25:45Z",
+  "active_bot_sec": 291,
   "liked_confirmed": 2,
-  "already_liked": 13,
+  "already_liked": 15,
   "liked_unconfirmed": 0,
-  "processed": 16,
+  "processed": 18,
   "errors": 0,
   "avg_orange_pct": 74.0,
   "profile_stars": {
@@ -150,6 +150,20 @@
     "[10:25:18] Capture enregistrée : artifacts/audit_short_015_1798885518.png",
     "[10:25:18] [short_015] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[10:25:22] [short_015] Attendre le chargement du nouveau Short (wait)",
-    "[10:25:24] [short_016] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
+    "[10:25:24] [short_016] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[10:25:25] [short_016] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[10:25:29] [short_016] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[10:25:29] [short_016] Capturer la preuve Shorts (screenshot)",
+    "[10:25:30] Capture enregistrée : artifacts/audit_short_016_1798885529.png",
+    "[10:25:30] [short_016] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[10:25:33] [short_016] Attendre le chargement du nouveau Short (wait)",
+    "[10:25:35] [short_017] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[10:25:35] [short_017] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[10:25:40] [short_017] Déjà liké (cœur orange=81%) — aucun clic, passage direct à la vidéo suivante.",
+    "[10:25:40] [short_017] Capturer la preuve Shorts (screenshot)",
+    "[10:25:41] Capture enregistrée : artifacts/audit_short_017_1798885540.png",
+    "[10:25:41] [short_017] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[10:25:43] [short_017] Attendre le chargement du nouveau Short (wait)",
+    "[10:25:45] [short_018] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
   ]
 }
