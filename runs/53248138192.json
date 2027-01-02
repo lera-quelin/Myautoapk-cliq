@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T04:30:01Z",
-  "updated_at": "2027-01-02T04:38:59Z",
-  "active_bot_sec": 538,
+  "updated_at": "2027-01-02T04:39:22Z",
+  "active_bot_sec": 561,
   "liked_confirmed": 1,
-  "already_liked": 15,
+  "already_liked": 16,
   "liked_unconfirmed": 0,
-  "processed": 18,
+  "processed": 19,
   "errors": 0,
   "avg_orange_pct": 34.0,
   "profile_stars": {
@@ -24,12 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[04:30:01] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
-    "[04:30:04] [init] Démarrer l'application AFree (launch_app)",
-    "[04:30:09] [init] Attendre le chargement initial (wait)",
-    "[04:30:14] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
-    "[04:30:15] Ouverture de l'onglet 'Profile'...",
-    "[04:30:23] Recherche du bouton 'Sign in'...",
     "[04:30:29] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
     "[04:30:31] Champ Email rempli (valeur masquée).",
     "[04:30:36] Champ Password rempli (valeur masquée).",
@@ -181,6 +175,14 @@
     "[04:38:47] [video_017] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[04:38:53] [video_018] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[04:38:53] [video_018] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[04:38:59] [video_018] Lecture de la vidéo (3s)..."
+    "[04:38:59] [video_018] Lecture de la vidéo (3s)...",
+    "[04:39:05] [video_018] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
+    "[04:39:06] [video_018] Preuve enregistrée : artifacts/audit_video_018_1798864745.png",
+    "[04:39:07] [video_018] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[04:39:10] [video_018] Modal vidéo fermé et liste Videos vérifiée.",
+    "[04:39:10] [video_018] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[04:39:16] [video_019] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[04:39:16] [video_019] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[04:39:22] [video_019] Lecture de la vidéo (3s)..."
   ]
 }
