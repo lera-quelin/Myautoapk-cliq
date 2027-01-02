@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T07:24:04Z",
-  "updated_at": "2027-01-02T07:24:50Z",
-  "active_bot_sec": 46,
+  "updated_at": "2027-01-02T07:25:21Z",
+  "active_bot_sec": 77,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -14,7 +14,12 @@
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
-    "start": null,
+    "start": {
+      "value": 424.1,
+      "raw_text": "Stars Wallet, 424.1",
+      "source": "inline_label",
+      "captured_at": "2027-01-02T07:25:21Z"
+    },
     "end": null,
     "delta": null
   },
@@ -29,6 +34,13 @@
     "[07:24:38] Champ Email rempli (valeur masquée).",
     "[07:24:44] Champ Password rempli (valeur masquée).",
     "[07:24:44] Captcha détecté : '8 + 3 =' -> réponse calculée = 11",
-    "[07:24:50] Vérification captcha : valeur lue = '11' (attendu '11')."
+    "[07:24:50] Vérification captcha : valeur lue = '11' (attendu '11').",
+    "[07:24:51] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[07:24:51] Validation via 'Sign in'...",
+    "[07:24:58] Écran 'Terms of Service' détecté — acceptation automatique...",
+    "[07:25:09] Conditions acceptées ('Continue' validé).",
+    "[07:25:09] Retour vers l'onglet Accueil ('Feed')...",
+    "[07:25:15] Connexion et retour sur Accueil terminés.",
+    "[07:25:21] [profile_stars] Solde compte (start) : 424.1 stars (Stars Wallet, 424.1)."
   ]
 }
