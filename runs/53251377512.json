@@ -5,10 +5,10 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T05:03:11Z",
-  "updated_at": "2027-01-02T05:16:30Z",
-  "active_bot_sec": 799,
+  "updated_at": "2027-01-02T05:16:50Z",
+  "active_bot_sec": 819,
   "liked_confirmed": 2,
-  "already_liked": 23,
+  "already_liked": 24,
   "liked_unconfirmed": 0,
   "processed": 29,
   "errors": 0,
@@ -24,11 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[05:08:09] [video_008] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[05:08:14] [video_008] Lecture de la vidéo (3s)...",
-    "[05:08:21] [video_008] Déjà liké (ovale orange=87%, source=visual_orange) — aucun clic sur J'aime.",
-    "[05:08:23] [video_008] Preuve enregistrée : artifacts/audit_video_008_1798866502.png",
-    "[05:08:24] [video_008] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[05:08:26] [video_008] Modal vidéo fermé et liste Videos vérifiée.",
     "[05:08:26] [video_008] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[05:08:32] [video_009] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
@@ -183,6 +178,11 @@
     "[05:16:19] [video_028] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[05:16:26] [video_029] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[05:16:26] [video_029] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[05:16:30] [video_029] Modal non détecté — deuxième clic vignette (540, 600)..."
+    "[05:16:30] [video_029] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[05:16:35] [video_029] Lecture de la vidéo (3s)...",
+    "[05:16:44] [video_029] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[05:16:45] [video_029] Preuve enregistrée : artifacts/audit_video_029_1798867004.png",
+    "[05:16:47] [video_029] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[05:16:50] [video_029] Modal vidéo fermé et liste Videos vérifiée."
   ]
 }
