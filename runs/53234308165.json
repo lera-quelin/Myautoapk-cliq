@@ -5,16 +5,21 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T02:16:35Z",
-  "updated_at": "2027-01-02T02:17:42Z",
-  "active_bot_sec": 67,
+  "updated_at": "2027-01-02T02:18:13Z",
+  "active_bot_sec": 98,
   "liked_confirmed": 0,
-  "already_liked": 0,
+  "already_liked": 1,
   "liked_unconfirmed": 0,
-  "processed": 0,
+  "processed": 1,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
-    "start": null,
+    "start": {
+      "value": 410.7,
+      "raw_text": "Stars Wallet, 410.7",
+      "source": "inline_label",
+      "captured_at": "2027-01-02T02:17:52Z"
+    },
     "end": null,
     "delta": null
   },
@@ -35,6 +40,11 @@
     "[02:17:22] Écran 'Terms of Service' détecté — acceptation automatique...",
     "[02:17:34] Conditions acceptées ('Continue' validé).",
     "[02:17:34] Retour vers l'onglet Accueil ('Feed')...",
-    "[02:17:42] Connexion et retour sur Accueil terminés."
+    "[02:17:42] Connexion et retour sur Accueil terminés.",
+    "[02:17:52] [profile_stars] Solde compte (start) : 410.7 stars (Stars Wallet, 410.7).",
+    "[02:17:57] [init] Ouvrir l'onglet Shorts (Accueil) (tap_text)",
+    "[02:18:04] [short_001] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[02:18:04] [short_001] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[02:18:13] [short_001] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante."
   ]
 }
