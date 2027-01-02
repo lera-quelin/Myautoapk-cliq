@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T07:58:42Z",
-  "updated_at": "2027-01-02T08:39:25Z",
-  "active_bot_sec": 2443,
+  "updated_at": "2027-01-02T08:39:47Z",
+  "active_bot_sec": 2465,
   "liked_confirmed": 3,
   "already_liked": 109,
   "liked_unconfirmed": 0,
-  "processed": 118,
+  "processed": 119,
   "errors": 0,
   "avg_orange_pct": 35.7,
   "profile_stars": {
@@ -24,14 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[08:32:45] [video_098] Preuve enregistrée : artifacts/audit_video_098_1798878764.png",
-    "[08:32:47] [video_098] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
-    "[08:32:49] [video_098] Modal vidéo fermé et liste Videos vérifiée.",
-    "[08:32:49] [video_098] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[08:32:55] [video_099] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[08:32:55] [video_099] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[08:32:59] [video_099] Lecture de la vidéo (3s)...",
-    "[08:33:04] [video_099] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
     "[08:33:04] [video_099] Preuve enregistrée : artifacts/audit_video_099_1798878784.png",
     "[08:33:06] [video_099] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[08:33:09] [video_099] Modal vidéo fermé et liste Videos vérifiée.",
@@ -183,6 +175,14 @@
     "[08:39:15] [video_118] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
     "[08:39:15] [video_118] Ouverture de la vidéo en haut de la liste (540, 444)...",
     "[08:39:20] [video_118] Lecture de la vidéo (3s)...",
-    "[08:39:25] [video_118] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime."
+    "[08:39:25] [video_118] Déjà liké (ovale orange=86%, source=visual_orange) — aucun clic sur J'aime.",
+    "[08:39:26] [video_118] Preuve enregistrée : artifacts/audit_video_118_1798879166.png",
+    "[08:39:27] [video_118] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[08:39:30] [video_118] Modal vidéo fermé et liste Videos vérifiée.",
+    "[08:39:30] [video_118] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[08:39:35] [video_119] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[08:39:35] [video_119] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[08:39:39] [video_119] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[08:39:47] Limite de durée atteinte (2460s) après video_119 — arrêt propre pour relance automatique."
   ]
 }
