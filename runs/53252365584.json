@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T05:12:20Z",
-  "updated_at": "2027-01-02T05:12:41Z",
-  "active_bot_sec": 21,
+  "updated_at": "2027-01-02T05:13:22Z",
+  "active_bot_sec": 62,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -14,7 +14,12 @@
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
-    "start": null,
+    "start": {
+      "value": 416.8,
+      "raw_text": "Stars Wallet, 416.8",
+      "source": "inline_label",
+      "captured_at": "2027-01-02T05:13:22Z"
+    },
     "end": null,
     "delta": null
   },
@@ -24,6 +29,18 @@
     "[05:12:26] [init] Attendre le chargement initial (wait)",
     "[05:12:31] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
     "[05:12:33] Ouverture de l'onglet 'Profile'...",
-    "[05:12:41] Recherche du bouton 'Sign in'..."
+    "[05:12:41] Recherche du bouton 'Sign in'...",
+    "[05:12:47] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
+    "[05:12:48] Champ Email rempli (valeur masquée).",
+    "[05:12:51] Champ Password rempli (valeur masquée).",
+    "[05:12:51] Captcha détecté : '4 + 5 =' -> réponse calculée = 9",
+    "[05:12:55] Vérification captcha : valeur lue = '9' (attendu '9').",
+    "[05:12:55] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[05:12:56] Validation via 'Sign in'...",
+    "[05:13:03] Écran 'Terms of Service' détecté — acceptation automatique...",
+    "[05:13:11] Conditions acceptées ('Continue' validé).",
+    "[05:13:11] Retour vers l'onglet Accueil ('Feed')...",
+    "[05:13:17] Connexion et retour sur Accueil terminés.",
+    "[05:13:22] [profile_stars] Solde compte (start) : 416.8 stars (Stars Wallet, 416.8)."
   ]
 }
