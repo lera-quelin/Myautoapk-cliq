@@ -5,12 +5,12 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T12:32:41Z",
-  "updated_at": "2027-01-02T12:44:07Z",
-  "active_bot_sec": 686,
+  "updated_at": "2027-01-02T12:44:28Z",
+  "active_bot_sec": 707,
   "liked_confirmed": 4,
-  "already_liked": 36,
+  "already_liked": 37,
   "liked_unconfirmed": 1,
-  "processed": 41,
+  "processed": 42,
   "errors": 0,
   "avg_orange_pct": 73.5,
   "profile_stars": {
@@ -24,13 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[12:39:07] [short_019] Capturer la preuve Shorts (screenshot)",
-    "[12:39:07] Capture enregistrée : artifacts/audit_short_019_1798893547.png",
-    "[12:39:07] [short_019] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[12:39:12] [short_019] Attendre le chargement du nouveau Short (wait)",
-    "[12:39:14] [short_020] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
-    "[12:39:14] [short_020] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[12:39:21] [short_020] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
     "[12:39:22] [short_020] Capturer la preuve Shorts (screenshot)",
     "[12:39:23] Capture enregistrée : artifacts/audit_short_020_1798893562.png",
     "[12:39:23] [short_020] Actualiser les Shorts (bouton haut droite) (tap_text)",
@@ -183,6 +176,13 @@
     "[12:44:02] [short_041] Capturer la preuve Shorts (screenshot)",
     "[12:44:03] Capture enregistrée : artifacts/audit_short_041_1798893842.png",
     "[12:44:03] [short_041] Actualiser les Shorts (bouton haut droite) (tap_text)",
-    "[12:44:07] [short_041] Attendre le chargement du nouveau Short (wait)"
+    "[12:44:07] [short_041] Attendre le chargement du nouveau Short (wait)",
+    "[12:44:10] [short_042] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[12:44:10] [short_042] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[12:44:15] [short_042] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[12:44:15] [short_042] Capturer la preuve Shorts (screenshot)",
+    "[12:44:16] Capture enregistrée : artifacts/audit_short_042_1798893855.png",
+    "[12:44:16] [short_042] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[12:44:28] [short_042] Attendre le chargement du nouveau Short (wait)"
   ]
 }
