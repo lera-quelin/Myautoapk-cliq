@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T13:59:44Z",
-  "updated_at": "2027-01-02T14:02:02Z",
-  "active_bot_sec": 138,
-  "liked_confirmed": 1,
-  "already_liked": 0,
+  "updated_at": "2027-01-02T14:02:47Z",
+  "active_bot_sec": 183,
+  "liked_confirmed": 2,
+  "already_liked": 1,
   "liked_unconfirmed": 0,
-  "processed": 2,
+  "processed": 3,
   "errors": 0,
   "avg_orange_pct": 39.0,
   "profile_stars": {
@@ -53,6 +53,18 @@
     "[14:01:51] [video_001] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[14:01:54] [video_001] Modal vidéo fermé et liste Videos vérifiée.",
     "[14:01:54] [video_001] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
-    "[14:02:02] [video_002] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)"
+    "[14:02:02] [video_002] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[14:02:03] [video_002] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[14:02:15] [video_002] Lecture de la vidéo (3s)...",
+    "[14:02:20] [video_002] Cœur non liké détecté (orange=0%, source=comment_anchor) — clic sur (216, 1284, 405, 1418).",
+    "[14:02:23] [video_002] J'aime Videos confirmé (ovale orange=39%).",
+    "[14:02:24] [video_002] Preuve enregistrée : artifacts/audit_video_002_1798898543.png",
+    "[14:02:26] [video_002] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
+    "[14:02:28] [video_002] Modal vidéo fermé et liste Videos vérifiée.",
+    "[14:02:28] [video_002] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
+    "[14:02:35] [video_003] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[14:02:35] [video_003] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[14:02:41] [video_003] Lecture de la vidéo (3s)...",
+    "[14:02:47] [video_003] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime."
   ]
 }
