@@ -5,14 +5,14 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T16:32:13Z",
-  "updated_at": "2027-01-02T16:33:39Z",
-  "active_bot_sec": 86,
-  "liked_confirmed": 0,
-  "already_liked": 1,
+  "updated_at": "2027-01-02T16:34:01Z",
+  "active_bot_sec": 108,
+  "liked_confirmed": 1,
+  "already_liked": 2,
   "liked_unconfirmed": 0,
-  "processed": 2,
+  "processed": 3,
   "errors": 0,
-  "avg_orange_pct": 0.0,
+  "avg_orange_pct": 73.0,
   "profile_stars": {
     "start": {
       "value": 455.6,
@@ -50,6 +50,20 @@
     "[16:33:33] Capture enregistrée : artifacts/audit_short_001_1798907612.png",
     "[16:33:33] [short_001] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[16:33:37] [short_001] Attendre le chargement du nouveau Short (wait)",
-    "[16:33:39] [short_002] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)"
+    "[16:33:39] [short_002] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[16:33:40] [short_002] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[16:33:45] [short_002] Déjà liké (cœur orange=73%) — aucun clic, passage direct à la vidéo suivante.",
+    "[16:33:45] [short_002] Capturer la preuve Shorts (screenshot)",
+    "[16:33:46] Capture enregistrée : artifacts/audit_short_002_1798907625.png",
+    "[16:33:46] [short_002] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[16:33:49] [short_002] Attendre le chargement du nouveau Short (wait)",
+    "[16:33:51] [short_003] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[16:33:51] [short_003] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[16:33:56] [short_003] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360).",
+    "[16:33:58] [short_003] J'aime confirmé (cœur orange=73%).",
+    "[16:33:58] [short_003] Capturer la preuve Shorts (screenshot)",
+    "[16:33:58] Capture enregistrée : artifacts/audit_short_003_1798907638.png",
+    "[16:33:58] [short_003] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[16:34:01] [short_003] Attendre le chargement du nouveau Short (wait)"
   ]
 }
