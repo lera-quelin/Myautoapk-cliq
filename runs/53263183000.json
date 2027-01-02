@@ -5,14 +5,14 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T07:00:29Z",
-  "updated_at": "2027-01-02T07:02:18Z",
-  "active_bot_sec": 109,
-  "liked_confirmed": 0,
+  "updated_at": "2027-01-02T07:02:40Z",
+  "active_bot_sec": 131,
+  "liked_confirmed": 1,
   "already_liked": 4,
   "liked_unconfirmed": 0,
-  "processed": 4,
+  "processed": 5,
   "errors": 0,
-  "avg_orange_pct": 0.0,
+  "avg_orange_pct": 75.0,
   "profile_stars": {
     "start": {
       "value": 422.5,
@@ -66,6 +66,18 @@
     "[07:02:11] [short_003] Attendre le chargement du nouveau Short (wait)",
     "[07:02:13] [short_004] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
     "[07:02:13] [short_004] Lecture de la vidéo (3s) avant vérification J'aime...",
-    "[07:02:18] [short_004] Déjà liké (cœur orange=76%) — aucun clic, passage direct à la vidéo suivante."
+    "[07:02:18] [short_004] Déjà liké (cœur orange=76%) — aucun clic, passage direct à la vidéo suivante.",
+    "[07:02:20] [short_004] Capturer la preuve Shorts (screenshot)",
+    "[07:02:21] Capture enregistrée : artifacts/audit_short_004_1798873340.png",
+    "[07:02:21] [short_004] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[07:02:24] [short_004] Attendre le chargement du nouveau Short (wait)",
+    "[07:02:26] [short_005] Shorts : lire puis liker dès cœur actif (ignorer si déjà orange) (like_unliked)",
+    "[07:02:26] [short_005] Lecture de la vidéo (3s) avant vérification J'aime...",
+    "[07:02:31] [short_005] Bouton J'aime actif (non grisé, orange=0%) — clic aux coordonnées (933, 1191, 1049, 1360).",
+    "[07:02:34] [short_005] J'aime confirmé (cœur orange=75%).",
+    "[07:02:34] [short_005] Capturer la preuve Shorts (screenshot)",
+    "[07:02:35] Capture enregistrée : artifacts/audit_short_005_1798873354.png",
+    "[07:02:35] [short_005] Actualiser les Shorts (bouton haut droite) (tap_text)",
+    "[07:02:40] [short_005] Attendre le chargement du nouveau Short (wait)"
   ]
 }
