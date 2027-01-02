@@ -5,8 +5,8 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T00:50:24Z",
-  "updated_at": "2027-01-02T00:50:24Z",
-  "active_bot_sec": 0,
+  "updated_at": "2027-01-02T00:50:46Z",
+  "active_bot_sec": 22,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -19,6 +19,12 @@
     "delta": null
   },
   "recent_logs": [
-    "[00:50:24] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree..."
+    "[00:50:24] Connexion à l'émulateur via UIAutomator2 pour com.arround.afree...",
+    "[00:50:27] [init] Démarrer l'application AFree (launch_app)",
+    "[00:50:29] [init] Attendre le chargement initial (wait)",
+    "[00:50:34] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
+    "[00:50:36] Ouverture de l'onglet 'Profile'...",
+    "[00:50:41] Recherche du bouton 'Sign in'...",
+    "[00:50:46] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok."
   ]
 }
