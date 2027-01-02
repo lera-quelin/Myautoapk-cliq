@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T17:38:40Z",
-  "updated_at": "2027-01-02T17:49:40Z",
-  "active_bot_sec": 660,
+  "updated_at": "2027-01-02T17:50:02Z",
+  "active_bot_sec": 682,
   "liked_confirmed": 1,
   "already_liked": 23,
   "liked_unconfirmed": 0,
-  "processed": 26,
+  "processed": 27,
   "errors": 0,
   "avg_orange_pct": 39.0,
   "profile_stars": {
@@ -24,11 +24,6 @@
     "delta": null
   },
   "recent_logs": [
-    "[17:42:21] [video_006] Ouverture de la vidéo en haut de la liste (540, 444)...",
-    "[17:42:26] [video_006] Lecture de la vidéo (3s)...",
-    "[17:42:31] [video_006] Déjà liké (ovale orange=85%, source=visual_orange) — aucun clic sur J'aime.",
-    "[17:42:33] [video_006] Preuve enregistrée : artifacts/audit_video_006_1798911752.png",
-    "[17:42:34] [video_006] Fermeture modal via bouton 'X' XML (975, 160, 1038, 225).",
     "[17:42:36] [video_006] Modal vidéo fermé et liste Videos vérifiée.",
     "[17:42:36] [video_006] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[17:42:42] [video_007] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
@@ -183,6 +178,11 @@
     "[17:49:33] [video_025] Modal vidéo fermé et liste Videos vérifiée.",
     "[17:49:33] [video_025] Modal fermé — scroll vers la vidéo suivante dans la liste Videos.",
     "[17:49:40] [video_026] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
-    "[17:49:40] [video_026] Ouverture de la vidéo en haut de la liste (540, 444)..."
+    "[17:49:40] [video_026] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[17:49:44] [video_026] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[17:49:53] [video_027] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[17:49:54] [video_027] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[17:49:57] [video_027] Modal non détecté — deuxième clic vignette (540, 600)...",
+    "[17:50:02] [video_027] Lecture de la vidéo (3s)..."
   ]
 }
