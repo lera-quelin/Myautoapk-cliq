@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T11:48:52Z",
-  "updated_at": "2027-01-02T12:29:57Z",
-  "active_bot_sec": 2465,
+  "updated_at": "2027-01-02T12:30:03Z",
+  "active_bot_sec": 2471,
   "liked_confirmed": 10,
   "already_liked": 212,
   "liked_unconfirmed": 1,
@@ -20,11 +20,15 @@
       "source": "inline_label",
       "captured_at": "2027-01-02T11:50:13Z"
     },
-    "end": null,
-    "delta": null
+    "end": {
+      "value": 443.2,
+      "raw_text": "Stars Wallet, 443.2",
+      "source": "inline_label",
+      "captured_at": "2027-01-02T12:30:03Z"
+    },
+    "delta": 3.0
   },
   "recent_logs": [
-    "[12:26:02] [short_201] Capturer la preuve Shorts (screenshot)",
     "[12:26:02] Capture enregistrée : artifacts/audit_short_201_1798892762.png",
     "[12:26:02] [short_201] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[12:26:05] [short_201] Attendre le chargement du nouveau Short (wait)",
@@ -183,6 +187,7 @@
     "[12:29:53] Capture enregistrée : artifacts/audit_short_223_1798892992.png",
     "[12:29:53] [short_223] Actualiser les Shorts (bouton haut droite) (tap_text)",
     "[12:29:55] [short_223] Attendre le chargement du nouveau Short (wait)",
-    "[12:29:57] Limite de durée atteinte (2460s) après short_223 — arrêt propre pour relance automatique."
+    "[12:29:57] Limite de durée atteinte (2460s) après short_223 — arrêt propre pour relance automatique.",
+    "[12:30:03] [profile_stars] Solde compte (end) : 443.2 stars (Stars Wallet, 443.2)."
   ]
 }
