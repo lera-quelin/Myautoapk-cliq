@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T17:14:55Z",
-  "updated_at": "2027-01-02T17:15:38Z",
-  "active_bot_sec": 43,
+  "updated_at": "2027-01-02T17:16:03Z",
+  "active_bot_sec": 68,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -26,6 +26,13 @@
     "[17:15:16] Ouverture de l'onglet 'Profile'...",
     "[17:15:30] Recherche du bouton 'Sign in'...",
     "[17:15:36] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
-    "[17:15:38] Champ Email rempli (valeur masquée)."
+    "[17:15:38] Champ Email rempli (valeur masquée).",
+    "[17:15:43] Champ Password rempli (valeur masquée).",
+    "[17:15:43] Captcha détecté : '5 + 9 =' -> réponse calculée = 14",
+    "[17:15:48] Vérification captcha : valeur lue = '14' (attendu '14').",
+    "[17:15:48] Vérification longueur champ Password : 13 caractère(s) masqué(s).",
+    "[17:15:49] Validation via 'Sign in'...",
+    "[17:15:56] Écran 'Terms of Service' détecté — acceptation automatique...",
+    "[17:16:03] Conditions acceptées ('Continue' validé)."
   ]
 }
