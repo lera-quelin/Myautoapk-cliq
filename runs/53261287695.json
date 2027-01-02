@@ -5,12 +5,12 @@
   "name": "Daily APK Feed Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T06:41:14Z",
-  "updated_at": "2027-01-02T06:42:38Z",
-  "active_bot_sec": 84,
+  "updated_at": "2027-01-02T06:43:02Z",
+  "active_bot_sec": 108,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
-  "processed": 0,
+  "processed": 1,
   "errors": 0,
   "avg_orange_pct": 0.0,
   "profile_stars": {
@@ -41,6 +41,11 @@
     "[06:42:22] Conditions acceptées ('Continue' validé).",
     "[06:42:22] Retour vers l'onglet Accueil ('Feed')...",
     "[06:42:30] Connexion et retour sur Accueil terminés.",
-    "[06:42:38] [profile_stars] Solde compte (start) : 421.6 stars (Stars Wallet, 421.6)."
+    "[06:42:38] [profile_stars] Solde compte (start) : 421.6 stars (Stars Wallet, 421.6).",
+    "[06:42:44] [init] Ouvrir l'onglet Videos (Feed) (tap_text)",
+    "[06:42:48] [init] Attendre le chargement de la liste Videos (wait)",
+    "[06:42:51] [video_001] Videos : ouvrir carte → lire → liker si cœur blanc → fermer via X → scroll (video_modal_audit)",
+    "[06:42:54] [video_001] Ouverture de la vidéo en haut de la liste (540, 444)...",
+    "[06:43:02] [video_001] Lecture de la vidéo (3s)..."
   ]
 }
