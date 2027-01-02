@@ -5,8 +5,8 @@
   "name": "Daily APK Shorts Videos Audit",
   "status": "in_progress",
   "started_at": "2027-01-02T17:14:55Z",
-  "updated_at": "2027-01-02T17:15:16Z",
-  "active_bot_sec": 21,
+  "updated_at": "2027-01-02T17:15:38Z",
+  "active_bot_sec": 43,
   "liked_confirmed": 0,
   "already_liked": 0,
   "liked_unconfirmed": 0,
@@ -23,6 +23,9 @@
     "[17:14:59] [init] Démarrer l'application AFree (launch_app)",
     "[17:15:04] [init] Attendre le chargement initial (wait)",
     "[17:15:09] [init] Connexion AFree + Conditions (Profile → Sign in → Captcha → EULA → Accueil) (login_afree)",
-    "[17:15:16] Ouverture de l'onglet 'Profile'..."
+    "[17:15:16] Ouverture de l'onglet 'Profile'...",
+    "[17:15:30] Recherche du bouton 'Sign in'...",
+    "[17:15:36] Formulaire analysé : 3 champ(s), email=ok, pwd=ok, captcha=ok.",
+    "[17:15:38] Champ Email rempli (valeur masquée)."
   ]
 }
